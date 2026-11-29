@@ -172,6 +172,26 @@ Rscript src/R/regression_check.R          # 본문 수치 검산 (HSAUR3, car, e
 
 같은 자료의 01–08절 끝 "프롬프트로 따라 하기"(분석 → 검증 → 부가 → 보고서, 원자료를 다듬거나 factor 순서를 정하는 01·05·07절만 그 앞에 데이터 처리)는 이 자료 전용 실습 폴더 뼈대 `skeleton/regression/`을 쓴다. 갈턴 원자료 `dataset/raw/Galton.tsv` 사본, 빈 `scripts/`·`dataset/working/`·`output/`, `.gitignore`, 안내 README, 코딩 에이전트 규칙 `AGENTS.md`(R·그림·한글·패키지·factor·보고서 규칙)와 이를 불러오는 `CLAUDE.md`가 들어 있다. 페이지 00절의 보고서 규칙은 이 `AGENTS.md`의 "보고서 규칙" 절을 그대로 옮긴 것이므로, 한쪽을 고치면 다른 쪽도 고친다. 사이트에서 받을 `docs/downlodable/regression.zip`은 `uv run python src/python/build_skeleton_zip.py regression`으로 다시 만든다. 09절 부록의 R 코드 25편과 출력은 이 뼈대의 사본에서 실행한 그대로다(07절만 HSAUR3가 더 필요).
 
+`docs/statistics/pca-reliability.html`(여러 문항을 하나의 점수로 - 주성분 분석과 신뢰도)의
+수치와 그림용 집계값은 아래 스크립트가 만든다. 국민건강영양조사 원자료 `datasets/categorical/hn24_all.sas7bdat`(재배포 불가, 로컬 전용)가
+있어야 하며, 응답 수와 공분산행렬 같은 집계값만 내보낸다. 03절의 그림은 `regression-galton-btheb.js`를 함께 읽는다.
+
+```sh
+Rscript src/R/reliability_check.R   # docs/assets/data/knhanes24-phq-gad.js 와 본문 수치 (haven, psych, GPArotation 필요)
+```
+
+같은 자료의 08절 "프롬프트로 따라 하기"(데이터 처리 → 필수 → 부가 → 보고서)는 실습 폴더 뼈대 `skeleton/pca-reliability/`를 쓴다. 빈 `scripts/`·`dataset/working/`·`output/`,
+원자료를 각자 넣을 `dataset/raw/knhanes/`(안내 README만), 원자료와 `kn_*.rds`의 커밋을 막는 `.gitignore`, 안내 README, 코딩 에이전트 규칙 `AGENTS.md`(자료 보호·R·그림·보고서)와
+이를 불러오는 `CLAUDE.md`가 들어 있다. 사이트에서 받을 `docs/downlodable/pca-reliability.zip`은 `uv run python src/python/build_skeleton_zip.py pca-reliability`로 다시 만든다.
+뼈대 안의 파일을 고치면 zip도 다시 만든다. 08절의 R 코드 세 편과 출력은 이 뼈대의 사본에서 실행한 그대로다.
+
+`docs/statistics/nonparametric-rank-tests.html`(순위로 하는 검정 - 비모수 검정과 순위상관)의
+수치와 그림용 자료는 아래 스크립트가 만든다. R 4.6.0부터 동점이 있는 Wilcoxon 검정의 기본 결과가 달라졌으므로 `exact = FALSE`로 고정했다.
+
+```sh
+Rscript src/R/nonparametric_check.R   # docs/assets/data/nonparametric.js 와 본문 수치 (HSAUR3 필요)
+```
+
 「숫자로 읽는 세상」 레포트 과제 "금쪽같은 휴일, 우리는 어떻게 움직이나?"(2025년 서울
 지하철·기상 자료, R 전용, 마감 2026-11-28)의 작업 폴더 뼈대는 `skeleton/report-sno/`다.
 질문과 제공 수치는 뼈대에 넣지 않고 수업 노션의 과제 안내 페이지에만 둔다(에이전트가 과제를 대신 풀지 않게). `AGENTS.md`가 에이전트에게 요청마다

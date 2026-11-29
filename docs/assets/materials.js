@@ -257,5 +257,25 @@ window.MATERIALS = [
     href: "statistics/variable-roles-map.html",
     tags: ["통계", "시각화", "교란변수", "매개효과", "조절효과", "공분산분석", "잠재변수"],
     date: "2026-11-30"
+  },
+  {
+    subject: "statistics",
+    label: "개념 정리",
+    title: "여러 문항을 하나의 점수로 - 주성분 분석과 신뢰도",
+    description: "국민건강영양조사 2024의 우울(PHQ-9)·불안(GAD-7) 문항으로, 점들을 가장 길게 펼치는 방향을 축을 돌려 찾으며 주성분 분석을 그림으로 이해하고, 요인분석과 무엇이 다른지 짚은 뒤, 합친 점수의 신뢰도를 크론바흐 알파로 확인해 보고하는 법을 코딩 에이전트 프롬프트로 익힙니다.",
+    href: "statistics/pca-reliability.html",
+    practice: true,
+    tags: ["통계", "개념정리", "주성분분석", "요인분석", "신뢰도", "크론바흐알파", "잠재변수"],
+    date: "2026-11-30"
+  },
+  {
+    subject: "statistics",
+    label: "R 실습",
+    title: "순위로 하는 검정 - 비모수 검정과 순위상관",
+    description: "값을 순위로 바꾸면 무엇이 남고 무엇을 잃는지 본 뒤, t 검정·분산분석·상관에 대응하는 Wilcoxon 부호순위, Mann–Whitney, Kruskal–Wallis, Friedman 검정과 Spearman·Kendall 순위상관을 실측 자료로 앞선 자료의 결과와 나란히 놓고 견주며, R 코드와 코딩 에이전트 프롬프트로 따라 합니다.",
+    href: "statistics/nonparametric-rank-tests.html",
+    practice: true,
+    tags: ["통계", "사례분석", "R", "가설검정", "비모수검정", "순위상관", "효과크기"],
+    date: "2026-11-30"
   }
 ];

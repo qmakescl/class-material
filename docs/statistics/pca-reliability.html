@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>여러 문항을 하나의 점수로 - 주성분 분석과 신뢰도 | Q의 아카이브</title>
+<link rel="canonical" href="https://qmakescl.github.io/class-material/statistics/pca-reliability.html">
+<meta name="description" content="우울과 불안을 묻는 설문 문항으로, 점들을 가장 길게 펼치는 방향을 찾는 주성분 분석과 합친 점수를 믿을 수 있는지 보는 크론바흐 알파를 그림과 실측 자료로 익히는 통계 자료입니다.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Q의 데이터 이야기 자료">
+<meta property="og:title" content="여러 문항을 하나의 점수로 - 주성분 분석과 신뢰도 | Q의 아카이브">
+<meta property="og:description" content="점들을 가장 길게 펼치는 방향으로 주성분을 이해하고, 여러 문항을 합친 점수의 신뢰도를 크론바흐 알파로 확인합니다.">
+<meta property="og:url" content="https://qmakescl.github.io/class-material/statistics/pca-reliability.html">
+<meta property="og:image" content="https://qmakescl.github.io/class-material/assets/images/stat.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="통계 자료 아이콘">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="여러 문항을 하나의 점수로 - 주성분 분석과 신뢰도 | Q의 아카이브">
+<meta name="twitter:description" content="점들을 가장 길게 펼치는 방향으로 주성분을 이해하고, 여러 문항을 합친 점수의 신뢰도를 크론바흐 알파로 확인합니다.">
+<meta name="twitter:image" content="https://qmakescl.github.io/class-material/assets/images/stat.png">
+<meta name="twitter:image:alt" content="통계 자료 아이콘">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/material.css">
+<style>
+/* 이 자료 고유의 스타일만. 공통 토큰·레이아웃은 ../assets/material.css */
+:root{--dep:#2f6fed;--anx:#e2662a}          /* 우울·불안 (차트 계열색) */
+.skip-link{position:fixed;top:-3rem;left:1rem;z-index:100;padding:.6rem 1rem;color:#fff;background:#1c3fd6;border-radius:4px;font-weight:700;text-decoration:none}
+.skip-link:focus{top:1rem}
+.masthead{display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
+.mast-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.mast-meta span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:11px;height:11px;border-radius:2px;display:inline-block}
+.sec-head{display:flex;gap:16px;align-items:baseline}
+.sec-num{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.08em;flex:none;padding-top:2px}
+.sec-q{color:var(--muted);margin-top:-8px}
+em{font-style:normal;background:var(--accent-soft);padding:1px 5px;border-radius:3px}
+.callout em{background:rgb(255 255 255 / 75%)}
+#tbl-items th,#tbl-items td{white-space:nowrap}
+main ul,main ol{margin:0;padding-left:22px}main li{margin-bottom:4px}
+main section>h3{margin-top:12px}
+/* 그림 틀 */
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:0;min-width:0}
+.fig-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--accent-soft)}
+.fig-title{font-size:13.5px;font-weight:700;margin-right:auto}
+.fig-plot{padding:12px}
+.fig-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.fig-half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fig-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fig-four p,.fig-half p{font-size:13.5px;line-height:1.55;margin-top:6px}
+.fig-read{padding:12px 16px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;margin:0}
+svg.plot{display:block;width:100%;height:auto}
+svg.plot text{font-family:var(--sans);font-size:13px;fill:var(--muted)}
+svg.plot text.b{fill:var(--ink);font-weight:700}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg .btn,.fig-bar .btn{font-size:13px;padding:6px 12px;background:var(--surface);color:var(--ink);border-color:var(--line)}
+.seg .btn{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg .btn:last-child{border-right:0}
+.btn[aria-pressed="true"]{background:var(--accent)!important;color:#fff!important}
+.slide{display:flex;align-items:center;gap:12px;padding:10px 16px 0;font-size:14px}
+.slide label{white-space:nowrap}.slide output{font-family:var(--mono);min-width:4em}
+.stat-row{display:flex;flex-wrap:wrap;gap:8px 28px;padding:12px 16px;border-top:1px solid var(--line);margin:0}
+.stat{display:flex;flex-direction:column}
+.stat dt{font-size:12.5px;color:var(--muted)}
+.stat dd{margin:0;font-family:var(--mono);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat.hl dd{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;font:500 13px var(--sans);padding:3px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{color:#fff;border-color:transparent}
+.chip.p[aria-pressed="true"]{background:var(--dep)}.chip.g[aria-pressed="true"]{background:#b84a14}
+table td.n,table th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+th.n{font-family:var(--sans)!important}
+.readout.math{padding:14px 16px}
+table caption{caption-side:top;text-align:left;font-size:14px;color:var(--muted);padding-bottom:6px}
+table.tight{width:auto;min-width:min(100%,420px)}
+tr.hl td{background:var(--accent-soft)}
+tr.grp td{background:var(--soft);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.practice{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);background:var(--soft);padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.stage{display:flex;gap:10px;align-items:center}
+.stage span{font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:2px 11px}
+.stage span.opt{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.practice table{background:var(--surface)}
+details>*+*{margin-top:12px}details summary{font-weight:700;color:var(--accent)}
+.report-ex{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:0 8px 8px 0;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.report-ex i{font-style:italic}
+main > footer{color:var(--muted);font-size:13.5px}
+@media (max-width:860px){.fig-two,.two{grid-template-columns:minmax(0,1fr)}.fig-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.fig-half{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/math.js"></script>
+<script defer src="../assets/annotate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#content">본문으로 건너뛰기</a>
+<aside class="rail">
+  <a class="rail-back" href="../index.html#statistics">← 처음으로</a>
+  <h1>여러 문항을<br>하나의 점수로</h1>
+  <nav id="rail-nav" aria-label="자료 목차">
+    <a href="#why"><b>01</b><span>왜 여러 문항으로 재나</span></a>
+    <a href="#together"><b>02</b><span>문항들이 함께 움직이나</span></a>
+    <a href="#pca"><b>03</b><span>가장 길게 펼치는 방향</span></a>
+    <a href="#items"><b>04</b><span>문항을 몇 개로 줄일까</span></a>
+    <a href="#factor"><b>05</b><span>줄이기와 재기는 다르다</span></a>
+    <a href="#alpha"><b>06</b><span>합친 점수를 믿을 수 있나</span></a>
+    <a href="#report"><b>07</b><span>어떻게 보고하나</span></a>
+    <a href="#practice"><b>08</b><span>프롬프트로 따라 하기</span></a>
+    <a href="#wrap"><b>09</b><span>정리</span></a>
+  </nav>
+  <div class="rail-tags" aria-label="태그">
+    <span class="rail-tag">#통계</span>
+    <span class="rail-tag">#개념정리</span>
+    <span class="rail-tag">#주성분분석</span>
+    <span class="rail-tag">#요인분석</span>
+    <span class="rail-tag">#신뢰도</span>
+    <span class="rail-tag">#크론바흐알파</span>
+    <span class="rail-tag">#잠재변수</span>
+  </div>
+  <footer>슬라이더와 단추를 움직이면 그림과 수치가 바로 다시 계산됩니다. 그림은 모두 실제로 잰 자료입니다.</footer>
+  <p class="rail-license">이 자료는 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> 라이선스를 따릅니다.</p>
+</aside>
+
+<main id="content">
+<header class="masthead">
+  <p class="eyebrow">주성분 분석과 신뢰도 · 이야기 자료</p>
+  <h1>여러 문항을 하나의 점수로 - 주성분 분석과 신뢰도</h1>
+  <p class="lede">지금까지는 Y를 잘 잰 값으로 보고 모형을 세웠다. 그런데 우울이나 불안은 자로 잴 수 없어 문항 여러 개로 묻고 더한다. <strong>그렇게 더해도 되는가, 더한 점수를 믿을 수 있는가.</strong> 먼저 문항들이 한 방향으로 함께 움직이는지 주성분 분석으로 보고, 줄이는 것과 재는 것이 어떻게 다른지 짚은 뒤, 합친 점수의 신뢰도를 크론바흐 알파로 확인한다.</p>
+  <div class="mast-meta">
+    <span><i class="swatch" style="background:var(--dep)"></i>우울 PHQ-9 (P1–P9)</span>
+    <span><i class="swatch" style="background:var(--anx)"></i>불안 GAD-7 (G1–G7)</span>
+  </div>
+  <p class="note">앞서 볼 자료: <a href="regression-analysis.html#correlation">회귀분석 01절(상관과 표준화)</a>, <a href="regression-analysis.html#multiple">04절(다중공선성)</a>, <a href="variable-roles-map.html#v-lat">변수 지도의 잠재변수</a>.</p>
+</header>
+
+<section class="panel" id="why">
+  <div class="sec-head"><span class="sec-num">01</span><h2>왜 여러 문항으로 재나</h2></div>
+  <p class="sec-q">한 번 재면 흔들린다. 여러 번 재어 더하면 흔들림이 서로 지워진다</p>
+  <p>응답 하나에는 그 사람의 실제 상태와 그때그때의 흔들림이 섞인다. 문항을 잘못 읽었거나, 그날따라 잠을 설쳤을 수 있다. 관측값 \(X\)를 <strong>참점수</strong> \(T\)와 <strong>오차</strong> \(e\)의 합으로 적는다. 참점수와 오차가 서로 무관하다고 보면 분산도 그대로 더해진다.</p>
+  <div class="readout math">\[ X = T + e, \qquad \mathrm{Var}(X) = \mathrm{Var}(T) + \mathrm{Var}(e) \]</div>
+  <p><strong>신뢰도</strong>(reliability)는 관측된 차이 가운데 참점수의 차이가 차지하는 몫이다. <a href="../data-science/analysis-traps-three-paradoxes.html">세 가지 함정 자료</a>에서 타율의 "실력 몫"을 잴 때 쓴 값과 같다.</p>
+  <div class="readout math">\[ \text{신뢰도}\ \rho = \frac{\mathrm{Var}(T)}{\mathrm{Var}(X)} = \frac{\text{참점수의 분산}}{\text{관측 점수의 분산}} \]</div>
+  <p>문항 \(k\)개를 더하면 참점수는 같은 방향으로 쌓이고, 서로 무관한 오차는 일부가 지워진다. 모든 문항이 같은 것을 같은 정도로 잰다면 합계에서 참점수의 분산은 \(k^2\)배, 오차의 분산은 \(k\)배가 된다. 그래서 문항이 늘수록 합계의 신뢰도가 높아진다.</p>
+  <div class="two">
+    <div class="callout"><p><strong>신뢰도와 타당도.</strong> 신뢰도는 <em>흔들리지 않고</em> 재는가, 타당도는 <em>재려던 것</em>을 재는가다. 5kg 무겁게 맞춰진 저울은 늘 같은 값을 주어 신뢰도는 높지만 값은 틀렸다. 이 자료의 알파는 신뢰도만 다룬다.</p></div>
+    <div class="callout caution"><p><strong>비슷한 이름.</strong> <strong>신뢰도</strong>(reliability)는 점수에 대한 말이고, 신뢰구간의 95%는 <strong>신뢰수준</strong>(confidence level)이다. 이 자료에서 신뢰도는 앞의 뜻으로만 쓴다.</p></div>
+  </div>
+</section>
+
+<section class="panel" id="together">
+  <div class="sec-head"><span class="sec-num">02</span><h2>문항들이 함께 움직이나</h2></div>
+  <p class="sec-q">합치기 전에 문항을 본다: 응답 분포, 상관, 역문항</p>
+  <h3>자료: 우울 9문항과 불안 7문항</h3>
+  <p><a href="categorical-test-with-r.html">범주형 자료</a>에서 쓴 <strong>국민건강영양조사 2024</strong> 기본 DB에는 우울을 묻는 PHQ-9와 불안을 묻는 GAD-7의 문항별 응답이 들어 있다. 지난 2주 동안 얼마나 자주 겪었는지를 0(전혀)에서 3(거의 매일)으로 답한다. 6,997명 중 19세 이상이 6,033명이고, 그 가운데 <strong>16문항에 모두 0~3으로 답한 5,417명</strong>(남 2,314명, 여 3,103명)을 쓴다. 우울은 0~27점, 불안은 0~21점이다.</p>
+  <p class="note">모름·무응답(코드 9)이나 결측이 있는 616명은 뺐다. 원자료의 코드는 「원자료 이용지침서」로 확인한다. 문항을 더한 값은 조사가 제공하는 총점 변수와 모두 같았다. 아래 수치는 조사 가중치를 쓰지 않은 값이라 우리나라 성인 전체의 값으로 읽지 않는다. 이 점수는 선별용이며 진단이 아니다. 힘든 마음이 이어지면 자살예방 상담전화 109에서 24시간 도움을 받을 수 있다.</p>
+  <div class="scroll"><table id="tbl-items"><caption>표 2-1. 문항별 응답 (명)</caption><thead><tr><th>문항</th><th>내용(줄임)</th><th class="n">0</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">평균</th><th class="n">표준편차</th></tr></thead><tbody></tbody></table></div>
+  <p><strong>0에 크게 몰려 있다.</strong> 문항마다 62~96%가 "전혀"라고 답했고, 총점이 0점인 사람도 우울 45%, 불안 50%다. 일반 성인에게 우울과 불안을 물었으니 자연스럽지만, 04절과 06절의 값을 읽을 때 다시 생각해야 한다.</p>
+  <h3>상관행렬</h3>
+  <figure class="fig">
+    <div class="fig-bar"><span class="fig-title">그림 2-1. 16문항의 상관계수</span></div>
+    <div class="fig-plot"><svg class="plot" id="heat" viewBox="0 0 640 520" role="img" aria-label="16문항 상관행렬. 우울 문항끼리, 불안 문항끼리 상관이 높은 두 덩어리가 보인다"></svg></div>
+    <p class="fig-read" id="heat-read">칸에 마우스를 올리거나 누르면 두 문항의 상관계수가 나온다.</p>
+  </figure>
+  <p>모든 상관이 양수다. 그리고 <strong>덩어리 두 개</strong>가 보인다. 평균 상관은 불안 문항끼리 .59(.48~.72), 우울 문항끼리 .36(.22~.54), 우울과 불안 사이 .32(.24~.48)다. 눈으로 본 이 덩어리를 숫자로 정리하는 것이 다음 절의 일이다.</p>
+  <details><summary>펼쳐 보기: 역문항이 있을 때</summary>
+    <p>"나는 편안하다"처럼 방향이 거꾸로인 문항이 섞여 있으면 먼저 뒤집는다. 그대로 더하면 서로 지워진다. 이 자료의 두 척도에는 역문항이 없으므로 R 패키지 psych에 든 실제 성격검사 자료 <code>bfi</code>의 친화성 5문항(모두 답한 2,709명, 1~6점)으로 본다. A1 "다른 사람의 기분에 무관심하다"만 방향이 반대다.</p>
+    <div class="scroll"><table class="tight"><thead><tr><th></th><th class="n">A1과 A2~A5의 상관</th><th class="n">5문항의 알파</th></tr></thead><tbody><tr><td>그대로</td><td class="n">−.34 ~ −.15</td><td class="n">.43</td></tr><tr class="hl"><td>A1을 7 − A1로 뒤집음</td><td class="n">.15 ~ .34</td><td class="n">.70</td></tr></tbody></table></div>
+    <p>상관행렬에서 한 문항의 행만 음수라면 역문항인지 설문지를 확인한다. 자료만 보고 뒤집지 않는다.</p>
+  </details>
+</section>
+
+<section class="panel" id="pca">
+  <div class="sec-head"><span class="sec-num">03</span><h2>주성분 분석 - 점들을 가장 길게 펼치는 방향</h2></div>
+  <p class="sec-q">행렬 계산 대신 그림으로 본다. 축을 돌려 그림자가 가장 길어지는 방향을 찾는다</p>
+  <p>문항이 16개면 점들은 16차원 공간에 있어 그릴 수 없다. 그래서 변수가 둘인 익숙한 자료, <a href="regression-analysis.html#correlation">갈턴의 아버지–아들 키</a> 465쌍으로 생각을 잡고 04절에서 문항으로 돌아간다. 변수 두 개를 <strong>하나로 줄인다면</strong> 어느 방향으로 재야 사람들의 차이가 가장 잘 남을까?</p>
+  <h3>축을 돌려 보기</h3>
+  <p>점들 가운데(평균)를 지나는 축을 하나 놓고, 점마다 축에 <strong>수직으로 그림자</strong>를 내린다. 그림자의 위치가 새 점수다. 축을 돌리면 그림자가 넓게 퍼지기도 하고 한데 겹치기도 한다. 그림자가 가장 넓게 퍼지는 방향이 <strong>제1주성분</strong>이다.</p>
+  <figure class="fig">
+    <div class="fig-bar"><span class="fig-title">그림 3-1. 축을 돌려 가장 길게 펼치는 방향 찾기</span>
+      <span class="seg" role="group" aria-label="단위 고르기"><button class="btn" data-unit="std" aria-pressed="true">표준화</button><button class="btn" data-unit="cm" aria-pressed="false">둘 다 cm</button><button class="btn" data-unit="mix" aria-pressed="false">아버지 cm · 아들 인치</button></span></div>
+    <div class="slide"><label for="ang">축의 각도</label><input type="range" id="ang" min="0" max="180" step="1" value="0"><output id="ang-out">0°</output></div>
+    <div class="fig-plot fig-two">
+      <svg class="plot" id="rot" viewBox="0 0 440 400" role="img" aria-label="아버지와 아들 키의 산점도와 돌아가는 축. 점마다 축에 수직으로 내린 그림자를 주황 점으로 보인다"></svg>
+      <svg class="plot" id="curve" viewBox="0 0 380 400" role="img" aria-label="축의 각도에 따른 그림자의 분산 곡선"></svg>
+    </div>
+    <dl class="stat-row">
+      <div class="stat hl"><dt>그림자의 분산</dt><dd id="s-on">–</dd></div>
+      <div class="stat"><dt>축에서 벗어난 거리의 분산</dt><dd id="s-off">–</dd></div>
+      <div class="stat"><dt>둘의 합 (늘 같다)</dt><dd id="s-sum">–</dd></div>
+      <div class="stat"><dt>그림자에 남은 비율</dt><dd id="s-share">–</dd></div>
+    </dl>
+    <div class="fig-bar" style="border-top:1px solid var(--line);border-bottom:0"><button class="btn" id="to-max">가장 길게 펼치는 방향으로</button><button class="btn" id="to-min">가장 짧은 방향으로</button></div>
+    <p class="fig-read">파란 점은 사람(아버지–아들 한 쌍), 주황 점은 축에 내린 그림자, 회색 선은 몇 쌍만 골라 그린 수직선이다.</p>
+  </figure>
+  <p>세 가지를 확인한다.</p>
+  <ul>
+    <li><strong>분산이 가장 큰 방향이 딱 하나 있다.</strong> 표준화한 두 키에서는 45°이고 그림자의 분산은 1.39다. 0°(아버지 키만 봄)에서는 1.00이다.</li>
+    <li><strong>가장 짧은 방향은 그것과 수직이다.</strong> 135°에서 0.61이다. 이것이 제2주성분이다.</li>
+    <li><strong>두 분산의 합은 늘 2다.</strong> 피타고라스 정리 때문이다. 점과 중심의 거리는 그대로이므로, 그림자가 길어지면 벗어난 거리는 그만큼 짧아진다. <em>그림자를 가장 길게 하는 것과 축에서 벗어난 거리를 가장 작게 하는 것은 같은 일</em>이다.</li>
+  </ul>
+  <div class="callout"><p><strong>이름 붙이기.</strong> 주성분 방향으로 잰 분산을 <strong>고윳값</strong>(eigenvalue)이라 부른다. 여기서는 1.39와 0.61이다. 앞으로 "고윳값"이 나오면 "그 방향으로 점들이 펼쳐진 정도"로 읽으면 된다. 두 키의 상관이 \(r = .39\)이므로 표준화한 변수 둘에서는 \(1 + r\)와 \(1 - r\)가 된다. <strong>상관이 클수록 점들이 한 방향으로 길쭉하고, 하나로 줄여도 잃는 것이 적다.</strong></p></div>
+
+  <h3>방향은 섞는 비율이다</h3>
+  <p>축의 방향은 두 변수를 섞는 비율과 같다. 45° 방향의 그림자는 다음 점수다. 0.707은 \(\cos 45^\circ\)와 \(\sin 45^\circ\)이고, 두 수의 제곱합은 1이다.</p>
+  <div class="readout math">\[ \text{제1주성분 점수} = 0.707 \times z_{\text{아버지}} + 0.707 \times z_{\text{아들}} \]</div>
+  <p>그래서 주성분은 <strong>변수들을 가중해 더한 새 변수</strong>다. 두 변수를 표준화하고 상관이 양수면 언제나 45°라 똑같이 섞지만, 변수가 셋 이상이면 다른 변수들과 더 함께 움직이는 변수를 더 많이 섞는다. 축의 부호는 뜻이 없다. 45°와 225°는 같은 축이라 프로그램마다 부호가 반대로 나오기도 한다.</p>
+
+  <h3>주성분을 차례로 찾기</h3>
+  <figure class="fig">
+    <div class="fig-bar"><span class="fig-title">그림 3-2. 네 단계로 보는 주성분 분석</span></div>
+    <div class="fig-plot fig-four">
+      <div><svg class="plot" id="st1" viewBox="0 0 220 220" role="img" aria-label="평균이 원점에 놓인 산점도"></svg><p><b>① 중심 맞추기</b><br>평균을 원점에 두고 표준화한다.</p></div>
+      <div><svg class="plot" id="st2" viewBox="0 0 220 220" role="img" aria-label="가장 길게 펼치는 방향의 축"></svg><p><b>② 가장 긴 방향</b><br>제1주성분. 분산 1.39.</p></div>
+      <div><svg class="plot" id="st3" viewBox="0 0 220 220" role="img" aria-label="제1주성분과 수직인 축"></svg><p><b>③ 수직인 방향 중 가장 긴 것</b><br>제2주성분. 분산 0.61.</p></div>
+      <div><svg class="plot" id="st4" viewBox="0 0 220 220" role="img" aria-label="주성분을 가로축과 세로축으로 다시 그린 산점도"></svg><p><b>④ 새 축으로 다시 보기</b><br>점들은 그대로고 보는 축만 바뀐다.</p></div>
+    </div>
+    <p class="fig-read">변수가 셋이면 럭비공을 떠올린다. 가장 긴 방향이 첫째, 그것과 수직인 방향 중 가장 긴 것이 둘째, 남은 수직 방향이 셋째다. 변수가 16개면 같은 일을 16번 한다. 주성분의 방향은 서로 수직이고, <strong>주성분 점수끼리의 상관은 0</strong>이다.</p>
+  </figure>
+
+  <h3>회귀직선과 무엇이 다른가</h3>
+  <figure class="fig">
+    <div class="fig-bar"><span class="fig-title">그림 3-3. 같은 점, 다른 거리</span></div>
+    <div class="fig-plot fig-half">
+      <div><svg class="plot" id="cmp-reg" viewBox="0 0 400 360" role="img" aria-label="회귀직선과 점에서 직선까지의 세로 거리"></svg><p><b>회귀직선</b> (기울기 .39). 점에서 직선까지 <em>세로</em> 거리의 제곱합을 가장 작게 한다. 아버지 키로 아들 키를 <strong>예측</strong>하려는 선이라 X와 Y의 자리가 다르다.</p></div>
+      <div><svg class="plot" id="cmp-pc" viewBox="0 0 400 360" role="img" aria-label="제1주성분과 점에서 축까지의 수직 거리"></svg><p><b>제1주성분</b> (기울기 1). 점에서 축까지 <em>수직</em> 거리의 제곱합을 가장 작게 한다. 두 변수를 <strong>하나로 요약</strong>하려는 축이라 X와 Y의 구분이 없다.</p></div>
+    </div>
+  </figure>
+  <p><a href="least-squares-residuals.html">최소제곱</a>이라는 생각은 같고 재는 거리가 다르다. 피어슨은 1901년에 주성분을 "점들에 가장 가까이 지나는 직선과 평면"으로 처음 풀었다.</p>
+
+  <h3>단위가 다르면 먼저 표준화한다</h3>
+  <p>그림 3-1에서 단위를 바꾸고 "가장 길게 펼치는 방향으로"를 눌러 본다. 사람은 그대로인데 방향이 바뀐다.</p>
+  <div class="scroll"><table class="tight"><caption>표 3-1. 단위에 따라 달라지는 제1주성분</caption><thead><tr><th>단위</th><th class="n">방향</th><th class="n">그림자에 남은 비율</th><th>읽기</th></tr></thead><tbody>
+    <tr><td>둘 다 cm</td><td class="n">54.5°</td><td class="n">70.5%</td><td>분산이 조금 더 큰 아들 키 쪽으로 기운다</td></tr>
+    <tr><td>아버지 cm · 아들 인치</td><td class="n">11.9°</td><td class="n">86.2%</td><td>숫자가 큰 아버지 키를 거의 그대로 따른다</td></tr>
+    <tr class="hl"><td>표준화</td><td class="n">45.0°</td><td class="n">69.6%</td><td>두 변수를 똑같이 대접한다</td></tr></tbody></table></div>
+  <p>인치로 바꿨을 뿐인데 비율이 86.2%로 올랐다. <strong>비율이 높다고 더 좋은 요약이 아니다.</strong> 단위나 흩어짐이 다른 변수를 함께 쓸 때는 표준화하고(상관행렬로 하는 것과 같다), 표준화했는지를 결과에 적는다.</p>
+</section>
+
+<section class="panel" id="items">
+  <div class="sec-head"><span class="sec-num">04</span><h2>문항을 몇 개로 줄일까</h2></div>
+  <p class="sec-q">이제 16차원에서 같은 일을 한다</p>
+  <p>문항을 표준화하면 문항마다 분산이 1이므로 전체 분산은 문항의 수와 같다. <strong>고윳값이 4라면 그 방향 하나가 문항 네 개만큼의 분산을 담는다</strong>는 뜻이다. 고윳값을 큰 순서로 이은 그림이 <strong>스크리 그림</strong>(scree plot)이다.</p>
+  <figure class="fig">
+    <div class="fig-bar"><span class="fig-title">그림 4-1. 스크리 그림</span>
+      <span class="seg" role="group" aria-label="문항 묶음"><button class="btn" data-scree="phq" aria-pressed="true">우울 9문항</button><button class="btn" data-scree="gad" aria-pressed="false">불안 7문항</button><button class="btn" data-scree="all" aria-pressed="false">16문항</button></span></div>
+    <div class="fig-plot"><svg class="plot" id="scree" viewBox="0 0 720 330" role="img" aria-label="주성분 번호에 따른 고윳값"></svg></div>
+    <p class="fig-read" id="scree-read"></p>
+  </figure>
+  <div class="scroll"><table><caption>표 4-1. 몇 개로 볼 것인가: 기준마다 답이 다르다</caption><thead><tr><th>기준</th><th>생각</th><th class="n">우울 9</th><th class="n">불안 7</th><th class="n">16문항</th></tr></thead><tbody>
+    <tr><td>고윳값 1 초과</td><td>문항 하나 몫보다 많이 담는가</td><td class="n">2</td><td class="n">1</td><td class="n">3</td></tr>
+    <tr><td>스크리 그림의 꺾임</td><td>급하게 떨어지다 완만해지기 앞까지 (눈으로 판단)</td><td class="n">1</td><td class="n">1</td><td class="n">2쯤</td></tr>
+    <tr><td>평행분석</td><td>응답을 문항마다 섞어 관련을 없앤 자료의 고윳값(500번의 95백분위)보다 큰가</td><td class="n">2</td><td class="n">1</td><td class="n">3</td></tr></tbody></table></div>
+  <p>우울의 두 번째 고윳값은 1.07이다. 기준 1도, 섞은 자료의 1.06도 <strong>아슬아슬하게</strong> 넘는다. 규칙만 따르면 둘이지만 첫째(3.87)와의 차이가 크다. 규칙은 출발점이고, 마지막 판단에는 적재값의 뜻과 이론이 함께 들어간다.</p>
+  <details><summary>펼쳐 보기: 우울의 두 번째 성분은 무엇일까</summary>
+    <p>우울 문항의 제2주성분은 흥미·수면·피로·식욕(−.26 ~ −.42)과 자책·집중·느림·자해 생각(.26 ~ .47)을 맞세운다. "몸의 증상과 마음의 증상"으로 읽고 싶어지지만, 뒤의 넷은 <strong>"전혀"가 90~96%인 문항</strong>이기도 하다. 응답 분포의 모양이 비슷한 문항끼리는 상관이 높게 나오기 쉽다. 응답이 0~3의 순서형이라는 점을 살린 <strong>다분상관</strong>(polychoric correlation)으로 다시 구하면 고윳값이 5.72, 0.78, 0.59가 되어 둘째는 1에 못 미친다. 두 번째 성분의 일부는 증상의 종류가 아니라 응답이 몰린 모양에서 왔을 수 있다.</p>
+  </details>
+  <h3>적재값: 문항이 축과 얼마나 같은 쪽을 보는가</h3>
+  <p><strong>적재값</strong>(loading)은 문항과 주성분 점수의 상관계수다. 문항을 화살표로 그리면, 축과 나란하고 길수록 그 성분과 관련이 크다.</p>
+  <figure class="fig">
+    <div class="fig-bar"><span class="fig-title">그림 4-2. 16문항의 적재값 (제1, 제2주성분)</span></div>
+    <div class="fig-plot"><svg class="plot" id="load" viewBox="0 0 720 420" role="img" aria-label="16문항의 적재값 화살표. 모두 오른쪽을 향하고 우울은 위, 불안은 아래로 갈라진다"></svg></div>
+    <p class="fig-read">모든 화살표가 오른쪽을 본다(.49~.78). <strong>제1주성분</strong>(42.4%)은 "전반적으로 힘든 정도"다. <strong>제2주성분</strong>(10.6%)은 우울 문항이 위(.25~.38), 불안 문항이 아래(−.37~−.23)다. "불안 점수"가 아니라 <em>우울 쪽으로 힘든가, 불안 쪽으로 힘든가</em>를 가르는 대비다.</p>
+  </figure>
+  <div class="callout"><p><strong>다중공선성과 이어 보기.</strong> 서로 상관이 높은 설명변수를 여럿 넣으면 회귀계수가 불안정해진다(<a href="regression-analysis.html#multiple">회귀분석 04절</a>). 주성분 점수는 서로 상관이 0이므로 이 문제가 없다. 대신 "수면 문항의 효과" 같은 말은 할 수 없게 되고, 제1주성분이 Y와 관련이 크다는 보장도 없다. 주성분은 Y를 보지 않고 찾은 방향이다.</p></div>
+</section>
+
+<section class="panel" id="factor">
+  <div class="sec-head"><span class="sec-num">05</span><h2>줄이는 것과 재는 것은 같은가</h2></div>
+  <p class="sec-q">주성분 분석은 요약, 요인분석은 측정이다. 화살표의 방향이 반대다</p>
+  <figure class="fig">
+    <div class="fig-plot fig-half">
+      <div><svg class="plot" viewBox="0 0 400 250" role="img" aria-label="문항 세 개에서 주성분으로 화살표가 모인다"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b1220"/></marker></defs>
+        <g fill="#fff" stroke="#0b1220" stroke-width="1.6"><rect x="30" y="150" width="90" height="42" rx="4"/><rect x="155" y="150" width="90" height="42" rx="4"/><rect x="280" y="150" width="90" height="42" rx="4"/></g><rect x="140" y="24" width="120" height="46" rx="4" fill="#ffb020" stroke="#0b1220" stroke-width="1.6"/>
+        <g stroke="#0b1220" stroke-width="1.8" marker-end="url(#ar)"><path d="M78 149L168 73"/><path d="M200 149L200 73"/><path d="M322 149L232 73"/></g>
+        <text class="b" x="200" y="52" text-anchor="middle">주성분 C</text><text class="b" x="75" y="176" text-anchor="middle">문항 1</text><text class="b" x="200" y="176" text-anchor="middle">문항 2</text><text class="b" x="325" y="176" text-anchor="middle">문항 3</text><text x="200" y="228" text-anchor="middle">C = w₁·문항1 + w₂·문항2 + w₃·문항3</text></svg><p><b>주성분 분석: 문항 → 성분.</b> 문항을 가중해 더한 것이 성분이다. 문항의 분산 전체를 쓰고 오차 항이 없다.</p></div>
+      <div><svg class="plot" viewBox="0 0 400 250" role="img" aria-label="요인에서 문항 세 개로 화살표가 나가고 문항마다 오차가 붙는다">
+        <g fill="#fff" stroke="#0b1220" stroke-width="1.6"><rect x="30" y="130" width="90" height="42" rx="4"/><rect x="155" y="130" width="90" height="42" rx="4"/><rect x="280" y="130" width="90" height="42" rx="4"/><circle cx="75" cy="212" r="15"/><circle cx="200" cy="212" r="15"/><circle cx="325" cy="212" r="15"/></g><ellipse cx="200" cy="46" rx="66" ry="26" fill="#ffb020" stroke="#0b1220" stroke-width="1.6"/>
+        <g stroke="#0b1220" stroke-width="1.8" marker-end="url(#ar)"><path d="M160 68L80 128"/><path d="M200 73L200 128"/><path d="M240 68L320 128"/><path d="M75 196L75 174"/><path d="M200 196L200 174"/><path d="M325 196L325 174"/></g>
+        <text class="b" x="200" y="51" text-anchor="middle">요인 F</text><text class="b" x="75" y="156" text-anchor="middle">문항 1</text><text class="b" x="200" y="156" text-anchor="middle">문항 2</text><text class="b" x="325" y="156" text-anchor="middle">문항 3</text><text x="75" y="217" text-anchor="middle">e₁</text><text x="200" y="217" text-anchor="middle">e₂</text><text x="325" y="217" text-anchor="middle">e₃</text><text x="200" y="246" text-anchor="middle">문항1 = λ₁·F + e₁</text></svg><p><b>요인분석: 요인 → 문항.</b> 보이지 않는 요인이 문항의 응답을 만든다고 본다. 문항들이 <em>함께</em> 움직이는 부분만 요인에 돌리고, 나머지는 문항마다의 오차 e에 둔다.</p></div>
+    </div>
+  </figure>
+  <div class="scroll"><table><caption>표 5-1. 주성분 분석과 요인분석</caption><thead><tr><th></th><th>주성분 분석</th><th>요인분석</th></tr></thead><tbody>
+    <tr><td>묻는 것</td><td>변수들을 더 적은 수로 어떻게 요약할까</td><td>어떤 잠재변수가 문항들을 함께 움직이게 하나</td></tr>
+    <tr><td>문항의 분산</td><td>전체를 쓴다</td><td>함께 움직이는 부분과 나머지(고유분산)를 나눈다</td></tr>
+    <tr><td>결과</td><td>관측값으로 바로 계산되는 점수</td><td>추정해야 하는 잠재변수</td></tr>
+    <tr><td>알맞은 일</td><td>변수 줄이기, 시각화, 다중공선성 다루기</td><td>척도 개발, 구성개념의 구조 살피기</td></tr></tbody></table></div>
+  <p>우울 9문항으로 두 방법을 나란히 해 보면 순서는 비슷하지만 <strong>주성분의 적재값이 더 크다</strong>. 주성분은 문항 저마다의 몫까지 담기 때문이다.</p>
+  <div class="scroll"><table><caption>표 5-2. 우울 9문항의 적재값 (성분 하나, 요인 하나)</caption><thead><tr><th></th><th class="n">P1 흥미</th><th class="n">P2 우울</th><th class="n">P3 수면</th><th class="n">P4 피로</th><th class="n">P5 식욕</th><th class="n">P6 자책</th><th class="n">P7 집중</th><th class="n">P8 느림</th><th class="n">P9 자해</th></tr></thead><tbody>
+    <tr><td>제1주성분</td><td class="n">.63</td><td class="n">.77</td><td class="n">.59</td><td class="n">.70</td><td class="n">.63</td><td class="n">.71</td><td class="n">.63</td><td class="n">.60</td><td class="n">.62</td></tr>
+    <tr><td>요인</td><td class="n">.59</td><td class="n">.75</td><td class="n">.52</td><td class="n">.64</td><td class="n">.56</td><td class="n">.67</td><td class="n">.56</td><td class="n">.53</td><td class="n">.55</td></tr></tbody></table></div>
+  <p>16문항에 요인 둘을 두고 요인끼리 상관을 허용해(사각회전) 추정하면, 우울 문항은 첫 요인에 .53~.67, 불안 문항은 둘째 요인에 .57~.89로 실리고, 다른 쪽 적재값은 모두 절댓값 .13 아래다. 두 요인의 상관은 <strong>.67</strong>이다. 02절에서 눈으로 본 두 덩어리가 "서로 관련이 큰 두 잠재변수"로 정리된다.</p>
+  <div class="callout warn"><p><strong>"제1주성분 = 잠재변수"가 아니다.</strong> 주성분은 문항을 더해 만든 것이고 잠재변수는 문항의 원인으로 가정한 것이다. <a href="variable-roles-map.html#v-lat">변수 지도</a>의 잠재변수 그림에서 화살표가 ξ에서 문항 쪽으로 나가는 까닭이 이것이다. 척도를 논할 때 주성분 분석을 했다면 "요인분석을 했다"고 쓰지 않는다.</p></div>
+</section>
+
+<section class="panel" id="alpha">
+  <div class="sec-head"><span class="sec-num">06</span><h2>합친 점수를 믿을 수 있나 - 크론바흐 알파</h2></div>
+  <p class="sec-q">총점의 흔들림 가운데 문항들이 함께 움직인 몫을 잰다</p>
+  <p>참점수는 볼 수 없으니 신뢰도를 바로 계산할 수 없다. 크론바흐 알파(Cronbach's α)는 <strong>문항들이 함께 움직인 정도</strong>로 그것을 추정한다. 총점의 분산은 문항 분산의 합에, 문항끼리의 공분산을 모두 더한 것이다. 공분산행렬로 보면 <strong>모든 칸의 합이 총점의 분산</strong>이다.</p>
+  <div class="readout math">\[ \alpha = \frac{k}{k-1}\left(1 - \frac{\text{문항 분산의 합}}{\text{총점의 분산}}\right) = \frac{k}{k-1}\times\frac{\text{대각선 밖의 합}}{\text{모든 칸의 합}} \]</div>
+  <p>문항이 저마다 따로 놀면 대각선 밖이 0에 가까워 알파도 0에 가깝다. 모든 문항이 똑같다면 대각선 밖의 비율은 \((k-1)/k\)이므로, \(k/(k-1)\)을 곱해 최댓값을 1로 맞춘다.</p>
+  <figure class="fig">
+    <div class="fig-bar"><span class="fig-title">그림 6-1. 문항을 골라 알파 구하기</span>
+      <span class="seg" role="group" aria-label="문항 묶음"><button class="btn" data-set="phq" aria-pressed="true">우울 9</button><button class="btn" data-set="gad" aria-pressed="false">불안 7</button><button class="btn" data-set="all" aria-pressed="false">16문항</button><button class="btn" data-set="phq2" aria-pressed="false">P1·P2만</button></span></div>
+    <div class="chips" id="chips" role="group" aria-label="문항 켜고 끄기"></div>
+    <div class="fig-plot"><svg class="plot" id="cov" viewBox="0 0 640 460" role="img" aria-label="고른 문항의 공분산행렬. 대각선은 문항의 분산, 나머지는 공분산"></svg></div>
+    <dl class="stat-row">
+      <div class="stat"><dt>문항 수 k</dt><dd id="a-k">–</dd></div>
+      <div class="stat"><dt>문항 분산의 합(대각선)</dt><dd id="a-d">–</dd></div>
+      <div class="stat"><dt>총점의 분산(모든 칸)</dt><dd id="a-t">–</dd></div>
+      <div class="stat"><dt>대각선 밖의 비율</dt><dd id="a-r">–</dd></div>
+      <div class="stat"><dt>× k/(k−1)</dt><dd id="a-c">–</dd></div>
+      <div class="stat hl"><dt>알파</dt><dd id="a-a">–</dd></div>
+    </dl>
+    <p class="fig-read">문항 이름을 눌러 켜고 끈다. 하나를 끄면 "그 문항을 제거했을 때의 알파"가 된다.</p>
+  </figure>
+  <p>우울 9문항을 손으로 따라가면, 문항 분산의 합 3.18, 총점의 분산 11.38이므로 \(\alpha = \frac{9}{8}\left(1 - \frac{3.18}{11.38}\right) = .81\)이다.</p>
+  <div class="scroll"><table><caption>표 6-1. 알파와 95% 신뢰구간 (n = 5,417)</caption><thead><tr><th>척도</th><th class="n">문항 수</th><th class="n">문항 사이 평균 상관</th><th class="n">알파</th><th class="n">95% 신뢰구간</th><th class="n">오메가</th></tr></thead><tbody>
+    <tr><td>우울 PHQ-9</td><td class="n">9</td><td class="n">.36</td><td class="n">.81</td><td class="n">[.80, .82]</td><td class="n">.83</td></tr>
+    <tr><td>불안 GAD-7</td><td class="n">7</td><td class="n">.59</td><td class="n">.91</td><td class="n">[.90, .91]</td><td class="n">.91</td></tr>
+    <tr><td>16문항 전체</td><td class="n">16</td><td class="n">.38</td><td class="n">.90</td><td class="n">[.895, .903]</td><td class="n">—</td></tr></tbody></table></div>
+  <p class="note">신뢰구간은 Feldt의 방법이다. 오메가는 요인 하나를 가정한 최대우도 요인분석에서 구했고(표준화 문항), 요인이 둘인 16문항에는 구하지 않았다.</p>
+
+  <h3>알파가 높다고 한 가지를 재는 것은 아니다</h3>
+  <p>16문항을 모두 더한 알파는 <strong>.90</strong>이다. 우울만 더했을 때(.81)보다 높다. 그런데 05절에서 이 문항들은 두 요인으로 갈라졌다. <strong>알파는 문항들이 평균적으로 함께 움직이는지와 문항의 수를 볼 뿐, 덩어리가 몇 개인지는 보지 않는다.</strong></p>
+  <div class="callout caution"><p><strong>극단적인 산술 예.</strong> 6문항씩 두 묶음이 있고 묶음 안의 상관은 모두 .6, 묶음 사이의 상관은 모두 <em>0</em>이라 하자. 서로 아무 상관 없는 두 가지를 쟀는데도 12문항의 알파는 <strong>.82</strong>다(계산을 위해 정한 값이며 실제 자료가 아니다). 그래서 <strong>차원을 먼저 보고(03~05절) 알파를 나중에</strong> 본다.</p></div>
+
+  <h3>문항을 늘리면 알파는 오른다</h3>
+  <figure class="fig">
+    <div class="fig-bar"><span class="fig-title">그림 6-2. 문항 수와 알파: 실제 문항에서 k개를 고르는 모든 조합</span></div>
+    <div class="fig-plot"><svg class="plot" id="kalpha" viewBox="0 0 720 320" role="img" aria-label="문항 수에 따른 알파의 평균과 범위. 우울과 불안 모두 문항이 많을수록 커진다"></svg></div>
+    <p class="fig-read">점은 모든 조합의 평균, 세로선은 가장 낮은 조합에서 가장 높은 조합까지다. 문항 사이의 평균 상관이 높은 불안(.59)은 3문항이면 평균 .80이고, 우울(.36)은 8문항에서야 .79다. <strong>알파는 문항의 질(상관)과 수의 합작이다.</strong> 비슷한 말을 바꿔 되풀이해 알파를 올린 척도가 좋은 척도는 아니다.</p>
+  </figure>
+
+  <h3>문항별로 보기</h3>
+  <div class="scroll"><table><caption>표 6-2. 나머지 문항 합과의 상관, 그 문항을 뺐을 때의 알파</caption><thead><tr><th>우울 (알파 .811)</th><th class="n">상관</th><th class="n">제거 시 알파</th><th>불안 (알파 .906)</th><th class="n">상관</th><th class="n">제거 시 알파</th></tr></thead><tbody>
+    <tr><td>P1 흥미 저하</td><td class="n">.53</td><td class="n">.789</td><td>G1 초조·불안</td><td class="n">.76</td><td class="n">.888</td></tr>
+    <tr><td>P2 우울감</td><td class="n">.66</td><td class="n">.773</td><td>G2 걱정 조절</td><td class="n">.80</td><td class="n">.883</td></tr>
+    <tr><td>P3 수면</td><td class="n">.49</td><td class="n">.804</td><td>G3 지나친 걱정</td><td class="n">.76</td><td class="n">.890</td></tr>
+    <tr><td>P4 피로</td><td class="n">.62</td><td class="n">.780</td><td>G4 이완 어려움</td><td class="n">.77</td><td class="n">.887</td></tr>
+    <tr><td>P5 식욕</td><td class="n">.53</td><td class="n">.790</td><td>G5 안절부절</td><td class="n">.73</td><td class="n">.894</td></tr>
+    <tr><td>P6 자책</td><td class="n">.57</td><td class="n">.786</td><td>G6 짜증</td><td class="n">.63</td><td class="n">.903</td></tr>
+    <tr><td>P7 집중</td><td class="n">.49</td><td class="n">.796</td><td>G7 두려움</td><td class="n">.67</td><td class="n">.900</td></tr>
+    <tr><td>P8 느림·초조</td><td class="n">.45</td><td class="n">.804</td><td></td><td></td><td></td></tr>
+    <tr><td>P9 자해 생각</td><td class="n">.47</td><td class="n">.802</td><td></td><td></td><td></td></tr></tbody></table></div>
+  <p>어느 문항을 빼도 알파가 오르지 않는다. 오르는 문항이 있더라도 그것만으로 빼지 않는다. P9(자해 생각)처럼 드물지만 꼭 물어야 하는 문항이 있다. 알파를 높이려고 뺀 척도는 재려던 것을 덜 재게 될 수 있다.</p>
+
+  <h3>알파가 기대는 전제</h3>
+  <div class="two">
+    <div class="callout"><p><strong>전제.</strong> 알파가 신뢰도와 같으려면 문항들이 한 가지를 재고, 참점수를 <em>똑같은 정도로</em> 반영하며(타우 동등), 오차끼리 무관해야 한다. 오차끼리 무관하고 반영하는 정도만 다르면 알파는 신뢰도보다 작거나 같다. 비슷한 말투처럼 <em>오차끼리</em> 함께 움직이면 실제보다 크게 나올 수도 있다.</p></div>
+    <div class="callout"><p><strong>오메가(ω).</strong> 요인분석의 적재값으로 구해 문항마다 반영하는 정도가 달라도 된다. 우울은 알파 .81, 오메가 .83, 불안은 둘 다 .91이라 여기서는 결론이 같다. 다만 오메가는 표준화한 문항으로 구했으므로 같은 조건의 표준화 알파(.83, .91)와 견주는 것이 맞다.</p></div>
+  </div>
+  <details><summary>펼쳐 보기: 표본이 작으면 알파도 흔들린다</summary>
+    <p>알파도 표본에서 구한 추정치다. 9문항의 알파가 똑같이 .81로 나왔더라도 표본의 크기에 따라 95% 신뢰구간은 이렇게 다르다(Feldt 방법으로 계산).</p>
+    <div class="scroll"><table class="tight"><thead><tr><th class="n">n</th><th class="n">95% 신뢰구간</th></tr></thead><tbody><tr><td class="n">30</td><td class="n">[.69, .90]</td></tr><tr><td class="n">100</td><td class="n">[.75, .86]</td></tr><tr><td class="n">300</td><td class="n">[.78, .84]</td></tr><tr class="hl"><td class="n">5,417</td><td class="n">[.80, .82]</td></tr></tbody></table></div>
+    <p>이 공식은 정규분포에 기대므로, 0에 몰린 이 자료에서는 구간의 폭을 어림으로 읽는다.</p>
+  </details>
+  <details><summary>펼쳐 보기: 순서형 응답과 알파</summary>
+    <p>응답이 네 단계뿐이고 0에 몰려 있으면 피어슨 상관은 작게 나오기 쉽다. 다분상관으로 구한 "순서형 알파"는 우울 .93, 불안 .96으로 훨씬 크다. 이 값은 응답 뒤에 있다고 가정한 연속적인 값의 신뢰도다. <strong>실제로 더해서 쓰는 점수의 신뢰도가 아니므로</strong>, 총점을 쓰는 연구에서 알파 대신 보고하면 과장이 된다.</p>
+  </details>
+  <details><summary>펼쳐 보기: 신뢰도는 어디에 쓰나 (측정의 표준오차, 상관의 감쇠)</summary>
+    <p><strong>한 사람의 점수.</strong> 측정의 표준오차는 \(s_{\text{총점}}\sqrt{1-\alpha}\)다. 우울은 \(3.37\sqrt{1-.811} = 1.47\)점, 불안은 \(3.58\sqrt{1-.906} = 1.09\)점이다. 집단의 차이를 볼 때는 쓸 만한 점수라도, 한 사람의 1~2점 차이는 흔들림일 수 있다.</p>
+    <p><strong>두 변수의 관계.</strong> 오차가 섞이면 상관은 작아진다(감쇠). 우울 총점과 불안 총점의 상관은 .59인데, 신뢰도로 나누어 바로잡으면 \(.59/\sqrt{.811 \times .906} = .69\)다. 오차를 따로 떼어 낸 05절의 요인 상관 .67과 비슷하다. <a href="variable-roles-map.html#control">통제변수</a>를 부정확하게 재면 교란이 다 막히지 않는 것도 같은 까닭이다.</p>
+  </details>
+</section>
+
+<section class="panel" id="report">
+  <div class="sec-head"><span class="sec-num">07</span><h2>어떻게 보고하나</h2></div>
+  <p class="sec-q">숫자 하나가 아니라 누구에게, 무엇을, 어떻게 쟀는지를 함께 쓴다</p>
+  <div class="scroll"><table><thead><tr><th>쓸 것</th><th>왜</th></tr></thead><tbody>
+    <tr><td>표본과 제외 기준, 문항 수와 응답 범위, 역문항 처리</td><td>신뢰도는 척도의 고정된 성질이 아니라 <strong>그 표본에서 얻은 점수</strong>의 성질이다. 개발 논문의 알파를 옮겨 적지 말고 내 자료로 구한다</td></tr>
+    <tr><td>표준화 여부, 성분 수를 정한 기준, 고윳값과 비율, 적재값</td><td>같은 자료라도 기준에 따라 답이 달라진다</td></tr>
+    <tr><td>알파와 신뢰구간, 가능하면 오메가</td><td>하위척도마다 따로 쓴다. 16문항을 뭉친 .90 하나로 대신하지 않는다</td></tr>
+    <tr><td>주성분 분석인지 요인분석인지</td><td>둘은 다른 질문에 답한다</td></tr></tbody></table></div>
+  <div class="callout caution"><p><strong>"알파 .7 이상이면 된다"를 기계적으로 쓰지 않는다.</strong> 흔히 인용되는 Nunnally의 책은 .70을 연구 <em>초기 단계</em>의 값으로 들었고, 개인에 대한 중요한 결정에는 .90도 최소로 보았다(Lance 외, 2006의 정리). 쓰임새에 따라 달라지고, 너무 높은 값(.95 이상)은 같은 질문을 되풀이한 신호일 수도 있다.</p></div>
+  <div class="report-ex">
+    <p><strong>보고 예시.</strong> 2024년 국민건강영양조사의 19세 이상 응답자 중 PHQ-9와 GAD-7의 16문항에 모두 응답한 5,417명의 자료로 두 척도의 구조와 내적 일관성을 살펴보았다(제외 616명, 가중치 미적용). 표준화한 문항으로 주성분 분석을 한 결과, 우울의 첫 두 고윳값은 3.87(43.0%)과 1.07(11.9%), 불안은 4.58(65.4%)과 0.59(8.4%)였다(표 1). 불안은 한 성분으로 요약되었고, 우울은 고윳값 1 기준과 평행분석에서 둘째 성분이 경계에 걸렸다. 다분상관으로 구한 둘째 고윳값은 0.78이어서 두 번째 차원으로 해석하지 않았다. 크론바흐 알파는 우울 .81(95% CI [.80, .82]), 불안 .91(95% CI [.90, .91])이었고, 어느 문항을 제거해도 알파가 커지지 않았다.</p>
+    <div class="scroll"><table class="tight"><caption><b>표 1.</b> 척도별 기술통계와 신뢰도 (n = 5,417)</caption><thead><tr><th>척도</th><th class="n"><i>M</i></th><th class="n"><i>SD</i></th><th class="n">제1고윳값(%)</th><th class="n">제2고윳값(%)</th><th class="n">α [95% CI]</th><th class="n">ω</th></tr></thead><tbody><tr><td>PHQ-9 (0–27)</td><td class="n">2.17</td><td class="n">3.373</td><td class="n">3.87 (43.0)</td><td class="n">1.07 (11.9)</td><td class="n">.81 [.80, .82]</td><td class="n">.83</td></tr><tr><td>GAD-7 (0–21)</td><td class="n">2.15</td><td class="n">3.578</td><td class="n">4.58 (65.4)</td><td class="n">0.59 (8.4)</td><td class="n">.91 [.90, .91]</td><td class="n">.91</td></tr></tbody></table></div>
+    <p class="note">주. 고윳값은 피어슨 상관행렬에서 구했다. α의 신뢰구간은 Feldt 방법, ω는 1요인 최대우도 추정. 가중치를 적용하지 않았다.</p>
+  </div>
+</section>
+
+<section class="panel" id="practice">
+  <div class="sec-head"><span class="sec-num">08</span><h2>프롬프트로 따라 하기</h2></div>
+  <p class="sec-q">데이터 처리 → 필수(분석) → 부가(고려할 것) → 보고서</p>
+  <h3 id="skeleton">작업 폴더</h3>
+  <p>이 자료를 위한 실습 폴더 <code>pca-reliability</code>를 준비해 두었다. 빈 <code>scripts/</code>·<code>dataset/working/</code>·<code>output/</code> 폴더와 코딩 에이전트가 먼저 읽는 규칙 파일 <code>AGENTS.md</code>가 들어 있다. 아래 단추로 받아 원하는 곳에 풀고, VS Code로 <code>pca-reliability</code> 폴더를 <strong>폴더째</strong> 연다.</p>
+  <p><a class="dl-link" href="../downlodable/pca-reliability.zip" download="pca-reliability.zip">⬇ pca-reliability.zip 다운로드</a></p>
+  <details><summary>펼쳐 보기: 터미널로 받는 두 가지 방법 (degit, git sparse checkout)</summary>
+    <p>뼈대는 GitHub 저장소의 <a href="https://github.com/qmakescl/class-material/tree/main/skeleton/pca-reliability" target="_blank" rel="noopener noreferrer"><code>skeleton/pca-reliability</code></a>에 있다. Node.js가 있으면(<a href="../data-science/nvm-node-agent-skills.html">nvm과 Node.js 설치하기</a>) 이 폴더만 바로 받는다.</p>
+    <div class="cb"><span class="lang">터미널</span><pre>npx degit qmakescl/class-material/skeleton/pca-reliability pca-reliability</pre></div>
+    <p>git으로는 저장소에서 이 폴더만 골라 받는다. 폴더는 <code>class-material/skeleton/pca-reliability</code>에 생긴다.</p>
+    <div class="cb"><span class="lang">터미널</span><pre>git clone --depth 1 --filter=blob:none --sparse https://github.com/qmakescl/class-material.git
+cd class-material
+git sparse-checkout set skeleton/pca-reliability</pre></div>
+  </details>
+<pre class="tree">pca-reliability/
+├── AGENTS.md             # 코딩 에이전트가 따를 규칙 (자료 보호, R, 그림, 한글, 보고서)
+├── CLAUDE.md             # Claude Code용: AGENTS.md를 불러온다
+├── scripts/              # R 스크립트 (처음엔 비어 있다)
+├── dataset/
+│   ├── raw/knhanes/      # 국민건강영양조사 hn24_all.sas7bdat 를 각자 넣는다
+│   └── working/          # 정리한 분석용 파일 (kn_*.rds)
+└── output/               # 표(CSV), 그림(PNG), 보고서(.md)</pre>
+  <ul>
+    <li><strong>자료 넣기.</strong> 국민건강영양조사 2024 기본 DB <code>hn24_all.sas7bdat</code>를 <code>dataset/raw/knhanes/</code>에 넣는다. 범주형 자료의 실습에서 이미 받아 두었으면 그 파일을 복사한다. 없으면 <a href="categorical-test-with-r.html#data">범주형 자료의 안내</a>대로 각자 신청한다.</li>
+    <li><strong>패키지.</strong> tidyverse, haven, psych. 부가에는 GPArotation과 showtext가 더 든다. 에이전트는 설치하기 전에 먼저 물어본다.</li>
+  </ul>
+  <div class="callout warn"><p><strong>공유 금지.</strong> 국민건강영양조사 원자료와 정리한 파일은 다시 나눠 줄 수 없다. 폴더의 <code>.gitignore</code>가 원자료와 <code>kn_</code>으로 시작하는 정리 파일의 커밋을 막고, <code>AGENTS.md</code>는 에이전트가 개인별 응답을 화면이나 표에 내보이지 않게 한다. 두 설정을 지우지 않는다.</p></div>
+  <div class="practice">
+    <h3>데이터 처리</h3>
+    <div class="cb prompt"><span class="lang">프롬프트 · 데이터 처리</span><pre>우울과 불안 문항의 신뢰도를 분석할 자료를 준비하는 스크립트 scripts/rel01_prepare.R 을 새로 써서 실행해 줘.
+
+1. dataset/raw/knhanes/hn24_all.sas7bdat 는 국민건강영양조사 2024년 기본 DB다. 파일이 크니 아이디, 성별, 나이, 우울 9문항(BP_PHQ_1 ~ BP_PHQ_9), 불안 7문항(BP_GAD_1 ~ BP_GAD_7), 조사가 제공하는 우울 총점(mh_PHQ_S)과 불안 총점(mh_GAD_S)만 읽는다.
+2. 19세 이상이고 16문항에 모두 0, 1, 2, 3 가운데 하나로 답한 사람만 남긴다. 9는 모름·무응답이다. 전체, 19세 이상, 최종으로 남은 사람 수를 차례로 보여 주고 output/rel01_flow.csv 로 저장한다.
+3. 문항을 더한 값이 조사가 제공하는 총점과 모두 같은지 확인해 준다.
+4. 문항마다 응답 0~3이 몇 명인지 표로 보여 주고 output/rel01_counts.csv 로 저장한다. 개인별 행은 화면에 보이지 않는다.
+5. 정리한 자료는 dataset/working/kn_phq_gad.rds 로 저장한다. 이 파일과 원자료는 다른 곳에 올리거나 공유하지 않는다.
+6. 변수 이름과 응답 코드는 원시자료 이용지침서에서 확인해야 한다고 나에게 알려 준다.</pre></div>
+    <details><summary>펼쳐 보기: 코드와 출력 · scripts/rel01_prepare.R</summary><div class="cb r"><span class="lang">R · rel01_prepare.R</span><pre>library(tidyverse)
+library(haven)      # SAS 파일 읽기
+
+phq   &lt;- str_c("BP_PHQ_", 1:9)     # 우울 9문항
+gad   &lt;- str_c("BP_GAD_", 1:7)     # 불안 7문항
+items &lt;- c(phq, gad)
+
+# 기본 DB는 열이 800개가 넘으므로 쓸 열만 읽는다
+raw &lt;- read_sas("dataset/raw/knhanes/hn24_all.sas7bdat",
+                col_select = c(ID, sex, age, mh_PHQ_S, mh_GAD_S, all_of(items)))
+
+adults &lt;- raw %&gt;% filter(age &gt;= 19)
+kn     &lt;- adults %&gt;% filter(if_all(all_of(items), ~ .x %in% 0:3))   # 9(모름·무응답)와 결측 제외
+
+# 단계마다 남는 사람 수
+flow &lt;- tibble(단계 = c("전체", "19세 이상", "16문항 모두 0~3으로 응답"),
+               인원 = c(nrow(raw), nrow(adults), nrow(kn)))
+write_csv(flow, "output/rel01_flow.csv")
+print(flow)
+
+# 문항을 더한 값이 조사가 제공하는 총점 변수와 같은가
+kn %&gt;% summarise(우울_일치 = all(rowSums(pick(all_of(phq))) == mh_PHQ_S),
+                 불안_일치 = all(rowSums(pick(all_of(gad))) == mh_GAD_S)) %&gt;% print()
+
+# 문항별 응답 수
+counts &lt;- kn %&gt;% pivot_longer(all_of(items), names_to = "문항", values_to = "응답") %&gt;%
+  mutate(문항 = fct_inorder(문항)) %&gt;% count(문항, 응답) %&gt;%
+  pivot_wider(names_from = 응답, values_from = n, values_fill = 0)
+write_csv(counts, "output/rel01_counts.csv")
+print(counts, n = 16)
+
+write_rds(kn, "dataset/working/kn_phq_gad.rds")</pre></div><div class="cb"><span class="lang">출력</span><pre># A tibble: 3 × 2
+  단계                      인원
+  &lt;chr&gt;                    &lt;int&gt;
+1 전체                      6997
+2 19세 이상                 6033
+3 16문항 모두 0~3으로 응답  5417
+# A tibble: 1 × 2
+  우울_일치 불안_일치
+  &lt;lgl&gt;     &lt;lgl&gt;    
+1 TRUE      TRUE     
+# A tibble: 16 × 5
+   문항       `0`   `1`   `2`   `3`
+   &lt;fct&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;
+ 1 BP_PHQ_1  4295   825   108   189
+ 2 BP_PHQ_2  4474   729   107   107
+ 3 BP_PHQ_3  3626  1191   229   371
+ 4 BP_PHQ_4  3350  1495   252   320
+ 5 BP_PHQ_5  4580   632   103   102
+ 6 BP_PHQ_6  4858   401    72    86
+ 7 BP_PHQ_7  5007   299    60    51
+ 8 BP_PHQ_8  5208   154    28    27
+ 9 BP_PHQ_9  5159   193    29    36
+10 BP_GAD_1  4052  1078   119   168
+11 BP_GAD_2  4174   973   117   153
+12 BP_GAD_3  3375  1603   181   258
+13 BP_GAD_4  4203   919   125   170
+14 BP_GAD_5  4765   505    65    82
+15 BP_GAD_6  3753  1365   150   149
+16 BP_GAD_7  4847   448    54    68</pre></div></details>
+
+    <h4 class="stage"><span>필수</span>분석: 상관, 주성분, 알파</h4>
+    <div class="cb prompt"><span class="lang">필수 프롬프트 · 주성분 분석과 신뢰도</span><pre>dataset/working/kn_phq_gad.rds 로 우울 9문항, 불안 7문항, 둘을 합친 16문항을 분석하는 스크립트 scripts/rel02_analysis.R 을 새로 써서 실행해 줘. 표는 output/ 에 rel02_ 로 시작하는 CSV로 저장하고 원래 출력도 보여 준다.
+
+1. 16문항의 상관행렬을 저장하고, 우울 문항끼리, 불안 문항끼리, 우울과 불안 사이의 상관이 각각 어느 범위이고 평균이 얼마인지 보여 준다.
+2. 세 묶음마다 문항을 표준화해서 주성분 분석을 한다. 고윳값, 비율, 누적 비율을 저장하고 앞의 세 성분을 보여 준다.
+3. 문항과 첫 두 성분의 상관(적재값)을 저장하고, 16문항의 것을 보여 준다. 부호는 성분마다 적재값의 합이 양수가 되게 맞춘다.
+4. 세 묶음의 크론바흐 알파와 Feldt 방법의 95% 신뢰구간, 문항 사이의 평균 상관을 표로 만든다.
+5. 우울과 불안은 문항마다 나머지 문항을 더한 값과의 상관, 그 문항을 뺐을 때의 알파를 표로 만든다. 문항을 자동으로 빼거나 방향을 뒤집지 않는다.
+6. 우울과 불안 총점의 평균, 표준편차, 측정의 표준오차를 표로 만든다.</pre></div>
+    <div class="scroll"><table><thead><tr><th>무엇을 확인하나 (필수)</th><th>기준</th></tr></thead><tbody>
+      <tr><td>남은 사람</td><td>6,997 → 6,033 → 5,417명인가. 9를 점수로 더하지 않았는가</td></tr>
+      <tr><td>표준화</td><td>고윳값의 합이 문항의 수(9, 7, 16)와 같은가. 다르면 표준화하지 않은 것이다</td></tr>
+      <tr><td>고윳값</td><td>우울 3.87, 1.07 / 불안 4.58, 0.59 / 16문항 6.79, 1.69, 1.11인가</td></tr>
+      <tr><td>부호</td><td>적재값의 부호가 모두 반대라면 같은 결과다. 축의 앞뒤만 바뀌었다</td></tr>
+      <tr><td>알파</td><td>우울 .81, 불안 .91, 16문항 .90인가</td></tr>
+      <tr><td>해석</td><td>16문항의 .90을 "한 가지를 잘 잰다"로 쓰지 않았는가. 주성분을 요인이라 부르지 않았는가</td></tr></tbody></table></div>
+    <details><summary>펼쳐 보기: 필수 코드와 출력 · scripts/rel02_analysis.R</summary><div class="cb r"><span class="lang">R · rel02_analysis.R (필수)</span><pre>library(tidyverse)
+library(psych)      # 크론바흐 알파
+
+kn    &lt;- read_rds("dataset/working/kn_phq_gad.rds")
+phq   &lt;- str_c("BP_PHQ_", 1:9)
+gad   &lt;- str_c("BP_GAD_", 1:7)
+sets  &lt;- list("우울 9문항" = phq, "불안 7문항" = gad, "16문항 전체" = c(phq, gad))
+
+# 1) 문항 사이의 상관 -----------------------------------------------------------
+r &lt;- cor(kn[c(phq, gad)])
+write_csv(as_tibble(round(r, 3), rownames = "문항"), "output/rel02_cor.csv")
+low &lt;- function(m) m[lower.tri(m)]
+tibble(구간 = c("우울 문항끼리", "불안 문항끼리", "우울과 불안 사이"),
+       최소 = c(min(low(r[phq, phq])), min(low(r[gad, gad])), min(r[phq, gad])),
+       평균 = c(mean(low(r[phq, phq])), mean(low(r[gad, gad])), mean(r[phq, gad])),
+       최대 = c(max(low(r[phq, phq])), max(low(r[gad, gad])), max(r[phq, gad]))) %&gt;% print()
+
+# 2) 주성분 분석: 표준화한 문항으로 ---------------------------------------------
+pca &lt;- map(sets, ~ prcomp(kn[.x], scale. = TRUE))
+eig &lt;- imap_dfr(pca, ~ tibble(자료 = .y, 성분 = seq_along(.x$sdev), 고윳값 = .x$sdev^2) %&gt;%
+                  mutate(비율 = 고윳값 / sum(고윳값), 누적 = cumsum(비율)))
+write_csv(eig, "output/rel02_eigen.csv")
+eig %&gt;% filter(성분 &lt;= 3) %&gt;% print()
+
+# 적재값 = 문항과 성분의 상관. 부호는 첫 성분의 합이 양수가 되게 맞춘다
+loadings &lt;- imap_dfr(pca, function(p, nm) {
+  l &lt;- sweep(p$rotation, 2, p$sdev, "*")
+  l &lt;- sweep(l, 2, ifelse(colSums(l) &lt; 0, -1, 1), "*")
+  as_tibble(l[, 1:2], rownames = "문항") %&gt;% mutate(자료 = nm, .before = 1)
+})
+write_csv(loadings, "output/rel02_loadings.csv")
+loadings %&gt;% filter(자료 == "16문항 전체") %&gt;% print(n = 16)
+
+# 3) 크론바흐 알파 --------------------------------------------------------------
+al &lt;- map(sets, ~ psych::alpha(as.data.frame(kn[.x])))
+alpha_tbl &lt;- imap_dfr(al, ~ tibble(자료 = .y, 문항수 = length(sets[[.y]]), 알파 = .x$total$raw_alpha,
+                                   하한 = .x$feldt$lower.ci[[1]], 상한 = .x$feldt$upper.ci[[1]],
+                                   평균상관 = .x$total$average_r))
+write_csv(alpha_tbl, "output/rel02_alpha.csv")
+print(alpha_tbl)
+
+# 문항별: 나머지 문항 합과의 상관, 그 문항을 뺐을 때의 알파
+item_tbl &lt;- imap_dfr(al[1:2], ~ tibble(자료 = .y, 문항 = rownames(.x$item.stats),
+                                       나머지와_상관 = .x$item.stats$r.drop,
+                                       제거시_알파 = .x$alpha.drop$raw_alpha))
+write_csv(item_tbl, "output/rel02_items.csv")
+print(item_tbl, n = 16)
+
+# 4) 총점과 측정의 표준오차 -----------------------------------------------------
+score_tbl &lt;- imap_dfr(sets[1:2], function(v, nm) {
+  total &lt;- rowSums(kn[v])
+  tibble(자료 = nm, 평균 = mean(total), 표준편차 = sd(total),
+         측정의표준오차 = sd(total) * sqrt(1 - al[[nm]]$total$raw_alpha))
+})
+write_csv(score_tbl, "output/rel02_score.csv")
+print(score_tbl)</pre></div><div class="cb"><span class="lang">출력</span><pre># A tibble: 3 × 4
+  구간              최소  평균  최대
+  &lt;chr&gt;            &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 우울 문항끼리    0.221 0.356 0.536
+2 불안 문항끼리    0.477 0.594 0.724
+3 우울과 불안 사이 0.243 0.316 0.478
+# A tibble: 9 × 5
+  자료         성분 고윳값   비율  누적
+  &lt;chr&gt;       &lt;int&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;
+1 우울 9문항      1  3.87  0.430  0.430
+2 우울 9문항      2  1.07  0.119  0.549
+3 우울 9문항      3  0.772 0.0858 0.634
+4 불안 7문항      1  4.58  0.654  0.654
+5 불안 7문항      2  0.587 0.0839 0.738
+6 불안 7문항      3  0.567 0.0810 0.819
+7 16문항 전체     1  6.79  0.424  0.424
+8 16문항 전체     2  1.69  0.106  0.530
+9 16문항 전체     3  1.11  0.0697 0.599
+# A tibble: 16 × 4
+   자료        문항       PC1    PC2
+   &lt;chr&gt;       &lt;chr&gt;    &lt;dbl&gt;  &lt;dbl&gt;
+ 1 16문항 전체 BP_PHQ_1 0.556  0.281
+ 2 16문항 전체 BP_PHQ_2 0.723  0.246
+ 3 16문항 전체 BP_PHQ_3 0.493  0.334
+ 4 16문항 전체 BP_PHQ_4 0.599  0.359
+ 5 16문항 전체 BP_PHQ_5 0.532  0.348
+ 6 16문항 전체 BP_PHQ_6 0.631  0.325
+ 7 16문항 전체 BP_PHQ_7 0.522  0.385
+ 8 16문항 전체 BP_PHQ_8 0.524  0.305
+ 9 16문항 전체 BP_PHQ_9 0.511  0.363
+10 16문항 전체 BP_GAD_1 0.763 -0.347
+11 16문항 전체 BP_GAD_2 0.781 -0.368
+12 16문항 전체 BP_GAD_3 0.756 -0.327
+13 16문항 전체 BP_GAD_4 0.771 -0.333
+14 16문항 전체 BP_GAD_5 0.746 -0.321
+15 16문항 전체 BP_GAD_6 0.677 -0.229
+16 16문항 전체 BP_GAD_7 0.700 -0.285
+# A tibble: 3 × 6
+  자료        문항수  알파  하한  상한 평균상관
+  &lt;chr&gt;        &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;
+1 우울 9문항       9 0.811 0.803 0.818    0.356
+2 불안 7문항       7 0.906 0.903 0.910    0.594
+3 16문항 전체     16 0.899 0.895 0.903    0.377
+# A tibble: 16 × 4
+   자료       문항     나머지와_상관 제거시_알파
+   &lt;chr&gt;      &lt;chr&gt;            &lt;dbl&gt;       &lt;dbl&gt;
+ 1 우울 9문항 BP_PHQ_1         0.529       0.789
+ 2 우울 9문항 BP_PHQ_2         0.656       0.773
+ 3 우울 9문항 BP_PHQ_3         0.493       0.804
+ 4 우울 9문항 BP_PHQ_4         0.616       0.780
+ 5 우울 9문항 BP_PHQ_5         0.526       0.790
+ 6 우울 9문항 BP_PHQ_6         0.568       0.786
+ 7 우울 9문항 BP_PHQ_7         0.492       0.796
+ 8 우울 9문항 BP_PHQ_8         0.454       0.804
+ 9 우울 9문항 BP_PHQ_9         0.466       0.802
+10 불안 7문항 BP_GAD_1         0.760       0.888
+11 불안 7문항 BP_GAD_2         0.801       0.883
+12 불안 7문항 BP_GAD_3         0.758       0.890
+13 불안 7문항 BP_GAD_4         0.769       0.887
+14 불안 7문항 BP_GAD_5         0.730       0.894
+15 불안 7문항 BP_GAD_6         0.629       0.903
+16 불안 7문항 BP_GAD_7         0.667       0.900
+# A tibble: 2 × 4
+  자료        평균 표준편차 측정의표준오차
+  &lt;chr&gt;      &lt;dbl&gt;    &lt;dbl&gt;          &lt;dbl&gt;
+1 우울 9문항  2.17     3.37           1.47
+2 불안 7문항  2.15     3.58           1.09</pre></div><p class="note">psych를 불러오면 ggplot2의 <code>alpha()</code>와 이름이 겹친다. 그래서 알파는 <code>psych::alpha()</code>로 적었다.</p></details>
+
+    <h4 class="stage"><span class="opt">부가</span>분석할 때 고려할 것</h4>
+    <div class="scroll"><table><thead><tr><th>고려할 것</th><th>왜 고려하나</th></tr></thead><tbody>
+      <tr><td>성분의 수</td><td>고윳값 1 기준만으로 정하지 않으려고 우연한 자료의 고윳값과 견준다</td></tr>
+      <tr><td>요인분석과 오메가</td><td>줄이기가 아니라 재기의 관점에서 구조를 보고, 타우 동등을 요구하지 않는 신뢰도를 구한다</td></tr>
+      <tr><td>순서형 응답</td><td>0에 몰린 네 단계 응답에서 피어슨 상관이 결과를 바꾸지 않는지 본다</td></tr>
+      <tr><td>역문항</td><td>방향이 반대인 문항을 그대로 더하면 어떻게 되는지 본다</td></tr>
+      <tr><td>그림</td><td>스크리 그림으로 판단의 근거를 보인다</td></tr></tbody></table></div>
+    <div class="cb prompt"><span class="lang">부가 프롬프트 · 주성분 분석과 신뢰도</span><pre>scripts/rel02_analysis.R 에 이어서, 아래에서 고른 항목을 추가해 실행해 줘. 앞에서 만든 자료와 결과를 그대로 쓰고, 표는 output/ 에 rel02_ 로 시작하는 CSV로 저장한다.
+- 성분의 수: 세 묶음마다 응답을 문항별로 무작위로 섞은 자료를 500번 만들어, 그 고윳값의 95백분위와 실제 고윳값을 견준다(평행분석).
+- 요인분석: 16문항에 요인 둘을 두고 요인끼리 상관을 허용하는 최대우도 요인분석을 해서 적재값과 두 요인의 상관을 보여 준다.
+- 오메가: 우울과 불안에 각각 요인 하나를 두고 최대우도 요인분석을 해서 오메가를 구한다.
+- 순서형 응답: 다분상관으로 우울과 불안의 고윳값과 순서형 알파를 구한다.
+- 역문항: psych 패키지의 성격검사 자료 bfi 에서 친화성 5문항(A1~A5)에 모두 답한 사람으로, A1을 뒤집기 전과 뒤의 알파를 견준다.
+- 스크리 그림: 세 묶음의 고윳값과 섞은 자료의 고윳값을 함께 그려 output/rel02_scree.png 로 저장한다. 한글은 showtext와 Noto Sans KR을 쓴다.</pre></div>
+    <div class="scroll"><table><thead><tr><th>무엇을 확인하나 (부가)</th><th>기준</th></tr></thead><tbody>
+      <tr><td>평행분석</td><td>우울의 둘째가 1.07 대 1.06 안팎인가. 무작위로 섞으므로 셋째 자리는 조금 달라진다</td></tr>
+      <tr><td>요인 둘</td><td>우울과 불안 문항이 다른 요인에 실리고 요인의 상관이 .67인가</td></tr>
+      <tr><td>오메가</td><td>우울 .83, 불안 .91인가</td></tr>
+      <tr><td>다분상관</td><td>우울의 둘째 고윳값이 0.78인가. 순서형 알파를 총점의 신뢰도라 쓰지 않았는가</td></tr>
+      <tr><td>역문항</td><td>2,709명, .43 → .70인가</td></tr></tbody></table></div>
+    <details><summary>펼쳐 보기: 부가 코드와 출력 · rel02_analysis.R에 이어서</summary><div class="cb r"><span class="lang">R · rel02_analysis.R (부가, 필수 코드에 이어서)</span><pre># 부가: rel02_analysis.R 뒤에 이어 붙여 실행한다 -----------------------------------
+
+# 성분의 수: 문항마다 응답을 무작위로 섞은 자료의 고윳값과 견준다(평행분석)
+set.seed(20241130)
+shuffled &lt;- function(v) {
+  map(1:500, ~ eigen(cor(map_dfc(kn[v], sample)), only.values = TRUE)$values) %&gt;%
+    do.call(rbind, .) %&gt;% apply(2, quantile, 0.95)
+}
+pa &lt;- imap_dfr(sets, ~ tibble(자료 = .y, 성분 = seq_along(.x), 섞은자료 = shuffled(.x))) %&gt;%
+  left_join(eig, by = c("자료", "성분"))
+write_csv(pa, "output/rel02_parallel.csv")
+pa %&gt;% filter(성분 &lt;= 3) %&gt;% select(자료, 성분, 고윳값, 섞은자료) %&gt;% print()
+
+# 요인분석과 오메가
+f1 &lt;- map(sets[1:2], ~ factanal(kn[.x], factors = 1))
+omega_tbl &lt;- imap_dfr(f1, function(f, nm) {
+  l &lt;- as.numeric(f$loadings)
+  tibble(자료 = nm, 오메가 = sum(l)^2 / (sum(l)^2 + sum(1 - l^2)))
+})
+write_csv(omega_tbl, "output/rel02_omega.csv")
+print(omega_tbl)
+f2 &lt;- fa(kn[sets[["16문항 전체"]]], nfactors = 2, fm = "ml", rotate = "oblimin")
+print(f2$loadings, cutoff = 0.3)
+round(f2$Phi, 2)               # 두 요인의 상관
+as_tibble(unclass(f2$loadings), rownames = "문항") %&gt;%
+  mutate(요인상관 = f2$Phi[1, 2]) %&gt;% write_csv("output/rel02_factor.csv")
+
+# 순서형 응답으로 보기: 다분상관
+poly &lt;- map(sets[1:2], ~ polychoric(as.data.frame(kn[.x]))$rho)
+poly_tbl &lt;- imap_dfr(poly, ~ tibble(자료 = .y, 고윳값1 = eigen(.x)$values[1], 고윳값2 = eigen(.x)$values[2],
+                                    순서형알파 = psych::alpha(.x)$total$raw_alpha))
+write_csv(poly_tbl, "output/rel02_polychoric.csv")
+print(poly_tbl)
+
+# 역문항: psych 패키지의 성격검사 자료 bfi 의 친화성 5문항 (A1이 역문항)
+agree &lt;- psych::bfi %&gt;% select(A1:A5) %&gt;% drop_na()
+rev_tbl &lt;- tibble(응답자    = nrow(agree),
+                  역채점_전 = suppressWarnings(psych::alpha(agree)$total$raw_alpha),
+                  역채점_후 = psych::alpha(mutate(agree, A1 = 7 - A1))$total$raw_alpha)
+write_csv(rev_tbl, "output/rel02_reverse.csv")
+print(rev_tbl)
+
+# 스크리 그림
+library(showtext)
+font_add_google("Noto Sans KR"); showtext_auto(); showtext_opts(dpi = 300)
+p &lt;- pa %&gt;% mutate(자료 = fct_inorder(자료)) %&gt;%
+  pivot_longer(c(고윳값, 섞은자료), names_to = "종류", values_to = "값") %&gt;%
+  mutate(종류 = factor(종류, levels = c("고윳값", "섞은자료"),
+                       labels = c("조사 자료", "섞은 자료(95백분위)"))) %&gt;%
+  ggplot(aes(성분, 값, linetype = 종류, shape = 종류)) +
+  geom_line() + geom_point(size = 2) +
+  facet_wrap(~ 자료, scales = "free_x") +
+  scale_x_continuous(breaks = seq(1, 16, 2)) +
+  labs(x = "주성분의 번호", y = "고윳값", linetype = NULL, shape = NULL) +
+  theme_classic(base_family = "Noto Sans KR") + theme(legend.position = "bottom")
+ggsave("output/rel02_scree.png", p, width = 8, height = 3.5, dpi = 300)</pre></div><div class="cb"><span class="lang">출력</span><pre># A tibble: 9 × 4
+  자료         성분 고윳값 섞은자료
+  &lt;chr&gt;       &lt;int&gt;  &lt;dbl&gt;    &lt;dbl&gt;
+1 우울 9문항      1  3.87      1.08
+2 우울 9문항      2  1.07      1.06
+3 우울 9문항      3  0.772     1.04
+4 불안 7문항      1  4.58      1.07
+5 불안 7문항      2  0.587     1.04
+6 불안 7문항      3  0.567     1.02
+7 16문항 전체     1  6.79      1.11
+8 16문항 전체     2  1.69      1.09
+9 16문항 전체     3  1.11      1.07
+# A tibble: 2 × 2
+  자료       오메가
+  &lt;chr&gt;       &lt;dbl&gt;
+1 우울 9문항  0.834
+2 불안 7문항  0.912
+
+Loadings:
+         ML2    ML1   
+BP_PHQ_1         0.560
+BP_PHQ_2         0.662
+BP_PHQ_3         0.532
+BP_PHQ_4         0.639
+BP_PHQ_5         0.574
+BP_PHQ_6         0.666
+BP_PHQ_7         0.604
+BP_PHQ_8         0.528
+BP_PHQ_9         0.599
+BP_GAD_1  0.831       
+BP_GAD_2  0.888       
+BP_GAD_3  0.799       
+BP_GAD_4  0.799       
+BP_GAD_5  0.740       
+BP_GAD_6  0.569       
+BP_GAD_7  0.653       
+
+                 ML2   ML1
+SS loadings    4.079 3.243
+Proportion Var 0.255 0.203
+Cumulative Var 0.255 0.458
+     ML2  ML1
+ML2 1.00 0.67
+ML1 0.67 1.00
+# A tibble: 2 × 4
+  자료       고윳값1 고윳값2 순서형알파
+  &lt;chr&gt;        &lt;dbl&gt;   &lt;dbl&gt;      &lt;dbl&gt;
+1 우울 9문항    5.72   0.779      0.928
+2 불안 7문항    5.66   0.411      0.960
+Some items ( A1 ) were negatively correlated with the first principal component and 
+probably should be reversed.  
+To do this, run the function again with the 'check.keys=TRUE' option
+# A tibble: 1 × 3
+  응답자 역채점_전 역채점_후
+   &lt;int&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1   2709     0.431     0.704</pre></div></details>
+
+    <h3>보고서</h3>
+    <p>저장한 표 파일만 읽고 쓰게 한다. 그래야 어느 숫자든 출처를 되짚을 수 있다. 규칙은 <code>AGENTS.md</code>의 "보고서 규칙"에 있다. <a href="#report">07절</a>의 보고 예시를 보기 전에 결과 표만 보고 문단을 먼저 써 보면 좋다.</p>
+    <div class="cb prompt"><span class="lang">보고서 프롬프트</span><pre>output/ 의 rel01_, rel02_ 로 시작하는 CSV만 읽고 결과 보고서 output/rel02_report.md 를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
+
+- 우울과 불안을 척도마다 쓰고, 척도별 기술통계와 신뢰도 표를 넣는다.
+- 성분의 수를 어떤 기준으로 정했는지 쓰고, 기준끼리 답이 다르면 그 사실과 판단의 근거를 쓴다.
+- 부가에서 하지 않은 분석은 쓰지 않는다.
+- 이 자료로 말할 수 없는 것(가중치, 진단, 타당도)을 한 문단으로 쓴다.</pre></div>
+    <ul><li>문단의 숫자가 모두 표와 CSV에 있는가? 지어낸 숫자는 없는가?</li><li>주성분을 "요인"이라 부르거나, 알파가 .7을 넘었다는 것만으로 "신뢰도가 확보되었다"고 쓰지 않았는가?</li></ul>
+  </div>
+  <h3>바꿔 보기</h3>
+  <p>설정을 바꾸면 무엇이 달라지는지 직접 보고, 에이전트가 만든 결과에 갇히지 않고 질문을 넓혀 보는 자리다. 결과는 싣지 않는다.</p>
+  <div class="scroll"><table><thead><tr><th>바꿀 것</th><th>프롬프트에 더할 말</th><th>확인할 질문</th></tr></thead><tbody>
+    <tr><td>대상</td><td>총점이 1점 이상인 사람만으로 다시 분석해 줘</td><td>0에 몰린 사람을 빼면 알파와 고윳값은 어느 쪽으로 움직이나. 그 까닭은? 이렇게 골라도 되나?</td></tr>
+    <tr><td>집단</td><td>남녀를 나누어 알파와 적재값을 견주어 줘</td><td>두 집단에서 같은 척도라 할 수 있나. 신뢰구간은 겹치나?</td></tr>
+    <tr><td>표준화</td><td>문항을 표준화하지 않고 주성분 분석을 해 줘</td><td>어느 문항의 적재값이 커지나. 표 2-1의 표준편차와 어떤 관계인가?</td></tr></tbody></table></div>
+</section>
+
+<section class="panel" id="wrap">
+  <div class="sec-head"><span class="sec-num">09</span><h2>정리</h2></div>
+  <ul>
+    <li><strong>신뢰도</strong> — 관측된 점수의 차이 가운데 참점수의 차이가 차지하는 몫. 문항을 더하면 서로 무관한 오차가 일부 지워진다.</li>
+    <li><strong>주성분</strong> — 점들을 가장 길게 펼치는 방향. 그 방향의 분산이 <strong>고윳값</strong>, 문항과 성분의 상관이 <strong>적재값</strong>이다. 축에서 벗어난 수직 거리를 가장 작게 하는 방향이기도 하다.</li>
+    <li><strong>몇 개로 볼까</strong> — 고윳값 1, 스크리 그림, 평행분석의 답이 다를 수 있다. 응답의 모양과 이론을 함께 본다.</li>
+    <li><strong>요인분석</strong> — 문항의 원인이 되는 잠재변수를 가정한다. 주성분과 화살표의 방향이 반대다.</li>
+    <li><strong>크론바흐 알파</strong> — 총점의 분산 가운데 문항들이 함께 움직인 몫(에 보정을 곱한 값). 차원의 수를 말해 주지 않고, 문항이 많으면 커진다.</li>
+    <li><strong>순서</strong> — 문항을 본다 → 차원을 본다 → 알파를 구한다 → 표본과 기준을 함께 보고한다.</li>
+  </ul>
+  <h3>참고문헌</h3>
+  <ol class="refs">
+    <li>Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <i>Psychometrika, 16</i>, 297–334.</li>
+    <li>Fabrigar, L. R., Wegener, D. T., MacCallum, R. C., &amp; Strahan, E. J. (1999). Evaluating the use of exploratory factor analysis in psychological research. <i>Psychological Methods, 4</i>(3), 272–299.</li>
+    <li>Feldt, L. S., Woodruff, D. J., &amp; Salih, F. A. (1987). Statistical inference for coefficient alpha. <i>Applied Psychological Measurement, 11</i>(1), 93–103.</li>
+    <li>Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. <i>Psychometrika, 30</i>(2), 179–185.</li>
+    <li>Kroenke, K., Spitzer, R. L., &amp; Williams, J. B. W. (2001). The PHQ-9. <i>Journal of General Internal Medicine, 16</i>(9), 606–613.</li>
+    <li>Lance, C. E., Butts, M. M., &amp; Michels, L. C. (2006). The sources of four commonly reported cutoff criteria. <i>Organizational Research Methods, 9</i>(2), 202–220.</li>
+    <li>McNeish, D. (2018). Thanks coefficient alpha, we'll take it from here. <i>Psychological Methods, 23</i>(3), 412–433.</li>
+    <li>Pearson, K. (1901). On lines and planes of closest fit to systems of points in space. <i>Philosophical Magazine, 2</i>(11), 559–572.</li>
+    <li>Schmitt, N. (1996). Uses and abuses of coefficient alpha. <i>Psychological Assessment, 8</i>(4), 350–353.</li>
+    <li>Sijtsma, K. (2009). On the use, the misuse, and the very limited usefulness of Cronbach's alpha. <i>Psychometrika, 74</i>(1), 107–120.</li>
+    <li>Spitzer, R. L., Kroenke, K., Williams, J. B. W., &amp; Löwe, B. (2006). A brief measure for assessing generalized anxiety disorder: The GAD-7. <i>Archives of Internal Medicine, 166</i>(10), 1092–1097.</li>
+  </ol>
+</section>
+<footer><p>자료: 질병관리청, 국민건강영양조사 2024 원시자료(기본 DB)에서 계산한 집계값. Galton, F. (1886)의 아버지–아들 키(원자료 Galton.tsv, randomservices.org). R 패키지 psych의 bfi. 본문의 수치는 저장소의 <code>src/R/reliability_check.R</code>로 다시 계산할 수 있다.</p></footer>
+</main>
+
+<script src="../assets/data/regression-galton-btheb.js"></script>
+<script src="../assets/data/knhanes24-phq-gad.js"></script>
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var C={dep:"#2f6fed",anx:"#e2662a",ink:"#0b1220",muted:"#45506b",grid:"#dbe1ee",amber:"#ffb020",pos:"#d1264f"};
+function $(id){return document.getElementById(id);}
+function el(p,t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
+function line(p,x1,y1,x2,y2,c,w,d){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:c,"stroke-width":w||1};if(d)a["stroke-dasharray"]=d;return el(p,"line",a);}
+function f2(x){return x.toFixed(2);}
+function r2(x){var s=Math.abs(x).toFixed(2);return (x<0?"−":"")+(s.charAt(0)==="0"?s.slice(1):s);}
+function press(sel,key,v){document.querySelectorAll(sel).forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset[key]===v));});}
+
+/* ---------- 갈턴: 아버지–아들 ---------- */
+var G=window.GALTON_ALL.rows.filter(function(r){return r[3]===1;}).map(function(r){return [r[1],r[4]];}),n=G.length;
+function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
+function center(a,k){var m=mean(a);return a.map(function(v){return (v-m)*k;});}
+function dot(a,b){var s=0;for(var i=0;i<a.length;i++)s+=a[i]*b[i];return s/(a.length-1);}
+var fa=G.map(function(d){return d[0];}),so=G.map(function(d){return d[1];});
+function dataset(u){
+  var x=center(fa,1),y=center(so,1);
+  if(u==="mix")y=center(so,1/2.54);
+  if(u==="std"){x=center(fa,1/Math.sqrt(dot(x,x)));y=center(so,1/Math.sqrt(dot(y,y)));}
+  return {x:x,y:y,sxx:dot(x,x),syy:dot(y,y),sxy:dot(x,y),R:u==="std"?4.1:28,
+    lx:u==="std"?"아버지 키 (z)":"아버지 키 (평균과의 차, cm)",ly:u==="std"?"아들 키 (z)":"아들 키 (평균과의 차, "+(u==="mix"?"인치":"cm")+")"};
+}
+function vAt(D,t){var c=Math.cos(t),s=Math.sin(t);return c*c*D.sxx+2*c*s*D.sxy+s*s*D.syy;}
+function bestDeg(D){var t=0.5*Math.atan2(2*D.sxy,D.sxx-D.syy)*180/Math.PI;return (t+180)%180;}
+var unit="std",deg=0,D=dataset(unit);
+var rot=$("rot"),cur=$("curve"),ang=$("ang");
+function axes(svg,cx,cy,r,lx,ly){line(svg,cx-r,cy,cx+r,cy,C.grid,1.2);line(svg,cx,cy-r,cx,cy+r,C.grid,1.2);
+  if(lx)el(svg,"text",{x:cx+r,y:cy+r+22,"text-anchor":"end"},lx+" →");if(ly)el(svg,"text",{x:cx-r,y:cy-r-7},"↑ "+ly);}
+function drawRot(){
+  clear(rot);clear(cur);
+  var cx=220,cy=198,r=172,k=r/D.R,t=deg*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  axes(rot,cx,cy,r,D.lx,D.ly);
+  var g=el(rot,"g",{fill:C.dep,"fill-opacity":.28}),i,p;
+  for(i=0;i<n;i++)el(g,"circle",{cx:cx+D.x[i]*k,cy:cy-D.y[i]*k,r:2.6});
+  var seg=el(rot,"g",{});
+  for(i=0;i<n;i+=14){p=D.x[i]*c+D.y[i]*s;line(seg,cx+D.x[i]*k,cy-D.y[i]*k,cx+p*c*k,cy-p*s*k,C.muted,.9,"3 2");}
+  line(rot,cx-c*r,cy+s*r,cx+c*r,cy-s*r,C.ink,2);
+  var sh=el(rot,"g",{fill:C.anx,"fill-opacity":.35});
+  for(i=0;i<n;i++){p=D.x[i]*c+D.y[i]*s;el(sh,"circle",{cx:cx+p*c*k,cy:cy-p*s*k,r:3});}
+  /* 분산 곡선 */
+  var L=48,Rr=366,T=26,B=340,tot=D.sxx+D.syy,d0=bestDeg(D),mx=vAt(D,d0*Math.PI/180),mn=tot-mx;
+  function X(a){return L+(Rr-L)*a/180;}function Y(v){return B-(B-T)*v/(mx*1.12);}
+  line(cur,L,B,Rr,B,C.muted,1);line(cur,L,T,L,B,C.muted,1);
+  [0,45,90,135,180].forEach(function(a){line(cur,X(a),B,X(a),B+5,C.muted,1);el(cur,"text",{x:X(a),y:B+20,"text-anchor":"middle"},a+"°");});
+  el(cur,"text",{x:(L+Rr)/2,y:B+42,"text-anchor":"middle"},"축의 각도");el(cur,"text",{x:8,y:15},"그림자의 분산");
+  [["최대 ",mx],["최소 ",mn]].forEach(function(q){line(cur,L,Y(q[1]),Rr,Y(q[1]),C.grid,1.2,"4 3");el(cur,"text",{x:L-5,y:Y(q[1])+4,"text-anchor":"end"},q[1]<10?f2(q[1]):q[1].toFixed(1));});
+  var d="";for(var a=0;a<=180;a+=2)d+=(a?"L":"M")+X(a).toFixed(1)+" "+Y(vAt(D,a*Math.PI/180)).toFixed(1);
+  el(cur,"path",{d:d,fill:"none",stroke:C.anx,"stroke-width":2.4});
+  var v=vAt(D,t);line(cur,X(deg),B,X(deg),Y(v),C.ink,1.2,"3 3");el(cur,"circle",{cx:X(deg),cy:Y(v),r:6,fill:C.ink});
+  $("ang-out").textContent=(Number.isInteger(deg)?deg:deg.toFixed(1))+"°";ang.value=Math.round(deg);
+  $("s-on").textContent=f2(v);$("s-off").textContent=f2(tot-v);$("s-sum").textContent=f2(tot);$("s-share").textContent=(100*v/tot).toFixed(1)+"%";
+}
+ang.addEventListener("input",function(){deg=+ang.value;drawRot();});
+$("to-max").addEventListener("click",function(){deg=bestDeg(D);drawRot();});
+$("to-min").addEventListener("click",function(){deg=(bestDeg(D)+90)%180;drawRot();});
+document.querySelectorAll("[data-unit]").forEach(function(b){b.addEventListener("click",function(){unit=b.dataset.unit;press("[data-unit]","unit",unit);D=dataset(unit);drawRot();});});
+drawRot();
+
+/* ---------- 네 단계, 회귀와 비교 ---------- */
+var Z=dataset("std");
+function mini(id,mode){
+  var v=$(id),cx=110,cy=110,r=100,k=r/4.1,q=Math.SQRT1_2;axes(v,cx,cy,r);
+  var g=el(v,"g",{fill:C.dep,"fill-opacity":.3});
+  for(var i=0;i<n;i++){var x=Z.x[i],y=Z.y[i];if(mode===4){var a=(x+y)*q,b=(y-x)*q;x=a;y=b;}el(g,"circle",{cx:cx+x*k,cy:cy-y*k,r:1.9});}
+  var h=r*q*.98;
+  if(mode===1)el(v,"circle",{cx:cx,cy:cy,r:5,fill:C.ink});
+  if(mode===2||mode===3)line(v,cx-h,cy+h,cx+h,cy-h,C.anx,mode===2?3:2);
+  if(mode===3)line(v,cx-h,cy-h,cx+h,cy+h,C.ink,3);
+  if(mode===4){line(v,cx-r,cy,cx+r,cy,C.anx,3);line(v,cx,cy-r,cx,cy+r,C.ink,3);el(v,"text",{x:cx+r,y:cy+17,"text-anchor":"end",class:"b"},"제1");el(v,"text",{x:cx+7,y:16,class:"b"},"제2");}
+}
+mini("st1",1);mini("st2",2);mini("st3",3);mini("st4",4);
+function comp(id,reg){
+  var v=$(id),cx=200,cy=176,r=152,k=r/4.1,b=reg?Z.sxy:1,i;axes(v,cx,cy,r,"아버지 키 (z)","아들 키 (z)");
+  var g=el(v,"g",{fill:C.dep,"fill-opacity":.25});for(i=0;i<n;i++)el(g,"circle",{cx:cx+Z.x[i]*k,cy:cy-Z.y[i]*k,r:2.3});
+  for(i=0;i<n;i+=11){var x=Z.x[i],y=Z.y[i],px=reg?x:(x+y)/2,py=reg?b*x:(x+y)/2;line(v,cx+x*k,cy-y*k,cx+px*k,cy-py*k,C.pos,1.5);el(v,"circle",{cx:cx+x*k,cy:cy-y*k,r:3,fill:C.dep});}
+  var e=reg?4.1:4.1;line(v,cx-e*k,cy+b*e*k,cx+e*k,cy-b*e*k,C.ink,2.4);
+}
+comp("cmp-reg",true);comp("cmp-pc",false);
+
+/* ---------- 문항 ---------- */
+var P=window.PHQGAD,K=16,cov=P.cov,sd=cov.map(function(r,i){return Math.sqrt(r[i]);});
+function col(i){return i<9?C.dep:C.anx;}
+(function(){
+  var tb=document.querySelector("#tbl-items tbody");
+  function grp(t){var tr=document.createElement("tr");tr.className="grp";var td=document.createElement("td");td.colSpan=8;td.textContent=t;tr.appendChild(td);tb.appendChild(tr);}
+  P.ids.forEach(function(id,i){
+    if(i===0)grp("우울 PHQ-9");if(i===9)grp("불안 GAD-7");
+    var c=P.counts[i],m=(c[1]+2*c[2]+3*c[3])/P.n,tr=document.createElement("tr");
+    [id,P.labels[i]].concat(c.map(function(v){return v.toLocaleString("en-US");}),[f2(m),f2(sd[i])]).forEach(function(t,j){var td=document.createElement("td");if(j>1)td.className="n";td.textContent=t;tr.appendChild(td);});
+    tb.appendChild(tr);
+  });
+})();
+(function(){
+  var v=$("heat"),x0=118,y0=28,s=29.5;
+  for(var i=0;i<K;i++){
+    el(v,"text",{x:x0-8,y:y0+i*s+20,"text-anchor":"end"},P.labels[i]+" "+P.ids[i]);
+    el(v,"text",{x:x0+i*s+s/2,y:y0-8,"text-anchor":"middle"},P.ids[i]);
+    for(var j=0;j<K;j++)(function(i,j){
+      var r=cov[i][j]/sd[i]/sd[j],c=el(v,"rect",{x:x0+j*s,y:y0+i*s,width:s-1.5,height:s-1.5,rx:2,fill:i===j?"#e3e7f0":"rgba(47,111,237,"+Math.min(1,Math.max(0,(r-.12)/.65)).toFixed(3)+")"});
+      if(i===j)return;
+      el(c,"title",{},P.ids[i]+" · "+P.ids[j]+" r = "+r2(r));
+      function show(){$("heat-read").textContent=P.labels[i]+"("+P.ids[i]+")와 "+P.labels[j]+"("+P.ids[j]+")의 상관계수 "+r2(r);}
+      c.addEventListener("pointerenter",show);c.addEventListener("click",show);
+    })(i,j);
+  }
+  el(v,"rect",{x:x0-1,y:y0-1,width:9*s,height:9*s,fill:"none",stroke:C.dep,"stroke-width":2.5});
+  el(v,"rect",{x:x0+9*s-1,y:y0+9*s-1,width:7*s,height:7*s,fill:"none",stroke:C.anx,"stroke-width":2.5});
+})();
+
+/* 스크리 그림 */
+var NOTE={phq:"첫째 3.87(43.0%)에서 뚝 떨어진 뒤 완만하다. 둘째 1.07은 기준 1과 섞은 자료(1.06)를 아슬아슬하게 넘는다.",
+  gad:"첫째가 4.58(65.4%)이고 둘째는 0.59다. 어느 기준으로 보아도 하나다.",
+  all:"첫째 6.79(42.4%), 둘째 1.69(10.6%), 셋째 1.11(7.0%). 둘째까지는 뚜렷하고 셋째는 경계에 가깝다."};
+function scree(set){
+  var v=$("scree"),e=P.eig[set],u=P.shuffled[set],m=e.length,L=52,R=700,T=36,B=275,top=set==="all"?7.2:5;clear(v);
+  function X(i){return L+(R-L)*(i+.5)/m;}function Y(q){return B-(B-T)*q/top;}
+  for(var t=0;t<=top;t++){line(v,L,Y(t),R,Y(t),t===1?C.pos:C.grid,t===1?1.5:1,t===1?"6 4":null);el(v,"text",{x:L-9,y:Y(t)+4,"text-anchor":"end"},t);}
+  el(v,"text",{x:R,y:Y(1)-34,"text-anchor":"end"},"빨간 점선: 고윳값 1 · 회색: 섞은 자료의 95백분위");
+  el(v,"text",{x:8,y:13},"고윳값");el(v,"text",{x:(L+R)/2,y:B+42,"text-anchor":"middle"},"주성분의 번호");
+  function path(a,c,w,d){var p="";a.forEach(function(q,i){p+=(i?"L":"M")+X(i)+" "+Y(q);});var at={d:p,fill:"none",stroke:c,"stroke-width":w};if(d)at["stroke-dasharray"]=d;el(v,"path",at);}
+  path(u,C.muted,1.5,"3 3");path(e,C.dep,2.4);
+  e.forEach(function(q,i){el(v,"circle",{cx:X(i),cy:Y(q),r:5,fill:C.dep});el(v,"text",{x:X(i),y:B+20,"text-anchor":"middle"},i+1);if(i<3)el(v,"text",{x:X(i)+(q<1?-13:9),y:Y(q)+(q<1?22:-9),class:"b"},f2(q));});
+  $("scree-read").textContent=NOTE[set];
+}
+document.querySelectorAll("[data-scree]").forEach(function(b){b.addEventListener("click",function(){press("[data-scree]","scree",b.dataset.scree);scree(b.dataset.scree);});});
+scree("phq");
+
+/* 적재값 */
+(function(){
+  var v=$("load"),x0=70,y0=210,sx=690,sy=400,defs=el(v,"defs",{});
+  [["ld",C.dep],["lg",C.anx]].forEach(function(q){var m=el(defs,"marker",{id:q[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"});el(m,"path",{d:"M0 0L10 5L0 10z",fill:q[1]});});
+  line(v,x0,y0,x0+sx*.9,y0,C.muted,1.2);line(v,x0,14,x0,406,C.muted,1.2);
+  [.2,.4,.6,.8].forEach(function(t){line(v,x0+sx*t,y0-4,x0+sx*t,y0+4,C.muted,1);el(v,"text",{x:x0+sx*t,y:y0+19,"text-anchor":"middle"},r2(t));});
+  [-.4,-.2,.2,.4].forEach(function(t){line(v,x0-4,y0-sy*t,x0+4,y0-sy*t,C.muted,1);el(v,"text",{x:x0-9,y:y0-sy*t+4,"text-anchor":"end"},r2(t));});
+  el(v,"text",{x:x0+sx*.9,y:y0-9,"text-anchor":"end"},"제1주성분 →");el(v,"text",{x:x0+10,y:22},"↑ 제2주성분 (우울 쪽)");el(v,"text",{x:x0+10,y:404},"↓ (불안 쪽)");
+  var DX={P2:[8,4],P8:[2,18],P9:[-22,-6],P3:[-25,0],P5:[9,1],P7:[2,-8],P1:[9,11],G7:[-6,-10],G5:[-14,-11],G3:[3,-10],G4:[10,2],G2:[10,10],G1:[-8,21]};
+  P.load.forEach(function(l,i){var id=P.ids[i],o=DX[id]||[6,-4],x=x0+sx*l[0],y=y0-sy*l[1];
+    var a=line(v,x0,y0,x,y,col(i),1.5);a.setAttribute("stroke-opacity",.75);a.setAttribute("marker-end","url(#"+(i<9?"ld":"lg")+")");
+    el(v,"text",{x:x+o[0],y:y+o[1],class:"b"},id);});
+})();
+
+/* ---------- 알파 ---------- */
+function alphaOf(ix){var d=0,t=0;ix.forEach(function(i){ix.forEach(function(j){t+=cov[i][j];if(i===j)d+=cov[i][j];});});var k=ix.length;return {k:k,d:d,t:t,r:1-d/t,a:k/(k-1)*(1-d/t)};}
+function range(a,b){var o=[];for(var i=a;i<b;i++)o.push(i);return o;}
+var SETS={phq:range(0,9),gad:range(9,16),all:range(0,16),phq2:[0,1]},on=SETS.phq.slice(),chips=[];
+P.ids.forEach(function(id,i){var b=document.createElement("button");b.type="button";b.className="chip "+(i<9?"p":"g");b.textContent=id+" "+P.labels[i];
+  b.addEventListener("click",function(){var p=on.indexOf(i);if(p>=0)on.splice(p,1);else on.push(i);on.sort(function(a,b){return a-b;});press("[data-set]","set","");drawCov();});$("chips").appendChild(b);chips.push(b);});
+function drawCov(){
+  var v=$("cov"),k=on.length;clear(v);chips.forEach(function(b,i){b.setAttribute("aria-pressed",String(on.indexOf(i)>=0));});
+  var x0=118,y0=26,s=Math.min(52,424/Math.max(k,1)),big=s>=26;
+  on.forEach(function(i,a){
+    el(v,"text",{x:x0-8,y:y0+a*s+s/2+5,"text-anchor":"end"},P.labels[i]+" "+P.ids[i]);el(v,"text",{x:x0+a*s+s/2,y:y0-8,"text-anchor":"middle"},P.ids[i]);
+    on.forEach(function(j,b){var q=cov[i][j];el(v,"rect",{x:x0+b*s,y:y0+a*s,width:s-1.5,height:s-1.5,rx:2,fill:i===j?C.amber:"rgba(47,111,237,"+Math.min(.8,q/.42).toFixed(3)+")"});
+      if(big)el(v,"text",{x:x0+b*s+s/2,y:y0+a*s+s/2+4,"text-anchor":"middle",class:"b",style:"font-size:"+(s>34?13:10.5)+"px"},r2(q));});
+  });
+  el(v,"rect",{x:560,y:30,width:14,height:14,fill:C.amber});el(v,"text",{x:580,y:42},"분산");
+  el(v,"rect",{x:560,y:54,width:14,height:14,fill:"rgba(47,111,237,.6)"});el(v,"text",{x:580,y:66},"공분산");
+  var ok=k>=2,A=ok?alphaOf(on):null;
+  $("a-k").textContent=k;$("a-d").textContent=ok?f2(A.d):"–";$("a-t").textContent=ok?f2(A.t):"–";$("a-r").textContent=ok?r2(A.r).replace(/^\./,"0."):"–";$("a-c").textContent=ok?(k/(k-1)).toFixed(3):"–";$("a-a").textContent=ok?A.a.toFixed(3).replace(/^0/,""):"문항 2개 이상";
+}
+document.querySelectorAll("[data-set]").forEach(function(b){b.addEventListener("click",function(){on=SETS[b.dataset.set].slice();press("[data-set]","set",b.dataset.set);drawCov();});});
+drawCov();
+
+/* 문항 수와 알파: 모든 조합 */
+(function(){
+  var v=$("kalpha"),L=52,R=640,T=18,B=262;
+  function X(k){return L+(R-L)*(k-1.5)/8;}function Y(a){return B-(B-T)*a;}
+  [0,.2,.4,.6,.8,1].forEach(function(t){line(v,L,Y(t),R,Y(t),C.grid,1);el(v,"text",{x:L-8,y:Y(t)+4,"text-anchor":"end"},t===1?"1":(t?r2(t):"0"));});
+  range(2,10).forEach(function(k){el(v,"text",{x:X(k),y:B+20,"text-anchor":"middle"},k);});
+  el(v,"text",{x:(L+R)/2,y:B+44,"text-anchor":"middle"},"고른 문항의 수 k");el(v,"text",{x:8,y:12},"알파");
+  [[SETS.phq,C.dep,-5,"우울"],[SETS.gad,C.anx,5,"불안"]].forEach(function(q){
+    var set=q[0],m=set.length,acc={};
+    for(var b=1;b<(1<<m);b++){var ix=set.filter(function(_,i){return b>>i&1;});if(ix.length<2)continue;(acc[ix.length]=acc[ix.length]||[]).push(alphaOf(ix).a);}
+    var p="",last;
+    Object.keys(acc).map(Number).sort(function(a,b){return a-b;}).forEach(function(k,i){var a=acc[k],mu=mean(a),x=X(k)+q[2];
+      line(v,x,Y(Math.min.apply(null,a)),x,Y(Math.max.apply(null,a)),q[1],2.2).setAttribute("stroke-opacity",.45);
+      p+=(i?"L":"M")+x+" "+Y(mu);el(v,"circle",{cx:x,cy:Y(mu),r:4.8,fill:q[1]});last=[x,Y(mu)];});
+    el(v,"path",{d:p,fill:"none",stroke:q[1],"stroke-width":1.6});el(v,"text",{x:last[0]+12,y:last[1]+5,class:"b"},q[3]);
+  });
+})();
+
+/* ---------- 복사 단추, 레일 ---------- */
+document.querySelectorAll(".cb").forEach(function(box){
+  var b=document.createElement("button");b.type="button";b.className="copy";b.textContent="복사";
+  b.addEventListener("click",function(){navigator.clipboard.writeText(box.querySelector("pre").textContent).then(function(){b.textContent="복사됨";setTimeout(function(){b.textContent="복사";},1400);});});
+  box.appendChild(b);
+});
+var links=Array.prototype.slice.call(document.querySelectorAll("#rail-nav a"));
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id);});});},{rootMargin:"-25% 0px -65% 0px"});
+links.forEach(function(a,i){var t=document.querySelector(a.getAttribute("href"));if(t)io.observe(t);if(i===0)a.classList.add("on");});
+})();
+</script>
+</body>
+</html>
