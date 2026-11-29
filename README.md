@@ -192,6 +192,14 @@ Rscript src/R/reliability_check.R   # docs/assets/data/knhanes24-phq-gad.js 와 
 Rscript src/R/nonparametric_check.R   # docs/assets/data/nonparametric.js 와 본문 수치 (HSAUR3 필요)
 ```
 
+`docs/data-science/binomial-poisson-distributions.html`(이항분포와 포아송분포)의 홈런 자료는 첫 스크립트가
+`datasets/kbo_dashboard.sqlite3`(로컬 전용)에서 만들고, 본문의 나머지 수치는 둘째 스크립트로 검산한다.
+
+```sh
+uv run python src/python/prepare_kbo_homeruns.py   # docs/assets/data/kbo-homeruns.js
+Rscript src/R/binomial_poisson_check.R             # 본문 수치 (추가 패키지 없음)
+```
+
 「숫자로 읽는 세상」 레포트 과제 "금쪽같은 휴일, 우리는 어떻게 움직이나?"(2025년 서울
 지하철·기상 자료, R 전용, 마감 2026-11-28)의 작업 폴더 뼈대는 `skeleton/report-sno/`다.
 질문과 제공 수치는 뼈대에 넣지 않고 수업 노션의 과제 안내 페이지에만 둔다(에이전트가 과제를 대신 풀지 않게). `AGENTS.md`가 에이전트에게 요청마다
