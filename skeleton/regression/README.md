@@ -25,13 +25,15 @@ regression/
 
 ## 실습의 순서
 
-절마다 **분석 → 보고서**의 두 프롬프트를 준다. 01절(원자료를 cm로 정리), 05절(성별을 factor로 만들고
+절마다 **분석 → 검증 → 부가 → 보고서**의 순서로 프롬프트를 준다. 부가는 필요한 항목만 고른다. 01절(원자료를 cm로 정리), 05절(성별을 factor로 만들고
 기준 범주 정하기), 07절(임상시험 자료 들이기)만 그 앞에 **데이터 처리** 프롬프트가 하나 더 있다.
 
 | 단계 | 하는 일 | 남는 파일 |
 | --- | --- | --- |
 | 데이터 처리 | 원자료를 들여와 단위·범주·결측을 정리한다 | `dataset/working/*.rds` |
-| 분석 | 모형을 적합하고 결과 표와 그림을 저장한다 | `output/regNN_*.csv`, `output/regNN_*.png` |
+| 분석 | 회귀모형을 세우고 결과 표를 저장한다 | `output/regNN_*.csv` |
+| 검증 | 잔차검정으로 모형의 가정을 점검한다 (02절의 검증은 03절) | `output/regNN_checks.csv`, `output/regNN_extremes.csv`, 그림 |
+| 부가 | 효과크기, 다른 방법과의 비교, 그림 등 고려할 것을 더한다 | `output/regNN_*.csv`, `output/regNN_*.png` |
 | 보고서 | 저장된 표만 읽고 결과 문단과 표를 쓴다 | `output/regNN_report.md` |
 
 02–06, 08절은 01절이 만든 `dataset/working/galton_cm.rds`를 읽으므로 01절부터 시작한다.
@@ -43,7 +45,7 @@ regression/
 - R 코드는 tidyverse로 쓰고, 모형 결과는 broom으로 표로 정리해 `output/`에 CSV로 저장한다.
 - 범주형 변수는 factor로 만들고 범주의 순서(기준 범주)를 직접 정한다.
 - 그림은 ggplot2로만 그리고, 한글은 showtext로 Google Fonts의 Noto Sans KR을 쓴다.
-- 보고서는 APA 양식으로, 회귀모형이면 모형의 유의성 표와 계수표를 반드시 넣는다.
+- 보고서는 APA 양식으로, 회귀모형이면 모형의 유의성 표, 계수표, 잔차검정 표를 반드시 넣는다.
 
 Claude Code는 `CLAUDE.md`를 읽으므로, 그 안에 `@AGENTS.md` 한 줄을 넣어 같은 규칙을 불러오게 했다.
 

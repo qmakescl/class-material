@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>통계모형의 변수 지도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning reference, calm and exact
+   IDEA a path-diagram reference card set from an SEM textbook: boxes = observed, circles = latent
+   PICTURE eight identical X→Y path diagrams, the third variable dropping into the same top slot
+   COLOUR white / black ink, one mint field #b8f5d0 marking the variable each card is about
+   TYPE Space Grotesk for symbols + IBM Plex Sans KR for text
+   LAYOUT mint band with title and position summary; 4×2 card grid (2 cols at 720, 1 on phone); analysis bands below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f0f);--ink:light-dark(#111211,#ecefed);--mute:light-dark(#5d6461,#9aa39f);--line:light-dark(#d9dddb,#2c302e);--mint:#b8f5d0;--mintd:light-dark(#b8f5d0,#1d4a35);--minti:light-dark(#111211,#b8f5d0);--panel:light-dark(#f4f6f5,#161817);--node:light-dark(#ffffff,#0e0f0f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--mintd);color:var(--minti)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:700}
+.lead{margin:0;max-width:34em;font-size:17px}
+.sym{font-family:"Space Grotesk",sans-serif;font-weight:700}
+.pos{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pos li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;align-items:baseline;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding-top:8px;font-size:15px}
+.pos b{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{width:34px;height:18px;flex:none}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 24px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.card header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.card h3{margin:0;font-size:20px;line-height:1.2}
+.card .en{color:var(--mute);font-size:13px;display:block;font-weight:400}
+.badge{font-family:"Space Grotesk",sans-serif;font-weight:700;background:var(--mint);color:#111211;border-radius:6px;padding:2px 9px;font-size:16px;white-space:nowrap}
+.dg{width:100%;height:auto;display:block;background:var(--panel);border-radius:8px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.kw li{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.kw li:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card p{margin:0;font-size:14.5px;line-height:1.55}
+.rel{margin-top:auto!important;padding-top:10px;border-top:1px dashed var(--line);color:var(--mute);font-size:13.5px!important}
+.rel b{color:var(--ink);font-weight:600}
+svg text{font-family:"IBM Plex Sans KR",sans-serif}
+.n{fill:var(--node);stroke:var(--ink);stroke-width:1.6}
+.n.hl{fill:var(--mint);stroke:#111211}
+.n.ds{stroke-dasharray:4 3}
+.nt{fill:var(--ink);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:"Space Grotesk",sans-serif!important}
+.n.hl+.nt{fill:#111211}
+.ns{fill:var(--mute);font-size:11px;text-anchor:middle}
+.e{stroke:var(--ink);stroke-width:1.8;fill:none;marker-end:url(#ah)}
+.e.g{stroke:var(--mute);stroke-dasharray:5 4;marker-end:url(#ag)}
+.e.d{stroke:var(--mute);stroke-dasharray:2 4;marker-end:none}
+.el{fill:var(--mute);font-size:12px;font-style:italic;text-anchor:middle}
+.blk{stroke:var(--ink);stroke-width:2.2}
+.map{background:var(--panel)}
+.grp{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:clamp(16px,3vw,36px);padding:22px 0;border-top:1px solid var(--line)}
+.grp:first-of-type{border-top:0}
+.gh h3{margin:6px 0 4px;font-size:21px;line-height:1.25}
+.gh p{margin:0;color:var(--mute);font-size:14px}
+.gh .dg{background:var(--bg);margin-top:10px;max-width:250px}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.sg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+.sg h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.sg ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.sg li{display:grid;gap:1px;font-size:15px;line-height:1.4}
+.sg li b{font-weight:600}
+.sg li span{font-size:13px;color:var(--mute)}
+.mx{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:6px;font-size:14px}
+.mx .h{font-size:13px;color:var(--mute);font-weight:600;padding:4px 6px;align-self:end}
+.mx .r{writing-mode:horizontal-tb;font-size:13px;color:var(--mute);font-weight:600;padding:8px 6px;align-self:center;white-space:nowrap}
+.mx .c{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;line-height:1.45}
+.mx .c b{display:block;font-weight:600}
+.mx .c span{font-size:13px;color:var(--mute)}
+.cmp .key{font-size:17px;max-width:62em;margin:0 0 22px}
+.cmp .key b{background:var(--mint);color:#111211;padding:0 4px;border-radius:3px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.tri figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:12px}
+.tri figcaption{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}
+.tri figcaption b{font-size:18px}
+.tri figcaption span{font-size:13px;color:var(--mute)}
+.tri p{margin:10px 0 0;font-size:14px;line-height:1.5}
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:28px}
+.lvl div{padding:14px 16px;border-left:1px solid var(--line)}
+.lvl div:first-child{border-left:0}
+.lvl h4{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:600}
+.lvl p{margin:0;font-size:15px;line-height:1.5}
+.lvl .ar{font-family:"Space Grotesk",sans-serif;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);line-height:1.5}
+thead th{font-size:15px;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600;color:var(--mute);width:9em;font-size:13.5px}
+.tw{margin-bottom:32px}
+.dm{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:8px;font-size:14.5px}
+.dm .h{font-size:13px;color:var(--mute);font-weight:600;padding:4px 6px;align-self:end}
+.dm .r{font-size:13px;color:var(--mute);font-weight:600;padding:8px 6px;align-self:center;white-space:nowrap}
+.dm .c{border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.45}
+.dm .c b{display:block;font-size:16px;margin-bottom:2px}
+.dm .c em{font-style:normal;font-weight:600;font-size:13px;display:inline-block;margin-top:6px;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}
+.dm .c.must{background:var(--mint);color:#111211;border-color:#111211}
+.dm .c.must em{border-color:#111211}
+.dm .c.good em{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dm .c.bad{border-style:dashed}
+.warn{margin-top:10px;border:1.5px solid var(--ink);border-radius:8px;padding:12px 14px;font-size:14.5px}
+.warn b{font-size:16px}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.cols2 h3{font-size:21px;margin:0 0 6px}
+.cols2 .sub{margin-bottom:14px}
+.ex{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ex li{border-left:3px solid var(--line);padding:2px 0 2px 12px;font-size:14.5px}
+.ex li b{display:block;font-size:15px}
+.ex li.on{border-color:var(--ink)}
+.refs{font-size:14px;color:var(--mute)}
+.refs ol{padding-left:1.3em;margin:8px 0 0;display:grid;gap:4px;columns:2}
+.refs h2{color:var(--ink);font-size:22px}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.top .wrap{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.gh .dg{max-width:320px}}
+@media(max-width:860px){.tri{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tri figure:last-child{grid-column:1/-1}.cols2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tri,.lvl{grid-template-columns:minmax(0,1fr)}.tri figure:last-child{grid-column:auto}.lvl div{border-left:0;border-top:1px solid var(--line)}.lvl div:first-child{border-top:0}table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{border:0;padding:3px 0;width:auto}.stack td{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px}.stack td::before{content:attr(data-l);font-weight:600}.dm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dm .r{grid-column:1/-1;padding:6px 0 0}.dm .h.e0{display:none}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.mx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mx .r{grid-column:1/-1;padding:6px 0 0}.mx .h.e0{display:none}.refs ol{columns:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker>
+</defs></svg>
+
+<header class="band top">
+<div class="wrap">
+<div>
+<h1>독립변수와 종속변수 사이, 제3의 변수는 어디에 놓이는가</h1>
+<p class="lead">모든 카드는 같은 틀입니다. 왼쪽 <span class="sym">X</span>(독립), 오른쪽 <span class="sym">Y</span>(종속), 위쪽 칸에 제3의 변수. 민트색이 그 카드의 주인공입니다.</p>
+<div class="legend">
+<span><svg viewBox="0 0 34 18"><rect x="2" y="2" width="30" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>관측변수</span>
+<span><svg viewBox="0 0 34 18"><ellipse cx="17" cy="9" rx="15" ry="7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>잠재변수</span>
+<span><svg viewBox="0 0 34 18"><path d="M2 9H30" stroke="currentColor" stroke-width="1.8"/><path d="M26 5L32 9L26 13z" fill="currentColor"/></svg>영향(인과 가정)</span>
+<span><svg viewBox="0 0 34 18"><path d="M2 9H30" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4" opacity=".6"/></svg>잔여·의심 경로</span>
+</div>
+</div>
+<ul class="pos" aria-label="제3변수의 위치 요약">
+<li><b>매개</b><span>X와 Y <em>사이 경로 위</em>에 놓임 — 어떻게·왜</span></li>
+<li><b>조절</b><span>X→Y <em>화살표 자체</em>에 작용 — 언제·누구에게</span></li>
+<li><b>교란</b><span>X와 Y의 <em>공통 원인</em> — 허위관계의 출처</span></li>
+<li><b>통제·공변량</b><span>모형에 함께 넣어 <em>고정</em> — 순수효과·오차 감소</span></li>
+<li><b>잠재</b><span>역할이 아니라 <em>측정 수준</em>의 구분 — X·Y·M·W 모두 가능</span></li>
+</ul>
+</div>
+</header>
+
+<main>
+<section class="band">
+<div class="wrap">
+<h2>여덟 가지 변수 카드</h2>
+<p class="sub">핵심어 → 한 줄 정의 → 다른 변수와의 관계</p>
+<div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band cmp" id="cmp">
+<div class="wrap">
+<h2>통제변수 · 교란변수 · 공변량은 어떻게 다른가</h2>
+<p class="sub">셋은 같은 변수를 가리킬 때가 많지만, 묻는 질문이 다릅니다</p>
+<p class="key"><b>교란변수</b>는 인과구조에서 변수가 맡은 <em>역할</em>, <b>통제변수</b>는 그 변수를 모형에서 다루는 <em>방법</em>, <b>공변량</b>은 그 방법의 한 형태로 주로 연속형 변수를 실험·ANCOVA 맥락에서 부르는 이름입니다. 그래서 “교란변수를 공변량으로 넣어 통제한다”는 문장이 성립합니다.</p>
+
+<div class="lvl">
+<div><h4>무엇인가? — 인과구조</h4><p><b>교란변수</b> <span class="ar">X ← Z → Y</span><br>X와 Y의 공통 원인. 자료를 보기 전, 이론·DAG로 판단한다.</p></div>
+<div><h4>어떻게 다루나? — 분석 조작</h4><p><b>통제변수</b> <span class="ar">Y ~ X + C</span><br>모형에 함께 넣어 일정하게 고정. 교란을 막거나 정밀도를 높인다.</p></div>
+<div><h4>어떤 맥락·형태인가? — 설계 용어</h4><p><b>공변량</b> <span class="ar">ANCOVA: Y ~ 집단 + Cov</span><br>Y와 상관이 큰 연속형 통제변수. 무작위배정 실험에서는 주로 검정력을 위해 쓴다.</p></div>
+</div>
+
+<div class="tri" id="tri"></div>
+
+<div class="scroll tw">
+<table class="stack">
+<thead><tr><th></th><th>교란변수 Z</th><th>통제변수 C</th><th>공변량 Cov</th></tr></thead>
+<tbody>
+<tr><th>개념의 층위</th><td data-l="교란">인과구조상 역할</td><td data-l="통제">분석상 처리 방법</td><td data-l="공변량">통제변수의 한 형태(설계·분석 용어)</td></tr>
+<tr><th>X와의 관계</th><td data-l="교란">X의 원인 (Z → X)</td><td data-l="통제">있을 수도, 없을 수도</td><td data-l="공변량">독립이 이상적 (무작위배정이면 성립)</td></tr>
+<tr><th>Y와의 관계</th><td data-l="교란">Y의 원인 (Z → Y)</td><td data-l="통제">대개 Y의 원인·예측변수</td><td data-l="공변량">Y와 강한 선형 상관</td></tr>
+<tr><th>측정 시점</th><td data-l="교란">X 이전</td><td data-l="통제">X 이전이어야 안전</td><td data-l="공변량">처치 이전(사전점수 등)</td></tr>
+<tr><th>처리하지 않으면</th><td data-l="교란">X 효과가 <b>편향</b>(허위·억제 관계)</td><td data-l="통제">교란이었다면 편향, 아니면 정밀도만 손실</td><td data-l="공변량">편향은 없고 <b>오차분산↑ · 검정력↓</b></td></tr>
+<tr><th>주된 목적</th><td data-l="교란">타당도 — 인과효과 식별</td><td data-l="통제">대안설명 배제, 부분효과 추정</td><td data-l="공변량">정밀도 — 오차 줄이기, 보정평균</td></tr>
+<tr><th>대표 분석</th><td data-l="교란">무작위배정, 층화, 보정회귀, 성향점수, IV</td><td data-l="통제">다중회귀, 위계적 회귀, 편상관</td><td data-l="공변량">ANCOVA, MANCOVA</td></tr>
+<tr><th>주의</th><td data-l="교란">측정 안 된 교란은 통제 불가 → 민감도 분석</td><td data-l="통제">매개·충돌변수를 통제하면 오히려 편향</td><td data-l="공변량">기울기 동질성 가정. 집단 차이를 공변량으로 “지우는” 비무작위 ANCOVA는 위험</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="cols2">
+<div>
+<h3>넣을까, 말까? 제3변수 판별표</h3>
+<p class="sub">변수 V가 X 이전에 정해졌다면 두 가지만 물어봅니다</p>
+<div class="dm">
+<div class="h e0"></div><div class="h">V → Y 영향 있음</div><div class="h">V → Y 영향 없음</div>
+<div class="r">V → X 있음</div>
+<div class="c must"><b>교란변수</b>X와 Y의 공통 원인<br><em>반드시 통제</em></div>
+<div class="c bad"><b>도구변수 후보</b>X에만 영향<br><em>통제 불필요 · 정밀도↓</em></div>
+<div class="r">V → X 없음</div>
+<div class="c good"><b>공변량</b>Y만 예측<br><em>통제하면 정밀도↑</em></div>
+<div class="c"><b>무관 변수</b>X와 Y 모두와 무관<br><em>넣을 이유 없음</em></div>
+</div>
+<div class="warn"><b>V가 X의 결과라면 (X → V)</b><br>매개변수나 충돌변수(X와 Y의 공통 결과)입니다. 통제하면 총효과가 잘리거나 없던 연관이 생기므로 <b>통제하지 않습니다</b>.</div>
+</div>
+<div>
+<h3>한 연구 안에서 구분해 보기</h3>
+<p class="sub">질문: 방과후 보충수업 참여(X)가 수능 수학 점수(Y)를 높이는가?</p>
+<ul class="ex">
+<li class="on"><b>가정의 사회경제적 지위 → 교란변수</b>참여 여부와 점수 모두에 영향. 빼면 보충수업 효과가 부풀려진다. 통제변수로 넣거나 성향점수로 맞춘다.</li>
+<li><b>고2 모의고사 수학 점수 → 공변량</b>무작위로 참여를 배정했다면 X와 무관하고 Y와 강하게 상관. ANCOVA로 넣으면 같은 표본으로 더 정확히 추정한다. 자율 참여라면 교란변수 역할도 겸한다.</li>
+<li><b>성별 · 학교 소재지 → 통제변수</b>관심 대상은 아니지만 대안설명을 막기 위해 투입. 이론상 X와 Y에 영향을 줄 때 의미가 있다.</li>
+<li><b>수학 학습시간 → 통제 금지</b>보충수업 참여 이후에 늘어난 결과라면 매개변수. 통제하면 보충수업 효과의 일부를 지워 버린다.</li>
+</ul>
+<p class="note">교육 연구를 가정한 예시입니다.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band map">
+<div class="wrap">
+<h2>변수별 분석 지도</h2>
+<p class="sub">어떤 변수가 모형에 들어가느냐에 따라 쓰는 분석이 달라집니다</p>
+<div id="groups"></div>
+</div>
+</section>
+
+<section class="band refs">
+<div class="wrap">
+<h2>참고문헌</h2>
+<ol>
+<li>Aiken, L. S., &amp; West, S. G. (1991). <i>Multiple regression: Testing and interpreting interactions</i>. Sage.</li>
+<li>Baron, R. M., &amp; Kenny, D. A. (1986). The moderator–mediator variable distinction in social psychological research. <i>Journal of Personality and Social Psychology, 51</i>(6), 1173–1182.</li>
+<li>Hayes, A. F. (2022). <i>Introduction to mediation, moderation, and conditional process analysis</i> (3rd ed.). Guilford.</li>
+<li>Preacher, K. J., &amp; Hayes, A. F. (2008). Asymptotic and resampling strategies for assessing and comparing indirect effects in multiple mediator models. <i>Behavior Research Methods, 40</i>(3), 879–891.</li>
+<li>Imai, K., Keele, L., &amp; Tingley, D. (2010). A general approach to causal mediation analysis. <i>Psychological Methods, 15</i>(4), 309–334.</li>
+<li>Rosenbaum, P. R., &amp; Rubin, D. B. (1983). The central role of the propensity score in observational studies for causal effects. <i>Biometrika, 70</i>(1), 41–55.</li>
+<li>Pearl, J. (2009). <i>Causality: Models, reasoning, and inference</i> (2nd ed.). Cambridge University Press.</li>
+<li>VanderWeele, T. J. (2015). <i>Explanation in causal inference: Methods for mediation and interaction</i>. Oxford University Press.</li>
+<li>Kline, R. B. (2023). <i>Principles and practice of structural equation modeling</i> (5th ed.). Guilford.</li>
+<li>Klein, A., &amp; Moosbrugger, H. (2000). Maximum likelihood estimation of latent interaction effects with the LMS method. <i>Psychometrika, 65</i>(4), 457–474.</li>
+<li>Johnson, P. O., &amp; Neyman, J. (1936). Tests of certain linear hypotheses and their application to some educational problems. <i>Statistical Research Memoirs, 1</i>, 57–93.</li>
+<li>Miller, G. A., &amp; Chapman, J. P. (2001). Misunderstanding analysis of covariance. <i>Journal of Abnormal Psychology, 110</i>(1), 40–48.</li>
+<li>Cinelli, C., Forney, A., &amp; Pearl, J. (2024). A crash course in good and bad controls. <i>Sociological Methods &amp; Research, 53</i>(3), 1071–1104.</li>
+</ol>
+</div>
+</section>
+</main>
+
+<script>
+{
+const X=[52,118],Y=[268,118],T=[160,38];
+const box=(p,l,c='',s='')=>`<rect class="n ${c}" x="${p[0]-36}" y="${p[1]-18}" width="72" height="36" rx="4"/><text class="nt" x="${p[0]}" y="${p[1]}">${l}</text>${s?`<text class="ns" x="${p[0]}" y="${p[1]+31}">${s}</text>`:''}`;
+const oval=(p,l,c='',rx=34,ry=20)=>`<ellipse class="n ${c}" cx="${p[0]}" cy="${p[1]}" rx="${rx}" ry="${ry}"/><text class="nt" x="${p[0]}" y="${p[1]}">${l}</text>`;
+const ln=(a,b,c='')=>`<path class="e ${c}" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>`;
+const lb=(x,y,t)=>`<text class="el" x="${x}" y="${y}">${t}</text>`;
+const XY=(c='')=>ln([88,118],[230,118],c);
+const up=[[84,100],[126,57]],dn=[[196,57],[236,100]];
+const svg=(inner,lbl)=>`<svg class="dg" viewBox="0 0 320 170" role="img" aria-label="${lbl}">${inner}</svg>`;
+
+const D={
+ iv:svg(box(X,'X','hl','원인')+box(Y,'Y','','결과')+XY()+lb(160,108,'β'),'X에서 Y로 향하는 경로, X 강조'),
+ dv:svg(box(X,'X','','원인')+box(Y,'Y','hl','결과')+XY()+lb(160,108,'β')+oval([268,38],'e','',16,16)+ln([268,55],[268,98]),'X에서 Y로, 오차 e가 Y로 향함, Y 강조'),
+ med:svg(box(X,'X')+box(Y,'Y')+box(T,'M','hl','매개')+`<path class="e" d="M84 100L124 58"/><path class="e" d="M196 58L236 100"/>`+XY('g')+lb(92,70,'a')+lb(228,70,'b')+lb(160,136,"c′ (직접효과)"),'X에서 M을 거쳐 Y로 가는 간접경로와 직접경로'),
+ mod:svg(box(X,'X')+box(Y,'Y')+box(T,'W','hl','조절')+XY()+ln([160,57],[160,114])+`<circle cx="160" cy="118" r="3.5" fill="var(--ink)"/>`+lb(160,140,'X×W'),'조절변수 W가 X에서 Y로 가는 화살표에 작용'),
+ ctl:svg(box(X,'X')+box(Y,'Y')+box(T,'C','hl ds','고정')+XY()+`<path class="e g" d="M126 57L84 100"/><path class="e g" d="M196 57L236 100"/><path class="blk" d="M98 74l12 12M104 70l12 12"/><path class="blk" d="M210 86l12 -12M216 90l12 -12"/>`+lb(160,108,'β | C'),'통제변수 C에서 X와 Y로의 경로가 차단 표시, X에서 Y로의 부분효과'),
+ cov:svg(box(X,'X','','처치')+box(Y,'Y')+box([214,38],'Cov','hl','')+XY()+ln([224,57],[256,98])+`<path class="e d" d="M178 50L86 100"/>`+lb(116,64,'≈ 0'),'공변량 Cov가 Y에 영향, X와는 상관이 거의 없음'),
+ cf:svg(box(X,'X')+box(Y,'Y')+box(T,'Z','hl','공통 원인')+`<path class="e" d="M126 57L84 100"/><path class="e" d="M196 57L236 100"/>`+XY('g')+lb(160,136,'허위관계?'),'교란변수 Z가 X와 Y 모두에 영향, X에서 Y 경로는 의심'),
+ lat:svg(oval([52,64],'ξ','hl')+oval([268,64],'η','hl')+ln([88,64],[230,64])+[20,52,84].map(x=>`<rect class="n" x="${x-13}" y="122" width="26" height="22" rx="3"/><path class="e" d="M52 85L${x} 120"/>`).join('')+[236,268,300].map(x=>`<rect class="n" x="${x-13}" y="122" width="26" height="22" rx="3"/><path class="e" d="M268 85L${x} 120"/>`).join('')+lb(160,54,'구조모형')+lb(160,140,'측정모형'),'잠재변수 ksi에서 eta로, 각각 세 개의 관측 지표로 측정')
+};
+
+const cards=[
+ ['iv','독립변수','Independent variable','X',['원인','예측변수','처치·조작','설명변수'],'Y의 변화를 설명하는 출발점. 실험에선 연구자가 조작하고, 조사연구에선 측정만 한다.','<b>관계</b> 측정만 한 X는 교란 가능성 때문에 인과 주장이 약해진다.'],
+ ['dv','종속변수','Dependent variable','Y',['결과','반응','준거변수','피설명변수'],'X에 따라 달라지는 결과. X로 설명되지 않은 나머지는 오차 e로 남는다.','<b>관계</b> Y의 척도(연속·범주·횟수)가 분석 방법을 먼저 결정한다.'],
+ ['med','매개변수','Mediator','M',['기제·과정','간접효과 a×b','완전·부분매개','어떻게·왜'],'X가 M을 바꾸고, 바뀐 M이 Y를 바꾼다. 효과가 전달되는 통로.','<b>관계</b> 총효과 c = c′ + ab. 시간 순서 X → M → Y가 전제다.'],
+ ['mod','조절변수','Moderator','W',['상호작용 X×W','조건부 효과','단순기울기','언제·누구에게'],'X→Y 효과의 크기나 방향을 W의 수준에 따라 달라지게 한다.','<b>관계</b> 매개는 경로 <i>위</i>, 조절은 경로<i>에</i> 작용한다(Baron &amp; Kenny, 1986).'],
+ ['ctl','통제변수','Control variable','C',['고정','대안설명 배제','부분효과','모형 투입'],'관심은 없지만 Y에 영향을 주는 변수를 함께 넣어 X의 순수효과를 본다.','<b>관계</b> 변수의 역할이 아니라 <i>다루는 방법</i>. 교란변수는 통제하고, 매개·충돌변수는 통제하면 오히려 편향된다.'],
+ ['cov','공변량','Covariate','Cov',['연속형','Y와 상관','오차분산 감소','보정평균'],'Y와 관련된 연속형 통제변수. 집단 비교에서 Y의 잡음을 덜어 검정력을 높인다.','<b>관계</b> 통제변수의 한 형태. 교란은 편향을 막고, 공변량은 주로 정밀도를 높인다. X와 독립, 기울기 동질성이 가정이다.'],
+ ['cf','교란변수','Confounder','Z',['공통 원인','허위관계','편향','뒷문 경로'],'X와 Y 모두에 영향을 주어, 실제보다 크거나 작은 X→Y 관계를 만든다.','<b>관계</b> 인과구조상의 <i>역할</i>. 무작위배정으로 끊거나, 측정해 통제변수로 넣어 뒷문을 막는다.'],
+ ['lat','잠재변수','Latent variable','ξ η',['직접 관찰 불가','구인','관측 지표','측정오차 분리'],'능력·태도처럼 보이지 않는 구인. 여러 관측 지표의 공통분산으로 추정한다.','<b>관계</b> 역할이 아닌 측정 수준의 구분. 잠재 X·Y·M·W 모두 가능하다.']
+];
+document.getElementById('cards').innerHTML=cards.map(c=>`<article class="card"><header><h3>${c[1]}<span class="en">${c[2]}</span></h3><span class="badge">${c[3]}</span></header>${D[c[0]]}<ul class="kw">${c[4].map(k=>`<li>${k}</li>`).join('')}</ul><p>${c[5]}</p><p class="rel">${c[6]}</p></article>`).join('');
+
+const it=(a)=>`<ul>${a.map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join('')}</ul>`;
+const sg=(h,a)=>`<div class="sg"><h4>${h}</h4>${it(a)}</div>`;
+const matrix=`<div class="sg" style="grid-column:1/-1"><h4>X와 Y의 척도로 고르기</h4><div class="mx">
+<div class="h e0"></div><div class="h">Y 연속형</div><div class="h">Y 범주형</div>
+<div class="r">X 범주형</div><div class="c"><b>t검정 · 분산분석(ANOVA)</b><span>집단 3개 이상이면 ANOVA, 사후검정</span></div><div class="c"><b>카이제곱 검정 · 로그선형모형</b><span>교차표, 독립성·동질성</span></div>
+<div class="r">X 연속형</div><div class="c"><b>상관분석 · 선형회귀</b><span>X가 여럿이면 다중회귀</span></div><div class="c"><b>로지스틱 · 다항 로지스틱 회귀</b><span>서열 Y는 순서형 로지스틱</span></div>
+</div></div>`;
+
+const groups=[
+ ['iv','독립변수 · 종속변수','기본 관계. 척도와 설계가 분석을 정한다.',
+  matrix+sg('Y나 설계가 더 복잡할 때',[['다변량분산분석(MANOVA)','Y가 여러 개'],['반복측정 ANOVA · 혼합효과모형','같은 대상을 여러 번 측정'],['일반화선형모형(GLM)','횟수 Y는 포아송·음이항'],['생존분석(Cox 회귀)','사건까지의 시간이 Y']])
+  +sg('분포 가정이 어려울 때',[['Mann-Whitney U · Wilcoxon','t검정의 비모수 대안'],['Kruskal-Wallis','ANOVA의 비모수 대안'],['Spearman 순위상관','서열·비선형 단조관계']])],
+ ['med','매개변수','간접효과 ab가 0인지 검정한다.',
+  sg('고전적 접근',[['Baron & Kenny 단계적 회귀','X→Y, X→M, X+M→Y 순서 확인'],['Sobel 검정','ab 표준오차의 정규근사']])
+  +sg('현대적 접근',[['부트스트랩 간접효과 신뢰구간','비대칭 분포 반영, 현재 표준'],['PROCESS Model 4 · 6','단순 · 병렬 · 직렬 다중매개'],['경로분석 · SEM 매개','여러 매개와 잠재변수를 동시에']])
+  +sg('인과추론 관점',[['인과매개분석','반사실 기반 자연직접·간접효과'],['민감도 분석','M–Y 미측정 교란에 대한 강건성']])],
+ ['mod','조절변수','상호작용항 X×W의 유의성과 그 모양을 본다.',
+  sg('상호작용 검정',[['위계적 회귀 + 상호작용항','R² 증가분, 평균중심화'],['이원 분산분석','X·W가 모두 범주형일 때'],['PROCESS Model 1','조건부 효과 자동 산출']])
+  +sg('상호작용 해석',[['단순기울기 분석','W의 평균 ±1SD에서 X의 효과'],['Johnson-Neyman 구간','효과가 유의한 W의 범위']])
+  +sg('집단·잠재 수준',[['다집단 분석(SEM)','집단별 경로계수 동일성 검정'],['잠재상호작용(LMS)','잠재 X×W, Mplus XWITH'],['다층모형 교차수준 상호작용','상위수준 W가 하위 기울기를 조절']])],
+ ['mod','매개 + 조절 결합','조건부 과정 분석: 간접효과가 W에 따라 달라지는가.',
+  sg('조절된 매개',[['PROCESS Model 7 · 14','a경로 또는 b경로를 W가 조절'],['조절된 매개 지수','index of moderated mediation, 부트스트랩 CI']])
+  +sg('매개된 조절',[['매개된 조절 모형','상호작용 효과가 M을 통해 전달'],['SEM 조건부 간접효과','잠재변수 포함 동시 추정']])],
+ ['ctl','통제변수 · 공변량','관심 X의 효과를 다른 변수와 분리한다.',
+  sg('통제변수 투입',[['다중회귀분석','편회귀계수 = 나머지 고정 시 효과'],['위계적 회귀','1단계 통제변수, 2단계 X, ΔR²'],['편상관 · 준편상관','C를 제거한 X–Y 관련성']])
+  +sg('공변량 보정',[['공분산분석(ANCOVA)','보정평균 비교, 기울기 동질성 확인'],['다변량공분산분석(MANCOVA)','Y가 여러 개'],['사전점수 보정 반복측정','사전-사후 설계의 ANCOVA']])],
+ ['cf','교란변수','X→Y의 허위 부분을 제거해 인과효과에 다가간다.',
+  sg('설계 단계',[['무작위배정 실험','측정 안 된 교란까지 평균적으로 차단'],['짝짓기 · 블록화','주요 교란변수를 집단 간 동일하게']])
+  +sg('분석 단계',[['층화분석 · Mantel-Haenszel','Z 수준별 효과를 합침'],['다변량 보정 회귀','Z를 통제변수로 투입'],['성향점수 매칭 · IPTW','처치 확률로 집단 균형화'],['DAG 뒷문 기준','무엇을 통제할지 그래프로 결정']])
+  +sg('측정 못 한 교란',[['도구변수(IV) · 2SLS','X에만 영향 주는 도구 활용'],['이중차분(DiD)','시간불변 교란 제거'],['회귀불연속(RD)','절단점 주변 비교']])],
+ ['lat','잠재변수','보이지 않는 구인을 지표로 측정하고 관계를 추정한다.',
+  sg('측정모형',[['탐색적 요인분석(EFA)','요인 수와 구조 탐색'],['확인적 요인분석(CFA)','가설 구조 검증, 측정불변성'],['문항반응이론(IRT)','문항모수와 능력 θ 추정']])
+  +sg('구조모형',[['구조방정식모형(SEM)','잠재 X·M·Y 경로 동시 추정'],['PLS-SEM','예측 중심, 소표본·형성지표']])
+  +sg('범주형 · 종단 잠재',[['잠재계층분석(LCA) · 잠재프로파일(LPA)','범주형 잠재집단'],['인지진단모형(CDM)','이분형 잠재 속성, Q행렬'],['잠재성장모형(LGM)','절편·기울기를 잠재변수로']])]
+];
+const tri=[
+ ['cf','교란변수','공통 원인','Z가 X와 Y 양쪽으로 화살표를 보낸다. 관찰된 X–Y 연관의 일부는 Z가 만든 것이다.'],
+ ['ctl','통제변수','고정','C의 경로를 모형 안에서 끊고(‖) 남은 X의 효과, 즉 β | C를 읽는다.'],
+ ['cov','공변량','Y만 예측','Cov는 Y로만 화살표를 보내고 X와는 거의 무관하다. 편향이 아닌 잡음을 줄인다.']
+];
+document.getElementById('tri').innerHTML=tri.map(t=>`<figure><figcaption><b>${t[1]}</b><span>${t[2]}</span></figcaption>${D[t[0]]}<p>${t[3]}</p></figure>`).join('');
+const mini={...D};
+document.getElementById('groups').innerHTML=groups.map(g=>`<div class="grp"><div class="gh"><h3>${g[1]}</h3><p>${g[2]}</p>${mini[g[0]]}</div><div class="subs">${g[3]}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

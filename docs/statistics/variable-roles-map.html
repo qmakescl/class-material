@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>통계모형의 변수 지도 - 제3의 변수는 어디에 놓이는가 | Q의 아카이브</title>
+<link rel="canonical" href="https://qmakescl.github.io/class-material/statistics/variable-roles-map.html">
+<meta name="description" content="독립변수와 종속변수 사이에 놓이는 매개·조절·교란·통제·공변량·잠재변수를 같은 틀의 그림으로 견주고, 무엇을 통제할지 가르는 판별표와 변수별 분석 지도를 한 장에 모은 통계 자료입니다.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Q의 데이터 이야기 자료">
+<meta property="og:title" content="통계모형의 변수 지도 - 제3의 변수는 어디에 놓이는가 | Q의 아카이브">
+<meta property="og:description" content="매개·조절·교란·통제·공변량·잠재변수를 같은 틀의 그림으로 견주고, 무엇을 통제하고 어떤 분석을 쓸지 한 장의 지도로 봅니다.">
+<meta property="og:url" content="https://qmakescl.github.io/class-material/statistics/variable-roles-map.html">
+<meta property="og:image" content="https://qmakescl.github.io/class-material/assets/images/stat.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="통계 자료 아이콘">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="통계모형의 변수 지도 - 제3의 변수는 어디에 놓이는가 | Q의 아카이브">
+<meta name="twitter:description" content="매개·조절·교란·통제·공변량·잠재변수를 같은 틀의 그림으로 견주고, 무엇을 통제하고 어떤 분석을 쓸지 한 장의 지도로 봅니다.">
+<meta name="twitter:image" content="https://qmakescl.github.io/class-material/assets/images/stat.png">
+<meta name="twitter:image:alt" content="통계 자료 아이콘">
+<link rel="stylesheet" href="../assets/material.css">
+<style>
+/* 이 자료 고유의 스타일만. 공통 토큰·레이아웃은 ../assets/material.css */
+.skip-link{position:fixed;top:-3rem;left:1rem;z-index:100;padding:.6rem 1rem;color:#fff;background:#1c3fd6;border-radius:4px;font-weight:700;text-decoration:none}
+.skip-link:focus{top:1rem}
+em{font-style:normal;font-weight:700}
+/* 제목 띠 */
+.poster{background:var(--navy);color:#e4e9f5;border-radius:var(--radius);padding:clamp(22px,4vw,38px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px 40px;align-items:end}
+.poster .eyebrow{color:#9fb0d0;margin:0 0 10px}
+.poster h1{color:#fff;margin:0 0 14px;font-size:clamp(28px,4.4vw,42px);line-height:1.18}
+.poster p{margin:0}
+.poster .sym,.sym{font-family:var(--mono);font-weight:700}
+.poster .sym.on{background:var(--amber);color:var(--navy);border-radius:4px;padding:0 6px}
+.pos{list-style:none;margin:0;padding:0}
+.pos li{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;border-top:1px solid #2b3a5e;padding:8px 0;font-size:15px;line-height:1.5}
+.pos b{color:var(--amber)}
+.legend2{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:13.5px;color:#c9d3ea}
+.legend2 span{display:inline-flex;align-items:center;gap:8px}
+.legend2 svg{width:34px;height:18px;flex:none}
+/* 절 머리 */
+.sec-head{display:flex;gap:16px;align-items:baseline}
+.sec-num{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.08em;flex:none}
+.sub{color:var(--muted);margin:-8px 0 0}
+/* 변수 카드 */
+.vcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.vcard{border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--surface);min-width:0}
+.vcard header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.vcard h3{font-size:20px;font-weight:800}
+.vcard .en{display:block;color:var(--muted);font-size:12.5px;font-weight:400;letter-spacing:0}
+.badge{font-family:var(--mono);font-weight:700;background:var(--amber);color:var(--navy);border-radius:6px;padding:1px 10px;font-size:16px;white-space:nowrap}
+.vcard p{margin:0;font-size:15px;line-height:1.6}
+.vcard .rel{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:14px}
+.rel b{color:var(--ink)}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.kw li{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin:0}
+.kw li:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* 경로 그림 */
+.dg{display:block;width:100%;height:auto;background:var(--soft);border-radius:8px}
+.dg text{font-family:var(--sans)}
+.n{fill:#fff;stroke:var(--ink);stroke-width:1.6}
+.n.hl{fill:var(--amber)}
+.n.ds{stroke-dasharray:5 3}
+.nt{fill:var(--ink);font-size:16px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.dg .nt{font-family:var(--mono)}
+.ns{fill:var(--muted);font-size:13px;text-anchor:middle}
+.e{stroke:var(--ink);stroke-width:1.8;fill:none;marker-end:url(#ah)}
+.e.g{stroke:var(--muted);stroke-dasharray:5 4;marker-end:url(#ag)}
+.e.d{stroke:var(--muted);stroke-dasharray:2 4;marker-end:none}
+.el{fill:var(--muted);font-size:13.5px;text-anchor:middle}
+.blk{stroke:var(--pos);stroke-width:2.4;fill:none}
+.dot{fill:var(--ink)}
+/* 세 낱말의 층위 */
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.lvl div{padding:14px 16px;border-left:1px solid var(--line);background:var(--soft)}
+.lvl div:first-child{border-left:0}
+.lvl h3{font-size:13.5px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.lvl p{margin:0;font-size:15px;line-height:1.6}
+.what p{margin:0}.what ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.what li{margin:0;display:grid;grid-template-columns:9.2em minmax(0,1fr);gap:2px 14px;font-size:15px;line-height:1.6;border-top:1px solid var(--line);padding-top:6px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tri figure{margin:0;border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.tri figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.tri figcaption b{font-size:17px}.tri figcaption span{font-size:13px;color:var(--muted)}
+.tri p{margin:10px 0 0;font-size:14.5px;line-height:1.6}
+table.cmp{font-size:14.5px;min-width:680px;table-layout:fixed}
+table.cmp th:first-child{width:118px}
+table.cmp tbody th{color:var(--muted);white-space:nowrap}
+table.cmp td,table.cmp th{vertical-align:top}
+/* 판별표 */
+table.dm{border-collapse:separate;border-spacing:8px;table-layout:fixed}
+table.dm th{border:0;font-size:14px;color:var(--muted);padding:4px;vertical-align:bottom}
+table.dm th.r{width:104px;vertical-align:middle}
+table.dm td{border:1px solid var(--line);border-radius:8px;padding:12px 14px;line-height:1.5;font-size:14.5px;vertical-align:top}
+table.dm td b{display:block;font-size:16.5px;margin-bottom:2px}
+table.dm td strong{display:inline-block;margin-top:8px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+table.dm td.must{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+table.dm td.must strong{border-color:var(--navy)}
+table.dm td.good{background:var(--ok-soft);border-color:var(--ok)}
+table.dm td.bad{background:var(--pos-soft);border:1px dashed var(--pos)}
+.ex{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ex li{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:0;font-size:15px;line-height:1.6}
+.ex li b{display:block}
+.ex li.no{border-color:var(--pos)}.ex li.must{border-color:var(--amber)}.ex li.good{border-color:var(--ok)}
+/* 분석 지도 */
+.grp{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+.grp:first-of-type{border-top:0;padding-top:4px}
+.gh h3{font-size:19px;font-weight:800}
+.gh p{margin:4px 0 10px;color:var(--muted);font-size:14px;line-height:1.5}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-content:start}
+.sg{border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.sg.wide{grid-column:1/-1}
+.subs:has(.wide){grid-template-columns:repeat(2,minmax(0,1fr))}
+.sg h4{font-size:13.5px;color:var(--muted);margin-bottom:8px}
+.sg ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sg li{margin:0;display:grid;gap:1px;font-size:15px;line-height:1.45}
+.sg li b,.mx b{font-weight:700}
+.sg li span,.mx span{font-size:13px;color:var(--muted)}
+.mx{font-size:15px;min-width:460px}
+.mx td span{display:block}
+.mx tbody th{white-space:nowrap;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+ol.refs{columns:2;column-gap:28px;font-size:13.5px}
+ol.refs li{break-inside:avoid}
+ol.refs em{font-style:italic;font-weight:400}
+@media (max-width:1080px){.vcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.poster,.grp,.two{grid-template-columns:minmax(0,1fr)}.gh .dg{max-width:320px}}
+@media (max-width:640px){.what li{grid-template-columns:minmax(0,1fr)}.subs:has(.wide){grid-template-columns:minmax(0,1fr)}.vcards,.tri,.lvl{grid-template-columns:minmax(0,1fr)}.lvl div{border-left:0;border-top:1px solid var(--line)}.lvl div:first-child{border-top:0}ol.refs{columns:1}
+  table.dm,table.dm tbody,table.dm tr,table.dm td,table.dm th.r{display:block;width:auto}table.dm thead{display:none}table.dm td{margin-top:8px}table.dm td::before{content:attr(data-l);display:block;font-size:12.5px;font-weight:700;opacity:.75}table.dm th.r{padding:12px 4px 0;text-align:left}}
+/* 인쇄: A3 세로. 카드·표·그림 단위로만 쪽을 나눈다 */
+@page{size:A3 portrait;margin:10mm}
+@media print{
+  html,body{background:#fff}.rail,.skip-link,.anno-ui{display:none!important}
+  main{display:block;margin:0;max-width:none;padding:0;zoom:.9}#map{break-before:page}main>*+*{margin-top:14px}
+  main>section{display:block}main>section>*+*{margin-top:14px}.panel{padding:20px 24px;box-shadow:none}
+  .scroll{overflow:visible}table.cmp,.mx{min-width:0}
+  .poster,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vcards,.tri,.lvl{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grp{grid-template-columns:190px minmax(0,1fr)}ol.refs{columns:2}
+  .poster,.vcard,figure,.lvl,table.cmp,.grp,.callout,tr,.ex li{break-inside:avoid}.sec-head,h2,h3{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+</style>
+<script defer src="../assets/annotate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#content">본문으로 건너뛰기</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b1220"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#45506b"/></marker>
+</defs></svg>
+<aside class="rail">
+  <a class="rail-back" href="../index.html#statistics">← 처음으로</a>
+  <h1>통계모형의<br>변수 지도</h1>
+  <nav id="rail-nav" aria-label="자료 목차">
+    <a href="#cards"><b>01</b><span>여덟 가지 변수</span></a>
+    <a href="#compare"><b>02</b><span>통제·교란·공변량</span></a>
+    <a href="#decide"><b>03</b><span>넣을까, 말까</span></a>
+    <a href="#map"><b>04</b><span>변수별 분석 지도</span></a>
+    <a href="#read"><b>05</b><span>지도를 읽을 때</span></a>
+  </nav>
+  <div class="rail-tags" aria-label="태그">
+    <span class="rail-tag">#통계</span>
+    <span class="rail-tag">#시각화</span>
+    <span class="rail-tag">#교란변수</span>
+    <span class="rail-tag">#매개효과</span>
+    <span class="rail-tag">#조절효과</span>
+    <span class="rail-tag">#공분산분석</span>
+    <span class="rail-tag">#잠재변수</span>
+  </div>
+  <footer>한 장으로 보는 인포그래픽입니다. 인쇄하면 목차 없이 본문만 A3 세로로 나옵니다.</footer>
+  <p class="rail-license">이 자료는 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> 라이선스를 따릅니다.</p>
+</aside>
+
+<main id="content">
+<header class="poster">
+  <div>
+    <p class="eyebrow">통계모형 · 인포그래픽</p>
+    <h1>독립변수와 종속변수 사이, 제3의 변수는 어디에 놓이는가</h1>
+    <p>모든 그림은 같은 틀이다. 왼쪽이 <span class="sym">X</span>(독립변수), 오른쪽이 <span class="sym">Y</span>(종속변수), 위쪽 칸이 제3의 변수다. <span class="sym on">노란 칸</span>이 그 그림의 주인공이다.</p>
+    <div class="legend2">
+      <span><svg viewBox="0 0 34 18" aria-hidden="true"><rect x="2" y="2" width="30" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>관측변수</span>
+      <span><svg viewBox="0 0 34 18" aria-hidden="true"><ellipse cx="17" cy="9" rx="15" ry="7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>잠재변수·오차</span>
+      <span><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9H27" stroke="currentColor" stroke-width="1.8"/><path d="M25 4L33 9L25 14z" fill="currentColor"/></svg>영향(가정한 방향)</span>
+      <span><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9H32" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/></svg>끊긴·남은·의심되는 경로</span>
+    </div>
+  </div>
+  <ul class="pos" aria-label="제3의 변수가 놓이는 자리">
+    <li><b>매개</b><span>X와 Y <em>사이 경로 위</em> — 어떻게, 왜</span></li>
+    <li><b>조절</b><span>X → Y <em>화살표</em>에 작용 — 언제, 누구에게</span></li>
+    <li><b>교란</b><span>X와 Y의 <em>공통 원인</em> — 허위관계의 출처</span></li>
+    <li><b>통제·공변량</b><span>모형에 넣어 <em>같게 둔다</em> — 부분효과, 오차 줄이기</span></li>
+    <li><b>잠재</b><span>역할이 아니라 <em>재는 방식</em> — 어느 자리에나 올 수 있다</span></li>
+  </ul>
+</header>
+
+<section class="panel" id="cards">
+  <div class="sec-head"><span class="sec-num">01</span><h2>여덟 가지 변수</h2></div>
+  <p class="sub">열쇳말 → 한 줄 정의 → 다른 변수와의 관계</p>
+  <div class="vcards">
+      <article class="vcard" id="v-iv">
+        <header><h3>독립변수<span class="en">Independent variable</span></h3><span class="badge">X</span></header>
+        <svg class="dg" viewBox="0 0 320 166" role="img" aria-label="X에서 Y로 향하는 화살표. X를 강조했다"><rect class="n hl" x="16" y="100" width="72" height="36" rx="4"/><text class="nt on" x="52" y="119">X</text><text class="ns" x="52" y="150">원인</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><text class="ns" x="268" y="150">결과</text><path class="e " d="M88 118L230 118"/><text class="el " x="160" y="108">β</text></svg>
+        <ul class="kw"><li>원인 자리</li><li>설명변수</li><li>예측변수</li><li>처치</li></ul>
+        <p>Y의 차이를 설명하려고 앞에 세운 변수. 실험에서는 연구자가 정해 주고, 조사연구에서는 재기만 한다.</p>
+        <p class="rel"><b>관계</b> 재기만 한 X는 교란의 가능성이 남아 “X 때문에”라고 말하기 어렵다.</p>
+      </article>
+      <article class="vcard" id="v-dv">
+        <header><h3>종속변수<span class="en">Dependent variable</span></h3><span class="badge">Y</span></header>
+        <svg class="dg" viewBox="0 0 320 166" role="img" aria-label="X와 오차 e에서 Y로 향하는 화살표. Y를 강조했다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><text class="ns" x="52" y="150">원인</text><rect class="n hl" x="232" y="100" width="72" height="36" rx="4"/><text class="nt on" x="268" y="119">Y</text><text class="ns" x="268" y="150">결과</text><path class="e " d="M88 118L230 118"/><text class="el " x="160" y="108">β</text><ellipse class="n " cx="268" cy="32" rx="16" ry="16"/><text class="nt " x="268" y="33">e</text><path class="e " d="M268 49L268 98"/></svg>
+        <ul class="kw"><li>결과 자리</li><li>결과변수</li><li>반응변수</li></ul>
+        <p>X에 따라 달라지는지 보려는 변수. X로 설명되지 않은 나머지는 오차 e로 남는다.</p>
+        <p class="rel"><b>관계</b> Y의 척도(연속, 범주, 횟수, 시간)가 쓸 분석을 크게 좁힌다.</p>
+      </article>
+      <article class="vcard" id="v-med">
+        <header><h3>매개변수<span class="en">Mediator</span></h3><span class="badge">M</span></header>
+        <svg class="dg" viewBox="0 0 320 166" role="img" aria-label="X에서 M을 거쳐 Y로 가는 간접경로와 X에서 Y로 바로 가는 직접경로"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">M</text><path class="e " d="M86 99L126 56"/><path class="e " d="M194 56L234 99"/><path class="e g" d="M88 118L230 118"/><text class="el " x="92" y="74">a</text><text class="el " x="228" y="74">b</text><text class="el " x="160" y="138">c′ 직접효과</text></svg>
+        <ul class="kw"><li>어떻게·왜</li><li>간접효과 ab</li><li>경로 위</li></ul>
+        <p>X가 M을 바꾸고 바뀐 M이 Y를 바꾼다. 효과가 전달되는 통로다.</p>
+        <p class="rel"><b>관계</b> 시간 순서 X → M → Y가 전제다. X를 무작위로 배정해도 M과 Y 사이의 교란은 남는다.</p>
+      </article>
+      <article class="vcard" id="v-mod">
+        <header><h3>조절변수<span class="en">Moderator</span></h3><span class="badge">W</span></header>
+        <svg class="dg" viewBox="0 0 320 166" role="img" aria-label="W에서 내려온 화살표가 X에서 Y로 가는 화살표 가운데를 가리킨다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">W</text><path class="e " d="M88 118L230 118"/><path class="e " d="M160 55L160 113"/><circle cx="160" cy="118" r="3.5" class="dot"/><text class="el " x="160" y="140">X × W</text></svg>
+        <ul class="kw"><li>언제·누구에게</li><li>교호작용 X × W</li><li>조건부 효과</li></ul>
+        <p>X → Y 효과의 크기나 방향이 W의 수준에 따라 달라진다.</p>
+        <p class="rel"><b>관계</b> 매개는 경로 <em>위</em>에 놓이고, 조절은 경로<em>에</em> 작용한다(Baron &amp; Kenny, 1986).</p>
+      </article>
+      <article class="vcard" id="v-cf">
+        <header><h3>교란변수<span class="en">Confounder</span></h3><span class="badge">Z</span></header>
+        <svg class="dg" viewBox="0 0 320 166" role="img" aria-label="Z에서 X와 Y 양쪽으로 화살표가 나가고 X에서 Y로 가는 경로는 점선이다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">Z</text><path class="e " d="M126 55L86 99"/><path class="e " d="M194 55L234 99"/><path class="e g" d="M88 118L230 118"/><text class="el " x="160" y="138">허위관계?</text><text class="el " x="160" y="74">공통 원인</text></svg>
+        <ul class="kw"><li>공통 원인</li><li>뒷문 경로</li><li>편향</li></ul>
+        <p>X와 Y 양쪽에 영향을 주어, 실제보다 크거나 작은(때로는 없는) X–Y 관계를 보이게 한다.</p>
+        <p class="rel"><b>관계</b> 인과구조에서 맡은 <em>역할</em>이다. 무작위배정으로 끊거나, 재어서 통제해 뒷문을 막는다.</p>
+      </article>
+      <article class="vcard" id="v-ctl">
+        <header><h3>통제변수<span class="en">Control variable</span></h3><span class="badge">C</span></header>
+        <svg class="dg" viewBox="0 0 320 166" role="img" aria-label="C에서 나가는 두 경로가 끊겨 있고 X에서 Y로 가는 화살표가 남는다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl ds" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">C</text><path class="e g" d="M126 55L86 99"/><path class="e g" d="M194 55L234 99"/><path class="blk" d="M99 70l13 13M105 64l13 13"/><path class="blk" d="M208 83l13 -13M202 77l13 -13"/><path class="e " d="M88 118L230 118"/><text class="el " x="160" y="108">β | C</text><text class="el " x="160" y="74">같게 둔다</text></svg>
+        <ul class="kw"><li>같게 두기</li><li>모형에 넣기</li><li>부분효과</li></ul>
+        <p>지금 알고 싶은 변수는 아니지만 모형에 함께 넣어, C가 같을 때의 X 효과를 본다.</p>
+        <p class="rel"><b>관계</b> 역할이 아니라 <em>다루는 방법</em>이다. 교란변수는 통제하고, 매개변수는 함부로 통제하지 않는다.</p>
+      </article>
+      <article class="vcard" id="v-cov">
+        <header><h3>공변량<span class="en">Covariate</span></h3><span class="badge">Cov</span></header>
+        <svg class="dg" viewBox="0 0 320 166" role="img" aria-label="Cov에서 Y로 화살표가 가고 X와는 거의 관련이 없다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><text class="ns" x="52" y="150">처치</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="178" y="18" width="72" height="36" rx="4"/><text class="nt on" x="214" y="37">Cov</text><path class="e " d="M88 118L230 118"/><path class="e " d="M224 55L256 98"/><path class="e d" d="M178 48L88 100"/><text class="el " x="116" y="66">거의 0</text></svg>
+        <ul class="kw"><li>처치 전 값</li><li>오차 줄이기</li><li>보정 평균</li></ul>
+        <p>처치 전에 정해져 있고 Y와 관련된 변수. 연속형이 많지만 범주형도 된다.</p>
+        <p class="rel"><b>관계</b> 무작위배정이면 주로 <em>정밀도</em>를 높인다. 배정이 무작위가 아니면 교란을 막는 일도 함께 한다.</p>
+      </article>
+      <article class="vcard" id="v-lat">
+        <header><h3>잠재변수<span class="en">Latent variable</span></h3><span class="badge">ξ η</span></header>
+        <svg class="dg" viewBox="0 0 320 166" role="img" aria-label="잠재변수 크시에서 에타로 화살표가 가고 각각 관측 지표 세 개로 측정된다"><ellipse class="n hl" cx="62" cy="52" rx="34" ry="20"/><text class="nt on" x="62" y="53">ξ</text><ellipse class="n hl" cx="258" cy="52" rx="34" ry="20"/><text class="nt on" x="258" y="53">η</text><path class="e " d="M98 52L220 52"/><rect class="n" x="10" y="114" width="28" height="22" rx="3"/><path class="e " d="M62 73L24 112"/><rect class="n" x="48" y="114" width="28" height="22" rx="3"/><path class="e " d="M62 73L62 112"/><rect class="n" x="86" y="114" width="28" height="22" rx="3"/><path class="e " d="M62 73L100 112"/><rect class="n" x="206" y="114" width="28" height="22" rx="3"/><path class="e " d="M258 73L220 112"/><rect class="n" x="244" y="114" width="28" height="22" rx="3"/><path class="e " d="M258 73L258 112"/><rect class="n" x="282" y="114" width="28" height="22" rx="3"/><path class="e " d="M258 73L296 112"/><text class="el " x="160" y="42">구조모형</text><text class="el " x="160" y="130">측정모형</text></svg>
+        <ul class="kw"><li>직접 잴 수 없음</li><li>여러 지표</li><li>측정오차 분리</li></ul>
+        <p>능력이나 태도처럼 바로 잴 수 없는 개념. 여러 관측 지표가 함께 움직이는 부분으로 추정한다.</p>
+        <p class="rel"><b>관계</b> 역할이 아니라 <em>재는 방식</em>의 구분이다. X, Y, M, W 어느 자리에나 올 수 있다.</p>
+      </article>
+  </div>
+  <p class="note">간접효과의 식 “총효과 = 직접효과 + a × b”는 선형회귀에서 X와 M의 교호작용이 없을 때 성립한다. 로지스틱 회귀처럼 선형이 아닌 모형에서는 그대로 맞지 않는다.</p>
+</section>
+
+<section class="panel" id="compare">
+  <div class="sec-head"><span class="sec-num">02</span><h2>통제변수 · 교란변수 · 공변량은 어떻게 다른가</h2></div>
+  <p class="sub">같은 변수를 가리킬 때가 많지만, 묻는 질문이 다르다</p>
+  <p><strong>교란변수</strong>는 인과구조에서 맡은 <em>역할</em>, <strong>통제변수</strong>는 그 변수를 모형에서 다루는 <em>방법</em>, <strong>공변량</strong>은 처치 전에 정해져 있고 Y와 관련된 변수를 실험과 공분산분석에서 부르는 <em>이름</em>이다. 그래서 “교란변수를 공변량으로 넣어 통제한다”는 문장이 성립한다.</p>
+  <div class="lvl">
+    <div><h3>무엇인가 — 인과구조</h3><p><b>교란변수</b> <span class="sym">X ← Z → Y</span><br>X와 Y의 공통 원인. 자료가 아니라 이론과 인과 그림(DAG)으로 판단한다.</p></div>
+    <div><h3>어떻게 다루나 — 분석</h3><p><b>통제변수</b> <span class="sym">Y ~ X + C</span><br>모형에 함께 넣어 같게 둔다. 교란을 막거나 정밀도를 높인다.</p></div>
+    <div><h3>어떤 자리에서 쓰는 말인가 — 설계</h3><p><b>공변량</b> <span class="sym">Y ~ 집단 + Cov</span><br>처치 전 값. 무작위배정 실험에서는 주로 검정력을 위해 쓴다.</p></div>
+  </div>
+  <div class="callout what" id="control">
+    <p><strong>“통제한다”는 말의 뜻.</strong> 다른 변수 C를 같게 두고 X와 Y의 관계를 본다. 질문이 “X가 다르면 Y가 다른가?”에서 “C가 같은 사람끼리 견주어도 X가 다르면 Y가 다른가?”로 바뀐다.</p>
+    <ul>
+      <li><b>방법</b><span>설계 단계에서는 무작위배정·제한·짝짓기로, 분석 단계에서는 층화하거나 회귀모형에 넣어 통제한다. 무작위배정은 재지 못한 변수까지 평균적으로 같게 한다.</span></li>
+      <li><b>회귀에서의 뜻</b><span>Y ~ X + C에서 X의 계수는 C가 같을 때 X가 1 커지면 Y의 예측값이 달라지는 양이다. C와 Y의 관계가 직선이고 X의 효과가 C에 따라 달라지지 않는다는 모형이 맞아야 한다.</span></li>
+      <li><b>없애는 것이 아니다</b><span>C는 여전히 Y에 영향을 준다. X의 효과를 볼 때 그 몫을 따로 떼어 놓을 뿐이다.</span></li>
+      <li><b>인과효과와 같지 않다</b><span>재지 못한 교란은 남고, C를 부정확하게 쟀다면 C의 교란도 일부 남는다.</span></li>
+    </ul>
+  </div>
+  <div class="tri"><figure><figcaption><b>교란변수</b><span>공통 원인</span></figcaption><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="Z에서 X와 Y 양쪽으로 화살표가 나가고 X에서 Y로 가는 경로는 점선이다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">Z</text><path class="e " d="M126 55L86 99"/><path class="e " d="M194 55L234 99"/><path class="e g" d="M88 118L230 118"/><text class="el " x="160" y="138">허위관계?</text><text class="el " x="160" y="74">공통 원인</text></svg><p>Z가 X와 Y 양쪽으로 화살표를 보낸다. 보이는 X–Y 관련의 일부는 Z가 만든 것이다.</p></figure><figure><figcaption><b>통제변수</b><span>같게 두기</span></figcaption><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="C에서 나가는 두 경로가 끊겨 있고 X에서 Y로 가는 화살표가 남는다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl ds" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">C</text><path class="e g" d="M126 55L86 99"/><path class="e g" d="M194 55L234 99"/><path class="blk" d="M99 70l13 13M105 64l13 13"/><path class="blk" d="M208 83l13 -13M202 77l13 -13"/><path class="e " d="M88 118L230 118"/><text class="el " x="160" y="108">β | C</text><text class="el " x="160" y="74">같게 둔다</text></svg><p>C를 모형에 넣어 경로를 끊고(‖) 남은 X의 효과, 곧 β | C를 읽는다.</p></figure><figure><figcaption><b>공변량</b><span>Y를 예측</span></figcaption><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="Cov에서 Y로 화살표가 가고 X와는 거의 관련이 없다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><text class="ns" x="52" y="150">처치</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="178" y="18" width="72" height="36" rx="4"/><text class="nt on" x="214" y="37">Cov</text><path class="e " d="M88 118L230 118"/><path class="e " d="M224 55L256 98"/><path class="e d" d="M178 48L88 100"/><text class="el " x="116" y="66">거의 0</text></svg><p>Cov는 Y로 화살표를 보내고 X와는 거의 무관하다. 편향이 아니라 잡음을 줄인다.</p></figure></div>
+  <div class="scroll"><table class="cmp">
+    <thead><tr><th></th><th>교란변수 Z</th><th>통제변수 C</th><th>공변량 Cov</th></tr></thead>
+    <tbody>
+      <tr><th>무엇을 가리키나</th><td>인과구조에서 맡은 역할</td><td>분석에서 다루는 방법</td><td>처치 전에 정해진, Y와 관련된 변수(설계·분석 용어)</td></tr>
+      <tr><th>X와의 관계</th><td>X에 영향(Z → X)</td><td>있을 수도, 없을 수도</td><td>무작위배정이면 거의 0. 아니면 관련될 수 있다</td></tr>
+      <tr><th>Y와의 관계</th><td>X를 거치지 않고 Y에 영향(Z → Y)</td><td>대개 Y를 예측</td><td>Y와 관련이 강할수록 이득이 크다</td></tr>
+      <tr><th>언제 잰 값</th><td>X보다 먼저</td><td>X보다 먼저여야 안전</td><td>처치 전(사전점수 등)</td></tr>
+      <tr><th>처리하지 않으면</th><td>X의 효과가 <b>편향</b>된다(부풀거나 줄거나 뒤집힌다)</td><td>교란이었으면 편향, 아니면 정밀도만 잃는다</td><td>무작위배정이면 편향은 없고 <b>오차가 커져 검정력이 낮아진다</b></td></tr>
+      <tr><th>주된 목적</th><td>타당도 — 인과효과를 가려낸다</td><td>다른 설명을 막고 부분효과를 본다</td><td>정밀도 — 오차를 줄이고 보정 평균을 낸다</td></tr>
+      <tr><th>대표 분석</th><td>무작위배정, 층화, 보정 회귀, 성향점수, 도구변수</td><td>다중회귀, 위계적 회귀, 편상관</td><td>공분산분석</td></tr>
+      <tr><th>주의</th><td>재지 못한 교란은 통제할 수 없다 → 민감도 분석</td><td>매개변수를 통제하면 총효과의 일부가 잘린다</td><td>기울기 동질성을 확인한다. 본래 다른 집단의 차이를 공변량으로 “지우는” 해석은 위험하다(Miller &amp; Chapman, 2001)</td></tr>
+    </tbody></table></div>
+  <p class="note">로지스틱 회귀의 오즈비는 교란이 없어도 공변량을 넣으면 값이 달라진다. 넣기 전과 후의 차이를 그대로 “교란의 크기”로 읽지 않는다.</p>
+</section>
+
+<section class="panel" id="decide">
+  <div class="sec-head"><span class="sec-num">03</span><h2>넣을까, 말까 - 제3의 변수 판별표</h2></div>
+  <p>변수 V가 <strong>X보다 먼저</strong> 정해졌다면 두 가지를 묻는다. ① V가 X에 영향을 주는가. ② V가 <strong>X를 거치지 않고</strong> Y에 영향을 주는가. 여기서 알고 싶은 것은 X가 Y에 주는 총효과다.</p>
+  <table class="dm">
+    <thead><tr><th class="r"></th><th>X를 거치지 않고 Y에 영향 있음</th><th>X를 거치지 않으면 Y에 영향 없음</th></tr></thead>
+    <tbody>
+      <tr><th class="r">V → X 있음</th>
+        <td class="must" data-l="X를 거치지 않고 Y에 영향 있음"><b>교란변수</b>X와 Y의 공통 원인. 같은 뒷문을 다른 변수가 이미 막았다면 넣지 않아도 된다.<br><strong>통제한다</strong></td>
+        <td class="bad" data-l="X를 거치지 않으면 Y에 영향 없음"><b>도구변수 후보</b>X를 거쳐서만 Y와 이어진다. 넣으면 정밀도가 낮아지고, 남은 교란이 있으면 편향이 커질 수 있다.<br><strong>통제하지 않는다</strong></td></tr>
+      <tr><th class="r">V → X 없음</th>
+        <td class="good" data-l="X를 거치지 않고 Y에 영향 있음"><b>공변량</b>Y만 예측한다. 선형모형에서 오차를 줄인다.<br><strong>넣으면 정밀도가 높아진다</strong></td>
+        <td data-l="X를 거치지 않으면 Y에 영향 없음"><b>무관한 변수</b>X와도 Y와도 이어지지 않는다.<br><strong>넣을 이유가 없다</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <div class="callout warn"><p><strong>V가 X의 결과라면.</strong> 매개변수일 수 있다. 매개변수를 통제하면 총효과의 일부가 잘리므로, 총효과를 보려면 <strong>통제하지 않는다</strong>. 직접효과를 따로 알고 싶다면 매개분석을 쓴다.</p></div>
+    <div class="callout caution"><p><strong>X보다 먼저라고 늘 안전하지는 않다.</strong> 먼저 정해진 변수라도 통제하면 편향이 생기거나 커질 때가 있다. 판별표는 출발점이고, 마지막 판단은 인과 그림으로 한다(Cinelli 외, 2024).</p></div>
+  </div>
+  <h3>한 연구 안에서 구분해 보기</h3>
+  <p>질문: 방과후 보충수업 참여(X)가 수능 수학 점수(Y)를 높이는가? 변수의 자리를 생각해 보려고 세운 가정의 예이며 실제 연구 결과가 아니다.</p>
+  <ul class="ex">
+    <li class="must"><b>가정의 사회경제적 지위 → 교란변수</b>참여 여부와 점수 모두에 영향을 줄 수 있다. 빼면 보충수업의 효과가 부풀거나 줄어든다. 어느 쪽인지는 누가 더 참여하는지에 달렸다.</li>
+    <li class="good"><b>고2 모의고사 수학 점수 → 공변량, 또는 교란변수</b>참여를 무작위로 배정했다면 X와 무관하고 Y와 강하게 관련된 공변량이라, 같은 표본으로 더 정확하게 추정한다. 스스로 참여했다면 교란변수 역할도 한다.</li>
+    <li><b>성별, 학교 소재지 → 역할부터 묻는다</b>“늘 넣는 변수”라서 넣지 않는다. X와 Y에 어떻게 이어지는지 판별표로 따져 교란변수나 공변량이면 통제변수로 넣는다.</li>
+    <li class="no"><b>참여 뒤의 수학 학습시간 → 통제하지 않는다</b>보충수업 때문에 늘어난 학습시간이라면 매개변수다. 통제하면 보충수업 효과의 일부를 지운다.</li>
+  </ul>
+  <p class="note">어떤 변수가 교란변수인지는 자료의 숫자만으로 알 수 없다. 함께 볼 자료: <a href="../data-science/analysis-traps-three-paradoxes.html#trap3">데이터로 세상을 읽을 때 조심할 것들의 함정 3</a>(심슨의 역설, 야구 기록으로).</p>
+</section>
+
+<section class="panel" id="map">
+  <div class="sec-head"><span class="sec-num">04</span><h2>변수별 분석 지도</h2></div>
+  <p class="sub">어떤 변수가 모형에 들어가느냐에 따라 쓰는 분석이 달라진다. 밑줄 친 분석은 이 사이트의 자료로 이어진다</p>
+  <div>
+      <div class="grp">
+        <div class="gh"><h3>독립변수 · 종속변수</h3><p>기본 관계. 척도와 설계가 분석을 정한다.</p><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="X에서 Y로 향하는 화살표. X를 강조했다"><rect class="n hl" x="16" y="100" width="72" height="36" rx="4"/><text class="nt on" x="52" y="119">X</text><text class="ns" x="52" y="150">원인</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><text class="ns" x="268" y="150">결과</text><path class="e " d="M88 118L230 118"/><text class="el " x="160" y="108">β</text></svg></div>
+        <div class="subs"><div class="sg wide"><h4>X와 Y의 척도로 고르기</h4><div class="scroll"><table class="mx">
+          <thead><tr><th></th><th>Y 연속형</th><th>Y 범주형</th></tr></thead>
+          <tbody><tr><th>X 범주형</th><td><b><a href="mean-test-with-r.html">t 검정</a> · <a href="anova-with-r.html#oneway">분산분석</a></b><span>집단이 셋 이상이면 분산분석과 사후검정</span></td><td><b><a href="categorical-test-with-r.html#independence">카이제곱 검정</a></b> · 로그선형모형<span>교차표의 독립성·동질성</span></td></tr>
+          <tr><th>X 연속형</th><td><b><a href="regression-analysis.html#correlation">상관</a> · <a href="regression-analysis.html#simple">선형회귀</a></b><span>X가 여럿이면 <a href="regression-analysis.html#multiple">다중회귀</a></span></td><td><b><a href="regression-analysis.html#logistic">로지스틱 회귀</a></b><span>범주가 셋 이상이면 다항, 순서가 있으면 순서형 로지스틱</span></td></tr></tbody></table></div></div><div class="sg"><h4>Y나 설계가 더 복잡할 때</h4><ul><li><b>다변량분산분석(MANOVA)</b><span>Y가 여러 개</span></li><li><b><a href="anova-with-r.html#rm">반복측정 분산분석</a> · 혼합효과모형</b><span>같은 대상을 여러 번 잴 때</span></li><li><b>일반화선형모형(GLM)</b><span>횟수 Y는 포아송·음이항</span></li><li><b>생존분석(Cox 회귀)</b><span>사건까지의 시간이 Y</span></li></ul></div><div class="sg"><h4>순위로 견줄 때</h4><ul><li><b>Mann–Whitney U · Wilcoxon</b><span>두 집단·짝지은 자료. 평균이 아니라 순위를 견준다</span></li><li><b>Kruskal–Wallis</b><span>집단이 셋 이상</span></li><li><b>Spearman 순위상관</b><span>단조롭게 함께 움직이는 정도</span></li></ul></div></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><h3>매개변수</h3><p>간접효과 ab가 0인지 본다.</p><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="X에서 M을 거쳐 Y로 가는 간접경로와 X에서 Y로 바로 가는 직접경로"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">M</text><path class="e " d="M86 99L126 56"/><path class="e " d="M194 56L234 99"/><path class="e g" d="M88 118L230 118"/><text class="el " x="92" y="74">a</text><text class="el " x="228" y="74">b</text><text class="el " x="160" y="138">c′ 직접효과</text></svg></div>
+        <div class="subs"><div class="sg"><h4>고전적 접근</h4><ul><li><b>Baron–Kenny 단계적 회귀</b><span>X→Y, X→M, X와 M→Y. 첫 단계가 유의해야 한다는 조건은 이제 요구하지 않는다</span></li><li><b>Sobel 검정</b><span>ab를 정규분포로 근사. 검정력이 낮아 참고용</span></li></ul></div><div class="sg"><h4>지금 널리 쓰는 접근</h4><ul><li><b>부트스트랩 간접효과 신뢰구간</b><span>ab의 비대칭 분포를 반영</span></li><li><b>PROCESS Model 4 · 6</b><span>단순·병렬 매개(4), 직렬 매개(6)</span></li><li><b>경로분석 · 구조방정식</b><span>여러 매개와 잠재변수를 함께</span></li></ul></div><div class="sg"><h4>인과추론의 관점</h4><ul><li><b>인과매개분석</b><span>반사실로 정의한 자연 직접·간접효과</span></li><li><b>민감도 분석</b><span>재지 못한 M–Y 교란에 얼마나 흔들리나</span></li></ul></div></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><h3>조절변수</h3><p>교호작용 X × W의 유의성과 모양을 본다.</p><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="W에서 내려온 화살표가 X에서 Y로 가는 화살표 가운데를 가리킨다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">W</text><path class="e " d="M88 118L230 118"/><path class="e " d="M160 55L160 113"/><circle cx="160" cy="118" r="3.5" class="dot"/><text class="el " x="160" y="140">X × W</text></svg></div>
+        <div class="subs"><div class="sg"><h4>교호작용 검정</h4><ul><li><b><a href="regression-analysis.html#dummy">교호작용 항을 넣은 회귀</a></b><span><a href="regression-analysis.html#hierarchical">위계적 회귀</a>의 ΔR²로 확인. 평균중심화는 해석을 쉽게 할 뿐이다</span></li><li><b><a href="anova-with-r.html#twoway">이원 분산분석</a></b><span>X와 W가 모두 범주형</span></li><li><b>PROCESS Model 1</b><span>조건부 효과를 함께 낸다</span></li></ul></div><div class="sg"><h4>교호작용 해석</h4><ul><li><b>단순기울기 분석</b><span>W의 몇 값(예: 평균 ±1SD)에서 X의 효과. 자료 범위 안인지 확인</span></li><li><b>Johnson–Neyman 구간</b><span>X의 효과가 유의한 W의 범위</span></li></ul></div><div class="sg"><h4>집단·잠재 수준</h4><ul><li><b>다집단 구조방정식</b><span>집단마다 경로계수가 같은가</span></li><li><b>잠재 교호작용(LMS)</b><span>잠재변수끼리의 X × W</span></li><li><b>다층모형의 교차수준 교호작용</b><span>상위수준 W가 하위수준 기울기를 바꾼다</span></li></ul></div></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><h3>매개와 조절의 결합</h3><p>간접효과가 W에 따라 달라지는가.</p><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="W가 X에서 M으로 가는 화살표에 작용하고 M이 Y로 이어진다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n " x="142" y="18" width="72" height="36" rx="4"/><text class="nt " x="178" y="37">M</text><path class="e " d="M82 99L146 55"/><path class="e " d="M206 55L240 99"/><path class="e g" d="M88 118L230 118"/><rect class="n hl" x="22" y="16" width="60" height="36" rx="4"/><text class="nt on" x="52" y="35">W</text><path class="e " d="M82 48L109 74"/><circle cx="113" cy="78" r="3.5" class="dot"/><text class="el " x="160" y="157">간접효과가 W에 따라 달라진다</text></svg></div>
+        <div class="subs"><div class="sg"><h4>조절된 매개</h4><ul><li><b>PROCESS Model 7 · 14</b><span>a 경로(7) 또는 b 경로(14)를 W가 조절</span></li><li><b>조절된 매개 지수</b><span>간접효과가 W에 따라 변하는 기울기와 그 부트스트랩 구간(Hayes, 2015)</span></li></ul></div><div class="sg"><h4>매개된 조절</h4><ul><li><b>매개된 조절 모형</b><span>X × W의 효과가 M을 거쳐 전달. 조절된 매개로 다시 물으면 해석이 쉬운 때가 많다</span></li></ul></div></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><h3>통제변수 · 공변량</h3><p>관심 있는 X의 효과를 다른 변수와 분리한다.</p><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="C에서 나가는 두 경로가 끊겨 있고 X에서 Y로 가는 화살표가 남는다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl ds" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">C</text><path class="e g" d="M126 55L86 99"/><path class="e g" d="M194 55L234 99"/><path class="blk" d="M99 70l13 13M105 64l13 13"/><path class="blk" d="M208 83l13 -13M202 77l13 -13"/><path class="e " d="M88 118L230 118"/><text class="el " x="160" y="108">β | C</text><text class="el " x="160" y="74">같게 둔다</text></svg></div>
+        <div class="subs"><div class="sg"><h4>통제변수로 넣기</h4><ul><li><b><a href="regression-analysis.html#multiple">다중회귀</a></b><span>편회귀계수 = 나머지가 같을 때의 효과</span></li><li><b><a href="regression-analysis.html#hierarchical">위계적 회귀</a></b><span>1단계 통제변수, 2단계 X, ΔR²</span></li><li><b>편상관 · 준편상관</b><span>C를 X와 Y 모두에서(편), 한쪽에서만(준편) 뺀 관련성</span></li></ul></div><div class="sg"><h4>공변량으로 보정하기</h4><ul><li><b><a href="regression-analysis.html#ancova">공분산분석(ANCOVA)</a></b><span>보정 평균 비교, 기울기 동질성 확인. <a href="categorical-test-with-r.html#homogeneity">사전 동질성과 함께</a></span></li><li><b>다변량공분산분석(MANCOVA)</b><span>Y가 여러 개</span></li><li><b>사전점수를 공변량으로</b><span>사전–사후 설계에서 사후점수를 Y로 둔 공분산분석</span></li></ul></div></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><h3>교란변수</h3><p>X → Y의 허위 부분을 덜어 인과효과에 다가간다.</p><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="Z에서 X와 Y 양쪽으로 화살표가 나가고 X에서 Y로 가는 경로는 점선이다"><rect class="n " x="16" y="100" width="72" height="36" rx="4"/><text class="nt " x="52" y="119">X</text><rect class="n " x="232" y="100" width="72" height="36" rx="4"/><text class="nt " x="268" y="119">Y</text><rect class="n hl" x="124" y="18" width="72" height="36" rx="4"/><text class="nt on" x="160" y="37">Z</text><path class="e " d="M126 55L86 99"/><path class="e " d="M194 55L234 99"/><path class="e g" d="M88 118L230 118"/><text class="el " x="160" y="138">허위관계?</text><text class="el " x="160" y="74">공통 원인</text></svg></div>
+        <div class="subs"><div class="sg"><h4>설계 단계</h4><ul><li><b>무작위배정 실험</b><span>재지 못한 교란까지 평균적으로 끊는다</span></li><li><b>짝짓기 · 블록화</b><span>주요 변수를 집단 사이에 비슷하게</span></li></ul></div><div class="sg"><h4>분석 단계</h4><ul><li><b><a href="../data-science/analysis-traps-three-paradoxes.html#trap3">층화분석</a> · Mantel–Haenszel</b><span>Z의 수준마다 구한 효과를 합친다</span></li><li><b>보정 회귀</b><span>Z를 통제변수로 넣는다</span></li><li><b>성향점수 매칭 · IPTW</b><span><em>잰</em> 교란변수를 집단 사이에 맞춘다</span></li><li><b>DAG와 뒷문 기준</b><span>무엇을 통제하고 무엇을 두는지 그림으로 정한다</span></li></ul></div><div class="sg"><h4>재지 못한 교란</h4><ul><li><b>도구변수 · 2SLS</b><span>X와 관련 있고, X를 거쳐서만 Y에 영향을 주며, 교란과 무관한 변수</span></li><li><b>이중차분</b><span>두 집단의 추세가 나란하다는 가정</span></li><li><b>회귀불연속</b><span>절단점 바로 근처의 효과</span></li></ul></div></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><h3>잠재변수</h3><p>보이지 않는 개념을 지표로 재고 관계를 추정한다.</p><svg class="dg" viewBox="0 0 320 166" role="img" aria-label="잠재변수 크시에서 에타로 화살표가 가고 각각 관측 지표 세 개로 측정된다"><ellipse class="n hl" cx="62" cy="52" rx="34" ry="20"/><text class="nt on" x="62" y="53">ξ</text><ellipse class="n hl" cx="258" cy="52" rx="34" ry="20"/><text class="nt on" x="258" y="53">η</text><path class="e " d="M98 52L220 52"/><rect class="n" x="10" y="114" width="28" height="22" rx="3"/><path class="e " d="M62 73L24 112"/><rect class="n" x="48" y="114" width="28" height="22" rx="3"/><path class="e " d="M62 73L62 112"/><rect class="n" x="86" y="114" width="28" height="22" rx="3"/><path class="e " d="M62 73L100 112"/><rect class="n" x="206" y="114" width="28" height="22" rx="3"/><path class="e " d="M258 73L220 112"/><rect class="n" x="244" y="114" width="28" height="22" rx="3"/><path class="e " d="M258 73L258 112"/><rect class="n" x="282" y="114" width="28" height="22" rx="3"/><path class="e " d="M258 73L296 112"/><text class="el " x="160" y="42">구조모형</text><text class="el " x="160" y="130">측정모형</text></svg></div>
+        <div class="subs"><div class="sg"><h4>측정모형</h4><ul><li><b>탐색적 요인분석</b><span>요인의 수와 구조를 찾는다</span></li><li><b>확인적 요인분석</b><span>세운 구조가 맞는지, 집단마다 같은지(측정불변성)</span></li><li><b>문항반응이론</b><span>문항의 성질과 사람의 능력을 함께</span></li></ul></div><div class="sg"><h4>구조모형</h4><ul><li><b>구조방정식모형</b><span>잠재변수 사이의 경로를 함께 추정</span></li><li><b>PLS-SEM</b><span>지표의 합성점수로 예측을 겨냥. 잠재변수를 추정하는 SEM과 대상이 다르다</span></li></ul></div><div class="sg"><h4>범주형·종단 잠재변수</h4><ul><li><b>잠재계층 · 잠재프로파일 분석</b><span>보이지 않는 집단</span></li><li><b>인지진단모형</b><span>보이지 않는 습득 여부, Q행렬</span></li><li><b>잠재성장모형</b><span>출발점과 변화율을 잠재변수로</span></li></ul></div></div>
+      </div>
+  </div>
+</section>
+
+<section class="panel" id="read">
+  <div class="sec-head"><span class="sec-num">05</span><h2>지도를 읽을 때</h2></div>
+  <ul>
+    <li><strong>화살표는 가정이다.</strong> 그림의 방향은 자료가 알려 주지 않는다. 설계, 시간 순서, 이론으로 세우고 분석은 그 가정 위에서 계산한다.</li>
+    <li><strong>한 변수가 여러 이름을 갖는다.</strong> 교란변수(역할)를 통제변수(방법)로 넣을 수 있고, 같은 변수가 질문에 따라 매개변수도 교란변수도 된다. 이름보다 “이 질문에서 어디에 놓이는가”를 먼저 묻는다.</li>
+    <li><strong>많이 넣는다고 좋은 모형이 아니다.</strong> 넣어서 편향이 줄기도, 늘기도 한다.</li>
+    <li><strong>매개와 조절은 함께 있을 수 있다.</strong> 어느 하나로 이름 붙이기 전에 경로를 그려 본다.</li>
+  </ul>
+  <h3>참고문헌</h3>
+  <ol class="refs">
+    <li>Aiken, L. S., &amp; West, S. G. (1991). <em>Multiple regression: Testing and interpreting interactions</em>. Sage.</li>
+    <li>Baron, R. M., &amp; Kenny, D. A. (1986). The moderator–mediator variable distinction in social psychological research. <em>Journal of Personality and Social Psychology, 51</em>(6), 1173–1182.</li>
+    <li>Cinelli, C., Forney, A., &amp; Pearl, J. (2024). A crash course in good and bad controls. <em>Sociological Methods &amp; Research, 53</em>(3), 1071–1104.</li>
+    <li>Hayes, A. F. (2015). An index and test of linear moderated mediation. <em>Multivariate Behavioral Research, 50</em>(1), 1–22.</li>
+    <li>Hayes, A. F. (2022). <em>Introduction to mediation, moderation, and conditional process analysis</em> (3rd ed.). Guilford.</li>
+    <li>Imai, K., Keele, L., &amp; Tingley, D. (2010). A general approach to causal mediation analysis. <em>Psychological Methods, 15</em>(4), 309–334.</li>
+    <li>Johnson, P. O., &amp; Neyman, J. (1936). Tests of certain linear hypotheses and their application to some educational problems. <em>Statistical Research Memoirs, 1</em>, 57–93.</li>
+    <li>Klein, A., &amp; Moosbrugger, H. (2000). Maximum likelihood estimation of latent interaction effects with the LMS method. <em>Psychometrika, 65</em>(4), 457–474.</li>
+    <li>Kline, R. B. (2023). <em>Principles and practice of structural equation modeling</em> (5th ed.). Guilford.</li>
+    <li>Miller, G. A., &amp; Chapman, J. P. (2001). Misunderstanding analysis of covariance. <em>Journal of Abnormal Psychology, 110</em>(1), 40–48.</li>
+    <li>Pearl, J. (2009). <em>Causality: Models, reasoning, and inference</em> (2nd ed.). Cambridge University Press.</li>
+    <li>Preacher, K. J., &amp; Hayes, A. F. (2008). Asymptotic and resampling strategies for assessing and comparing indirect effects in multiple mediator models. <em>Behavior Research Methods, 40</em>(3), 879–891.</li>
+    <li>Rosenbaum, P. R., &amp; Rubin, D. B. (1983). The central role of the propensity score in observational studies for causal effects. <em>Biometrika, 70</em>(1), 41–55.</li>
+    <li>VanderWeele, T. J. (2015). <em>Explanation in causal inference: Methods for mediation and interaction</em>. Oxford University Press.</li>
+  </ol>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* 레일 목차의 현재 위치 표시 */
+var railLinks=Array.prototype.slice.call(document.querySelectorAll("#rail-nav a"));
+var railObserver=new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    if(entry.isIntersecting)railLinks.forEach(function(link){link.classList.toggle("on",link.getAttribute("href")==="#"+entry.target.id);});
+  });
+},{rootMargin:"-25% 0px -65% 0px"});
+railLinks.forEach(function(link,index){
+  var target=document.querySelector(link.getAttribute("href"));
+  if(target)railObserver.observe(target);
+  if(index===0)link.classList.add("on");
+});
+})();
+</script>
+</body>
+</html>

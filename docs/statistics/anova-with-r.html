@@ -293,7 +293,7 @@
 </div>
 </div>
 
-<p>프롬프트는 <b>필수</b>와 <b>부가</b>로 나뉜다. 필수 프롬프트만으로 기초 통계량, 분석 결과 표, 주요 그림이 든 보고서가 완성된다. 부가 프롬프트는 필요한 항목만 골라 이어서 붙인다. 함수 이름이나 계산식은 적지 않고 <b>무엇을 어떤 기준으로 보고 싶은지를 말로 적는다</b>. 그래서 코드를 몰라도 쓸 수 있다. 숫자는 손으로 적지 말고 코드로 계산한 값을 그대로 넣게 하고, 대조할 수 있게 원래 출력을 함께 받는다. 양식은 <a href="mean-test-with-r.html#report">프롬프트로 결과 한 번에 만들기</a>와 같다.</p>
+<p>프롬프트는 <b>필수</b>와 <b>부가</b>로 나뉜다. 필수 프롬프트만으로 기초 통계량, 분석 결과 표, 주요 그림이 든 보고서가 완성된다. 부가 프롬프트는 효과크기와 가정 점검처럼 분석할 때 고려할 것과 보고서의 모양을 다듬는 항목이고, 필요한 것만 골라 이어서 붙인다. 등분산과 구형성처럼 그 결과로 쓸 검정이나 보정이 정해지는 점검은 필수에 남겨 두었다. 함수 이름이나 계산식은 적지 않고 <b>무엇을 어떤 기준으로 보고 싶은지를 말로 적는다</b>. 그래서 코드를 몰라도 쓸 수 있다. 숫자는 손으로 적지 말고 코드로 계산한 값을 그대로 넣게 하고, 대조할 수 있게 원래 출력을 함께 받는다. 양식은 <a href="mean-test-with-r.html#report">프롬프트로 결과 한 번에 만들기</a>와 같다.</p>
 <details class="fold" id="oneway-parts">
 <summary>펼쳐 보기: 프롬프트의 구성요소</summary>
 <div class="scroll"><table class="parts">
@@ -305,8 +305,9 @@
 <tr><td>필수</td><td>도표</td><td>그림 1 · 집단별 상자그림과 평균</td></tr>
 <tr><td>필수</td><td>결과 문장과 Word 보고서</td><td>APA 형식 문장, 쉬운 말의 해석, docx 스킬로 만든 보고서</td></tr>
 <tr><td>필수</td><td>공통 규칙</td><td>코드로 계산한 숫자, CSV 저장, 설치 전 허락</td></tr>
-<tr><td>부가</td><td>한글</td><td>그림의 한글 글꼴</td></tr>
+<tr><td>부가</td><td>효과크기</td><td>분산분석표에 효과크기 열을 덧붙이고 결과 문장에 넣기</td></tr>
 <tr><td>부가</td><td>상세 표</td><td>가정 점검, Tukey와 Bonferroni의 신뢰구간</td></tr>
+<tr><td>부가</td><td>한글</td><td>그림의 한글 글꼴</td></tr>
 <tr><td>부가</td><td>설명 그림</td><td>분산 분해, 제곱합 막대, 영가설 아래 F 분포, 사후검정 그림, 잔차 QQ 그림</td></tr>
 <tr><td>부가</td><td>표기와 주석</td><td>숫자와 용어 표기, 코드 주석</td></tr>
 </tbody></table></div>
@@ -316,7 +317,7 @@
 <div class="callout"><p><strong>시작하기 전에.</strong> 보고서는 코딩 에이전트의 docx 스킬로 만든다. 처음이라면 <a href="../data-science/nvm-node-agent-skills.html">nvm과 Node.js, 에이전트 스킬 설치하기</a>를 따라 Node.js 24와 스킬을 작업 폴더에 설치한다.</p></div>
 <div class="cb prompt"><span class="lang">필수 프롬프트 · 일원배치</span><pre>R 내장 자료 PlantGrowth 로 일원배치 분산분석을 하는 스크립트 scripts/oneway_anova.R 을 새로 써서 실행하고, 결과보고서를 만들어 줘. 처리에 따라 식물의 건조 중량(weight)이 다른지 보는 분석이고, 집단(group)은 대조군 ctrl, 처리 trt1, trt2 순서로 둔다.
 1. 표 1 · 기술통계: 집단별 사례 수, 평균, 표준편차, 평균의 95% 신뢰구간.
-2. 표 2 · 분산분석과 사후검정: 먼저 집단의 분산이 같은지 Levene 검정으로 확인하고, 같으면 일반적인 일원배치 분산분석을, 다르면 Welch 분산분석을 한다. 분산분석표(변동원, 제곱합, 자유도, 평균제곱, F, p, η²)에 Tukey HSD 사후검정의 결론을 한 열로 붙여 한 표로 만들고, 등분산 검정 결과와 집단별 평균(표준편차)은 표 아래 "주."에 적는다.
+2. 표 2 · 분산분석과 사후검정: 먼저 집단의 분산이 같은지 Levene 검정으로 확인하고, 같으면 일반적인 일원배치 분산분석을, 다르면 Welch 분산분석을 한다. 분산분석표(변동원, 제곱합, 자유도, 평균제곱, F, p)에 Tukey HSD 사후검정의 결론을 한 열로 붙여 한 표로 만들고, 등분산 검정 결과와 집단별 평균(표준편차)은 표 아래 "주."에 적는다.
 3. 그림 1: 집단별 상자그림에 관측값 점을 겹치고 평균을 표시한다. output/oneway_box.png, 6×4 인치, 300 dpi.
 4. 결과 문장을 APA 형식으로 쓰고, 그 결과가 무엇을 뜻하는지 쉬운 말로 한 문단 쓴다.
 5. 표와 그림, 결과 문장을 Word 파일 output/report/oneway_report.docx 에 넣는다. 작업 폴더의 docx 스킬을 읽고 그 안내대로 APA 양식(표 번호는 굵게, 제목은 다음 줄에 기울임꼴, 가로선만)으로 만든다. 스킬이 없으면 다른 방법으로 만들지 말고 알려 준다.
@@ -325,7 +326,7 @@
 <h4>부가 프롬프트: 필요한 것만 골라 붙이기</h4>
 <p>필수 프롬프트를 실행한 뒤, 같은 대화에서 아래 첫 줄과 필요한 항목만 남겨 붙여 넣는다. 그림에 한글을 썼는데 네모로 나오면 "한글" 항목을 붙인다.</p>
 <div class="cb prompt"><span class="lang">부가 프롬프트 · 일원배치</span><pre>scripts/oneway_anova.R 에 이어서, 아래에서 고른 항목을 추가하고 결과보고서 output/report/oneway_report.docx 에도 이어서 넣어 줘. 표와 그림의 번호는 앞에 이어서 매긴다.
-- 한글: 그림의 한글은 showtext 로 Noto Sans KR 글꼴을 쓴다.
+- 효과크기: 표 2 의 효과마다 η²(처리가 전체 변동에서 차지하는 비율) 열을 덧붙이고, 결과 문장에 넣어 고쳐 쓴다.
 - 가정 점검 표: Levene 검정(중앙값 기준), Bartlett 검정, 잔차의 Shapiro-Wilk 검정의 통계량, 자유도, p, 판단.
 - 사후검정 상세 표: 비교 쌍마다 평균 차이와, Tukey HSD 와 Bonferroni 각각의 95% 신뢰구간과 보정한 p. 두 방법의 결론이 같은지와, 집단 크기가 다를 때 Tukey 방법이 어떻게 달라지는지 "주."에 적는다.
 - 분산 분해 그림: 개별 관측값의 점, 전체 평균(점선), 집단 평균(가로선), 전체 평균에서 집단 평균까지의 화살표, 집단 평균에서 각 관측값까지의 세로선. 부제에 전체 제곱합이 두 조각으로 나뉘는 값과 자유도. output/oneway_decomposition.png, 7×4.5 인치.
@@ -333,10 +334,11 @@
 - 영가설 아래 분포: F 분포에 임계값, 관측한 F, p 값에 해당하는 넓이를 표시한다. output/oneway_fdist.png, 6×4 인치.
 - 사후검정 그림: 두 방법의 95% 신뢰구간을 비교 쌍마다 나란히 놓고 0 에 기준선을 긋는다. output/oneway_posthoc.png, 6×4 인치.
 - 잔차의 정규성: 잔차의 QQ 그림. output/oneway_qq.png, 5×5 인치.
+- 한글: 그림의 한글은 showtext 로 Noto Sans KR 글꼴을 쓴다.
 - 표기: 통계량은 소수 둘째 자리, p 값과 효과크기는 앞의 0 을 빼고 .001 보다 작으면 "&lt; .001", 1,000 이상은 세 자리 쉼표. 통계 기호는 기울임꼴, 통계 용어는 처음 나올 때 "한국어(영어 원문)" 꼴로 쓴다.
 - 코드 설명: 각 단계가 무엇을 하는지 스크립트에 주석으로 쉽게 적는다.</pre></div>
 <h3>프롬프트 실행 뒤: 제공한 코드와 확인할 것</h3>
-<p>에이전트가 만든 <code>scripts/oneway_anova.R</code>와 아래 제공한 코드를 나란히 놓고 읽는다. 제공한 코드에는 필수 프롬프트의 분석과 그림 1(상자그림), 부가 프롬프트의 그림 일부(분산 분해 그림)가 들어 있다. 제공한 코드는 분석의 핵심만 담았고 보고서는 만들지 않는다. 코드에서 점선 밑줄이 그어진 함수 이름에 마우스를 올리면(휴대폰은 누르면) 목적, 인수, 반환값이 나온다. 폴더 구조는 <a href="prepare-for-ttest.html#s1">t 검정을 위한 데이터 준비</a>에서 쓴 것과 같다. 원자료는 <code>dataset/raw/</code>, 가공 자료는 <code>dataset/working/</code>, 표와 그림은 <code>output/</code>, 결과보고서는 <code>output/report/</code>에 둔다. 스크립트는 <code>scripts/</code>에 둔다.</p>
+<p>에이전트가 만든 <code>scripts/oneway_anova.R</code>와 아래 제공한 코드를 나란히 놓고 읽는다. 제공한 코드에는 필수 프롬프트의 분석과 그림 1(상자그림)이 들어 있고, 부가 항목 일부(가정 점검, η², Bonferroni, 분산 분해 그림)도 "부가" 주석을 달아 함께 두었다. 제공한 코드는 분석의 핵심만 담았고 보고서는 만들지 않는다. 코드에서 점선 밑줄이 그어진 함수 이름에 마우스를 올리면(휴대폰은 누르면) 목적, 인수, 반환값이 나온다. 폴더 구조는 <a href="prepare-for-ttest.html#s1">t 검정을 위한 데이터 준비</a>에서 쓴 것과 같다. 원자료는 <code>dataset/raw/</code>, 가공 자료는 <code>dataset/working/</code>, 표와 그림은 <code>output/</code>, 결과보고서는 <code>output/report/</code>에 둔다. 스크립트는 <code>scripts/</code>에 둔다.</p>
 <div class="callout"><p><strong>코드는 달라도 된다.</strong> 생성한 코드는 실행할 때마다, 에이전트마다 다를 수 있다. 변수 이름, 함수 선택, 줄 수가 달라도 틀린 것이 아니다. 판단의 기준은 코드의 모양이 아니라 아래 표의 항목과 결과의 숫자다.</p></div>
 <div class="cb r"><span class="lang">R · oneway_anova.R</span><pre>options(repos = c(CRAN = "https://cloud.r-project.org/"))
 # install.packages(c("tidyverse", "car", "rstatix", "showtext"))
@@ -368,13 +370,13 @@ write_csv(desc, "output/oneway_desc.csv")
 
 # 3) 등분산 검정 -----------------------------------------------------
 leveneTest(weight ~ group, data = pg)            # center = median (Brown-Forsythe)
-bartlett.test(weight ~ group, data = pg)
+bartlett.test(weight ~ group, data = pg)         # 부가
 
 # 4) 분산분석 --------------------------------------------------------
 fit &lt;- aov(weight ~ group, data = pg)
 summary(fit)
-shapiro.test(residuals(fit))                       # 잔차 정규성
-eta_squared(fit)                                   # rstatix: η²
+shapiro.test(residuals(fit))                       # 부가: 잔차 정규성
+eta_squared(fit)                                   # 부가: η² (rstatix)
 
 # 5) 사후검정 -------------------------------------------------------
 TukeyHSD(fit)
@@ -382,7 +384,7 @@ pg %&gt;% tukey_hsd(weight ~ group)                   # 같은 결과를 tibble�
 # Tukey의 임계 차이 HSD = 0.691
 qtukey(0.95, nmeans = 3, df = df.residual(fit)) * sqrt(deviance(fit) / df.residual(fit) / 10)
 
-# Bonferroni: 합동 분산으로 쌍마다 t 검정을 하고 p에 비교 횟수 3을 곱한다
+# 부가 · Bonferroni: 합동 분산으로 쌍마다 t 검정을 하고 p에 비교 횟수 3을 곱한다
 pairwise.t.test(pg$weight, pg$group, p.adjust.method = "bonferroni")
 pg %&gt;% pairwise_t_test(weight ~ group, pool.sd = TRUE, p.adjust.method = "bonferroni")   # tibble로
 # Bonferroni 신뢰구간의 반폭 = 0.712
@@ -424,7 +426,7 @@ ggsave("output/oneway_decomposition.png", p_decomp, width = 7, height = 4.5, dpi
 <thead><tr><th>항목</th><th>확인할 것</th></tr></thead>
 <tbody>
 <tr><td>분석 방법</td><td>일원배치 분산분석과 Tukey HSD를 프롬프트대로 했는가(Bonferroni는 부가 항목을 붙였을 때). 코드를 다 읽지 못해도 된다. 에이전트에게 "어느 줄이 어떤 분석인지 설명해 줘"라고 묻고, 아래 제공한 코드의 함수와 다르면 왜 그 함수를 썼는지 묻는다.</td></tr>
-<tr><td>숫자</td><td>보고서의 값이 이 쪽의 표 3과 표 4와 같은가. <i>F</i>(2, 27) = 4.85, η² = .26, Tukey <i>p</i> = .012이어야 한다. 부가 항목의 Bonferroni는 <i>p</i> = .013이다.</td></tr>
+<tr><td>숫자</td><td>보고서의 값이 이 쪽의 표 3과 표 4와 같은가. <i>F</i>(2, 27) = 4.85, Tukey <i>p</i> = .012이어야 한다. 부가 항목의 η²는 .26, Bonferroni는 <i>p</i> = .013이다.</td></tr>
 <tr><td>분기</td><td>등분산 검정 결과에 따라 일반 분산분석과 Welch 분산분석이 자동으로 골라지는가. 이 자료에서는 일반 분산분석이 골라져야 한다.</td></tr>
 <tr><td>docx 스킬</td><td>에이전트가 스킬을 읽고 썼는가. 보고서의 숫자가 CSV에서 읽은 값인가.</td></tr>
 <tr><td>APA 형식</td><td>보고서를 Word에서 연다. 표에 세로선이 없는가. 표와 그림의 번호·제목·주, 기호의 기울임꼴, <i>p</i> 앞의 0을 뺀 표기, 통계 용어의 영어 원문(부가 항목을 붙였다면)을 지켰는가. 그림이 문서 안에 들어 있는가.</td></tr>
@@ -744,8 +746,9 @@ Anova(fit_sum, type = 3)                            # am: SS 29.9, p .083 (Type 
 <tr><td>필수</td><td>도표</td><td>교호작용 도표</td></tr>
 <tr><td>필수</td><td>결과 문장과 Word 보고서</td><td>APA 형식 문장, 쉬운 말의 해석, docx 스킬로 만든 보고서</td></tr>
 <tr><td>필수</td><td>공통 규칙</td><td>코드로 계산한 숫자, CSV 저장, 설치 전 허락</td></tr>
-<tr><td>부가</td><td>한글</td><td>그림의 한글 글꼴</td></tr>
+<tr><td>부가</td><td>효과크기</td><td>분산분석표에 효과크기 열을 덧붙이고 결과 문장에 넣기</td></tr>
 <tr><td>부가</td><td>상세 표</td><td>가정 점검, 쌍별 비교</td></tr>
+<tr><td>부가</td><td>한글</td><td>그림의 한글 글꼴</td></tr>
 <tr><td>부가</td><td>설명 그림</td><td>제곱합 구성, 가법 모형 예측, 칸별 상자그림</td></tr>
 <tr><td>부가</td><td>표기와 주석</td><td>불균형 설계 대비, 숫자와 용어 표기, 코드 주석</td></tr>
 </tbody></table></div>
@@ -754,7 +757,7 @@ Anova(fit_sum, type = 3)                            # am: SS 29.9, p .083 (Type 
 <p>먼저 이 프롬프트로 스크립트와 결과보고서 <code>output/report/twoway_report.docx</code>를 만든 뒤, 아래 제공한 코드와 비교한다.</p>
 <div class="cb prompt"><span class="lang">필수 프롬프트 · 이원배치</span><pre>R 내장 자료 ToothGrowth 로 이원배치 분산분석을 하는 스크립트 scripts/twoway_anova.R 을 새로 써서 실행하고, 결과보고서를 만들어 줘. 비타민 C 의 보충 방법(supp: OJ, VC)과 용량(dose: 0.5, 1, 2)에 따라 상아질 세포 길이(len)가 다른지 보는 분석이다. 용량은 숫자가 아니라 세 수준의 범주로 다룬다.
 1. 표 1 · 기술통계: 보충 방법과 용량의 조합(칸)마다 사례 수, 평균, 표준편차와, 보충 방법별·용량별 평균.
-2. 표 2 · 분산분석과 후속 분석: 두 주효과와 교호작용의 분산분석표(변동원, 제곱합, 자유도, 평균제곱, F, p, 부분 η²). 교호작용이 유의하면 용량마다 보충 방법의 효과를 따로 보고(단순 주효과, Bonferroni 보정), 유의하지 않으면 용량에 Tukey HSD 를 해서 그 결론을 한 열로 붙인다. Levene 검정 결과는 "주."에 적는다.
+2. 표 2 · 분산분석과 후속 분석: 두 주효과와 교호작용의 분산분석표(변동원, 제곱합, 자유도, 평균제곱, F, p). 교호작용이 유의하면 용량마다 보충 방법의 효과를 따로 보고(단순 주효과, Bonferroni 보정), 유의하지 않으면 용량에 Tukey HSD 를 해서 그 결론을 한 열로 붙인다. Levene 검정 결과는 "주."에 적는다.
 3. 그림 1: 교호작용 도표. 가로축은 용량, 선의 색은 보충 방법으로 하고 평균과 표준오차를 그린다. output/twoway_interaction.png, 6.5×4.2 인치, 300 dpi.
 4. 결과 문장을 교호작용부터 APA 형식으로 쓰고, 그 결과가 무엇을 뜻하는지 쉬운 말로 한 문단 쓴다.
 5. 표와 그림, 결과 문장을 Word 파일 output/report/twoway_report.docx 에 넣는다. 작업 폴더의 docx 스킬을 읽고 그 안내대로 APA 양식(표 번호는 굵게, 제목은 다음 줄에 기울임꼴, 가로선만)으로 만든다. 스킬이 없으면 다른 방법으로 만들지 말고 알려 준다.
@@ -763,13 +766,14 @@ Anova(fit_sum, type = 3)                            # am: SS 29.9, p .083 (Type 
 <h4>부가 프롬프트: 필요한 것만 골라 붙이기</h4>
 <p>필수 프롬프트를 실행한 뒤, 같은 대화에서 아래 첫 줄과 필요한 항목만 남겨 붙여 넣는다. 그림에 한글을 썼는데 네모로 나오면 "한글" 항목을 붙인다.</p>
 <div class="cb prompt"><span class="lang">부가 프롬프트 · 이원배치</span><pre>scripts/twoway_anova.R 에 이어서, 아래에서 고른 항목을 추가하고 결과보고서 output/report/twoway_report.docx 에도 이어서 넣어 줘. 표와 그림의 번호는 앞에 이어서 매긴다.
-- 한글: 그림의 한글은 showtext 로 Noto Sans KR 글꼴을 쓴다.
+- 효과크기: 표 2 의 효과마다 부분 η² 열을 덧붙이고, 결과 문장에 넣어 고쳐 쓴다.
 - 가정 점검 표: 여섯 칸에 대한 Levene 검정(중앙값 기준)과 잔차의 Shapiro-Wilk 검정.
 - 후속 분석 상세 표: 보충 방법마다 용량의 효과와, 어느 수준끼리 다른지 쌍별 비교(전체 모형의 오차 사용, Bonferroni 보정).
 - 제곱합 구성 막대: 전체 변동이 보충 방법, 용량, 교호작용, 오차로 나뉘는 비율. 조각마다 비율(%)과 자유도. output/twoway_ss_composition.png, 7×3 인치.
 - 가법 모형 비교: 그림 1 에 교호작용이 없다고 가정했을 때의 예측값을 점선으로 겹쳐 교호작용의 크기가 보이게 한다.
 - 칸별 분포: 칸별 상자그림에 관측값 점을 겹친다. output/twoway_cells_box.png, 6.5×4.2 인치.
 - 불균형 설계 대비: 칸마다 사례 수가 다를 때는 어떻게 해야 하는지 스크립트에 주석으로 설명한다.
+- 한글: 그림의 한글은 showtext 로 Noto Sans KR 글꼴을 쓴다.
 - 표기: 통계량은 소수 둘째 자리, p 값과 효과크기는 앞의 0 을 빼고 .001 보다 작으면 "&lt; .001", 1,000 이상은 세 자리 쉼표. 통계 기호는 기울임꼴, 통계 용어는 처음 나올 때 "한국어(영어 원문)" 꼴로 쓴다.
 - 코드 설명: 각 단계가 무엇을 하는지 스크립트에 주석으로 쉽게 적는다.</pre></div>
 <h3>프롬프트 실행 뒤: 제공한 코드와 확인할 것</h3>
@@ -797,7 +801,7 @@ leveneTest(len ~ supp * dose, data = tg)
 # 이원배치 분산분석 (균형 설계: Type I = II = III)
 fit2 &lt;- aov(len ~ supp * dose, data = tg)
 summary(fit2)
-tg %&gt;% anova_test(len ~ supp * dose, effect.size = "pes")   # 부분 η²
+tg %&gt;% anova_test(len ~ supp * dose, effect.size = "pes")   # 부가: 부분 η²
 
 # 교호작용 도표
 p_int &lt;- tg %&gt;%
@@ -934,8 +938,9 @@ tg %&gt;%
 <tr><td>필수</td><td>도표</td><td>시점별 평균 변화</td></tr>
 <tr><td>필수</td><td>결과 문장과 Word 보고서</td><td>APA 형식 문장, 쉬운 말의 해석, docx 스킬로 만든 보고서</td></tr>
 <tr><td>필수</td><td>공통 규칙</td><td>코드로 계산한 숫자, CSV 저장, 설치 전 허락</td></tr>
-<tr><td>부가</td><td>한글</td><td>그림의 한글 글꼴</td></tr>
+<tr><td>부가</td><td>효과크기</td><td>분산분석표에 효과크기 열을 덧붙이고 결과 문장에 넣기</td></tr>
 <tr><td>부가</td><td>상세 표</td><td>구형성 점검, 사후비교와 효과크기</td></tr>
+<tr><td>부가</td><td>한글</td><td>그림의 한글 글꼴</td></tr>
 <tr><td>부가</td><td>설명 그림</td><td>개체 궤적, 차이 점수 분산, 반복측정의 이점</td></tr>
 <tr><td>부가</td><td>표기와 주석</td><td>숫자와 용어 표기, 코드 주석</td></tr>
 </tbody></table></div>
@@ -944,7 +949,7 @@ tg %&gt;%
 <p>먼저 이 프롬프트로 스크립트와 결과보고서 <code>output/report/rm_report.docx</code>를 만든 뒤, 아래 제공한 코드와 비교한다.</p>
 <div class="cb prompt"><span class="lang">필수 프롬프트 · 반복측정</span><pre>R 내장 자료 ChickWeight 로 일원 반복측정 분산분석을 하는 스크립트 scripts/rm_anova.R 을 새로 써서 실행하고, 결과보고서를 만들어 줘. 같은 병아리의 체중(weight)이 시점에 따라 달라지는지 보는 분석이다. 12번 모두 측정된 병아리만 남기고 6일, 12일, 18일 자료만 쓴다(45마리 × 3시점). 고른 자료는 dataset/working/chick_6_12_18.csv 로 저장한다.
 1. 표 1 · 기술통계: 시점별 사례 수, 평균, 표준편차, 95% 신뢰구간.
-2. 표 2 · 분산분석과 사후검정: 먼저 Mauchly 검정으로 구형성을 확인하고, 기각되면 엡실론이 .75 보다 작을 때 Greenhouse-Geisser, 아니면 Huynh-Feldt 보정을 한다. 분산분석표(개체 간, 시점, 오차, 전체의 제곱합, 자유도, 평균제곱, F, p, 일반화 η²)에 Bonferroni 보정 대응표본 t 검정의 결론을 한 열로 붙인다. 구형성 검정과 보정 결과, 시점별 평균(표준편차)은 "주."에 적는다.
+2. 표 2 · 분산분석과 사후검정: 먼저 Mauchly 검정으로 구형성을 확인하고, 기각되면 엡실론이 .75 보다 작을 때 Greenhouse-Geisser, 아니면 Huynh-Feldt 보정을 한다. 분산분석표(개체 간, 시점, 오차, 전체의 제곱합, 자유도, 평균제곱, F, p)에 Bonferroni 보정 대응표본 t 검정의 결론을 한 열로 붙인다. 구형성 검정과 보정 결과, 시점별 평균(표준편차)은 "주."에 적는다.
 3. 그림 1: 시점별 평균과 95% 신뢰구간을 잇는 선 그래프. output/rm_mean_change.png, 6.5×4.2 인치, 300 dpi.
 4. 결과 문장을 구형성 판단과 보정을 포함해 APA 형식으로 쓰고, 그 결과가 무엇을 뜻하는지 쉬운 말로 한 문단 쓴다.
 5. 표와 그림, 결과 문장을 Word 파일 output/report/rm_report.docx 에 넣는다. 작업 폴더의 docx 스킬을 읽고 그 안내대로 APA 양식(표 번호는 굵게, 제목은 다음 줄에 기울임꼴, 가로선만)으로 만든다. 스킬이 없으면 다른 방법으로 만들지 말고 알려 준다.
@@ -953,12 +958,13 @@ tg %&gt;%
 <h4>부가 프롬프트: 필요한 것만 골라 붙이기</h4>
 <p>필수 프롬프트를 실행한 뒤, 같은 대화에서 아래 첫 줄과 필요한 항목만 남겨 붙여 넣는다. 그림에 한글을 썼는데 네모로 나오면 "한글" 항목을 붙인다.</p>
 <div class="cb prompt"><span class="lang">부가 프롬프트 · 반복측정</span><pre>scripts/rm_anova.R 에 이어서, 아래에서 고른 항목을 추가하고 결과보고서 output/report/rm_report.docx 에도 이어서 넣어 줘. 표와 그림의 번호는 앞에 이어서 매긴다.
-- 한글: 그림의 한글은 showtext 로 Noto Sans KR 글꼴을 쓴다.
+- 효과크기: 표 2 의 효과마다 일반화 η² 열을 덧붙이고, 결과 문장에 넣어 고쳐 쓴다.
 - 구형성 점검 표: 시점 간 분산과 공분산, 모든 시점 쌍의 차이 점수 분산, Greenhouse-Geisser 와 Huynh-Feldt 의 엡실론.
 - 사후비교 상세 표: 시점 쌍마다 평균 차이, t, 자유도, 보정한 p, Hedges g. 효과크기를 어떤 표준편차로 나누었는지 "주."에 밝힌다.
 - 개체 궤적: 그림 1 에 병아리별 궤적을 옅은 회색으로 겹친다.
 - 차이 점수 분산 그림: 시점 쌍별 차이 점수 분산의 막대그림과 평균 수준의 점선. output/rm_diff_variance.png, 6×4 인치.
 - 반복측정의 이점 그림: 같은 자료를 서로 다른 개체의 세 집단으로 잘못 보았을 때와 반복측정으로 보았을 때의 제곱합 분해를 쌓은 막대 두 개로 비교하고 각각의 F 를 적는다. output/rm_ss_compare.png, 7×3.5 인치.
+- 한글: 그림의 한글은 showtext 로 Noto Sans KR 글꼴을 쓴다.
 - 표기: 통계량은 소수 둘째 자리, p 값과 효과크기는 앞의 0 을 빼고 .001 보다 작으면 "&lt; .001", 1,000 이상은 세 자리 쉼표. 통계 기호는 기울임꼴, 통계 용어는 처음 나올 때 "한국어(영어 원문)" 꼴로 쓴다.
 - 코드 설명: 각 단계가 무엇을 하는지 스크립트에 주석으로 쉽게 적는다.</pre></div>
 <h3>프롬프트 실행 뒤: 제공한 코드와 확인할 것</h3>
@@ -1119,8 +1125,9 @@ ggsave("output/rm_mean_change.png", p_rm, width = 6.5, height = 4.2, dpi = 300)<
 <tr><td>필수</td><td>도표</td><td>사료별 평균 변화</td></tr>
 <tr><td>필수</td><td>결과 문장과 Word 보고서</td><td>APA 형식 문장, 쉬운 말의 해석, docx 스킬로 만든 보고서</td></tr>
 <tr><td>필수</td><td>공통 규칙</td><td>코드로 계산한 숫자, CSV 저장, 설치 전 허락</td></tr>
-<tr><td>부가</td><td>한글</td><td>그림의 한글 글꼴</td></tr>
+<tr><td>부가</td><td>효과크기</td><td>분산분석표에 효과크기 열을 덧붙이고 결과 문장에 넣기</td></tr>
 <tr><td>부가</td><td>상세 표</td><td>가정 점검, 제곱합 분해, 쌍별 비교, 민감도 분석</td></tr>
+<tr><td>부가</td><td>한글</td><td>그림의 한글 글꼴</td></tr>
 <tr><td>부가</td><td>설명 그림</td><td>개체 궤적, 제곱합 분해</td></tr>
 <tr><td>부가</td><td>표기와 주석</td><td>숫자와 용어 표기, 코드 주석</td></tr>
 </tbody></table></div>
@@ -1129,7 +1136,7 @@ ggsave("output/rm_mean_change.png", p_rm, width = 6.5, height = 4.2, dpi = 300)<
 <p>먼저 이 프롬프트로 스크립트와 결과보고서 <code>output/report/mixed_report.docx</code>를 만든 뒤, 아래 제공한 코드와 비교한다.</p>
 <div class="cb prompt"><span class="lang">필수 프롬프트 · 혼합 설계</span><pre>개체 간 요인 하나와 반복측정 요인 하나가 있는 혼합 설계 분산분석을 하는 스크립트 scripts/mixed_anova.R 을 새로 써서 실행하고, 결과보고서를 만들어 줘. 병아리의 체중(weight)이 사료(Diet, 4종, 병아리마다 하나)와 일령(Time, 3시점, 같은 병아리를 반복 측정)에 따라 달라지는지 보는 분석이다. 자료는 dataset/working/chick_6_12_18.csv 를 쓴다. 없으면 R 내장 ChickWeight 에서 12번 모두 측정된 병아리의 6일, 12일, 18일 자료로 만든다.
 1. 표 1 · 기술통계: 사료와 일령의 조합(칸)마다 사례 수, 평균, 표준편차, 표준오차.
-2. 표 2 · 분산분석과 후속 분석: 사료, 일령, 사료 × 일령의 분산분석표(제곱합, 자유도, F, p, 보정한 자유도와 p, 일반화 η²). 구형성이 기각되면 Greenhouse-Geisser 로 보정한다. 교호작용이 유의하면 시점마다 사료의 효과를 따로 본 결론을 한 열로 붙인다. 사료별 병아리 수가 달라 제곱합의 유형에 따라 값이 달라지므로 어떤 유형을 썼는지와 구형성 검정 결과를 "주."에 적는다.
+2. 표 2 · 분산분석과 후속 분석: 사료, 일령, 사료 × 일령의 분산분석표(제곱합, 자유도, F, p, 보정한 자유도와 p). 구형성이 기각되면 Greenhouse-Geisser 로 보정한다. 교호작용이 유의하면 시점마다 사료의 효과를 따로 본 결론을 한 열로 붙인다. 사료별 병아리 수가 달라 제곱합의 유형에 따라 값이 달라지므로 어떤 유형을 썼는지와 구형성 검정 결과를 "주."에 적는다.
 3. 그림 1: 가로축은 일령, 색은 사료로 하고 평균과 표준오차를 잇는 선 그래프. output/mixed_profile.png, 6.5×4.2 인치, 300 dpi.
 4. 결과 문장을 구형성 보정과 교호작용 해석을 포함해 APA 형식으로 쓰고, 그 결과가 무엇을 뜻하는지 쉬운 말로 한 문단 쓴다.
 5. 표와 그림, 결과 문장을 Word 파일 output/report/mixed_report.docx 에 넣는다. 작업 폴더의 docx 스킬을 읽고 그 안내대로 APA 양식(표 번호는 굵게, 제목은 다음 줄에 기울임꼴, 가로선만)으로 만든다. 스킬이 없으면 다른 방법으로 만들지 말고 알려 준다.
@@ -1138,13 +1145,14 @@ ggsave("output/rm_mean_change.png", p_rm, width = 6.5, height = 4.2, dpi = 300)<
 <h4>부가 프롬프트: 필요한 것만 골라 붙이기</h4>
 <p>필수 프롬프트를 실행한 뒤, 같은 대화에서 아래 첫 줄과 필요한 항목만 남겨 붙여 넣는다. 그림에 한글을 썼는데 네모로 나오면 "한글" 항목을 붙인다.</p>
 <div class="cb prompt"><span class="lang">부가 프롬프트 · 혼합 설계</span><pre>scripts/mixed_anova.R 에 이어서, 아래에서 고른 항목을 추가하고 결과보고서 output/report/mixed_report.docx 에도 이어서 넣어 줘. 표와 그림의 번호는 앞에 이어서 매긴다.
-- 한글: 그림의 한글은 showtext 로 Noto Sans KR 글꼴을 쓴다.
+- 효과크기: 표 2 의 효과마다 일반화 η² 열을 덧붙이고, 결과 문장에 넣어 고쳐 쓴다.
 - 가정 점검 표: 시점별 사료 집단의 Levene 검정, 집단 간 공분산 구조의 Box's M, Mauchly 검정과 Greenhouse-Geisser, Huynh-Feldt 의 엡실론.
 - 제곱합 분해 표: 개체 간 부분(사료, 사료 안의 개체 차이)과 개체 내 부분(일령, 사료 × 일령, 오차)의 제곱합과 자유도. 두 부분의 효과가 서로 다른 오차로 검정된다는 것을 보여 준다.
 - 후속 분석 상세 표: 시점마다 어느 사료끼리 다른지 쌍별 비교(Bonferroni)와, 사료마다 일령의 효과(Greenhouse-Geisser 보정).
 - 민감도 분석: 시점을 4, 8, 12, 16일로 바꿔 같은 분석을 하고, 교호작용의 보정 전·후 p 를 원래 시점과 비교한다.
 - 개체 궤적 그림: 사료마다 작은 그림을 나누어 병아리별 궤적과 굵은 평균선을 그린다. output/mixed_spaghetti.png, 7×5 인치.
 - 제곱합 분해 그림: 개체 간과 개체 내로 나뉜 제곱합을 두 묶음의 쌓은 막대로. output/mixed_ss_partition.png, 7×3.5 인치.
+- 한글: 그림의 한글은 showtext 로 Noto Sans KR 글꼴을 쓴다.
 - 표기: 통계량은 소수 둘째 자리, p 값과 효과크기는 앞의 0 을 빼고 .001 보다 작으면 "&lt; .001", 1,000 이상은 세 자리 쉼표. 통계 기호는 기울임꼴, 통계 용어는 처음 나올 때 "한국어(영어 원문)" 꼴로 쓴다.
 - 코드 설명: 각 단계가 무엇을 하는지 스크립트에 주석으로 쉽게 적는다.</pre></div>
 <h3>프롬프트 실행 뒤: 제공한 코드와 확인할 것</h3>
