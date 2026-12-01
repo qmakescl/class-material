@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>뉴스로 읽는 네 분포 - 기사 속 숫자에 숨은 가정 | Q의 아카이브</title>
+<link rel="canonical" href="https://qmakescl.github.io/class-material/data-science/news-four-distributions.html">
+<meta name="description" content="수능 표준점수, 지지율, 로또 1등, 프로게이머 생일 기사를 정규·이항·포아송·카이제곱분포로 다시 읽고, 맞지 않을 때 어떤 가정이 깨졌는지 짚는 데이터과학 자료입니다.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Q의 데이터 이야기 자료">
+<meta property="og:title" content="뉴스로 읽는 네 분포 - 기사 속 숫자에 숨은 가정 | Q의 아카이브">
+<meta property="og:description" content="수능, 지지율, 로또, 생일. 네 기사의 숫자를 네 분포로 다시 계산하고, 맞지 않을 때 어떤 가정이 깨졌는지 찾아봅니다.">
+<meta property="og:url" content="https://qmakescl.github.io/class-material/data-science/news-four-distributions.html">
+<meta property="og:image" content="https://qmakescl.github.io/class-material/assets/images/data.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="데이터과학 자료 아이콘">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="뉴스로 읽는 네 분포 - 기사 속 숫자에 숨은 가정 | Q의 아카이브">
+<meta name="twitter:description" content="수능, 지지율, 로또, 생일. 네 기사의 숫자를 네 분포로 다시 계산하고, 맞지 않을 때 어떤 가정이 깨졌는지 찾아봅니다.">
+<meta name="twitter:image" content="https://qmakescl.github.io/class-material/assets/images/data.png">
+<meta name="twitter:image:alt" content="데이터과학 자료 아이콘">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/material.css">
+<link rel="stylesheet" href="../assets/rlesson.css">
+<style>
+  :root {
+    /* 과목 강조색: 데이터과학 */
+    --accent: #0ea968; --accent-soft: #e6f8f0;
+    /* 차트 계열색: 실측 초록, 이항 파랑, 포아송 주황, 카이제곱 보라, 정규 곡선은 먹색 선 */
+    --obs: #0ea968; --bin: #2f6fed; --poi: #e0772a; --chi: #8b3ff0; --nor: #0b1220;
+  }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .sec-num { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .08em; }
+
+  /* 기사 조각: 제목, 출처, 기사에 실린 숫자 */
+  .clip { border: 1px solid var(--line); border-left: 5px solid var(--ink); border-radius: 8px; background: var(--soft); padding: 14px 18px; display: grid; gap: 8px; }
+  .clip .src { font-size: 13px; color: var(--muted); }
+  .clip .head { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.45; }
+  .clip .head a { color: inherit; }
+  .clip ul { font-size: 15px; }
+  h3 .step { display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 4px; padding: 3px 8px; margin-right: 8px; vertical-align: 2px; }
+
+  /* 실험판 */
+  .lab { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .lab-head { background: var(--accent-soft); padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+  .lab-head strong { font-size: 15px; }
+  .lab-head span { font-size: 13.5px; color: var(--muted); }
+  .lab-body { padding: 16px 18px 18px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .lab-body .figcap { font-size: 13.5px; color: var(--muted); }
+  .lab-body .ctrls { margin-bottom: 0; }
+  .lab .btn { font-size: 13.5px; padding: 7px 13px; }
+  .lab .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .lab .seg { justify-self: start; align-self: flex-start; }
+  .seg .btn { border: 0; border-right: 1px solid var(--line); border-radius: 0; }
+  .seg .btn:last-child { border-right: 0; }
+  .outs { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 14px; }
+  .outs div { display: grid; }
+  .outs .k { font-size: 12.5px; color: var(--muted); }
+  .outs .v { font-family: var(--mono); font-size: 17px; font-variant-numeric: tabular-nums; }
+  .outs .v.hl { font-weight: 700; }
+  @media (max-width: 640px) { .lab-body { padding: 12px; } }
+
+  /* 그림: 좁은 화면에서는 옆으로 밀어 본다 */
+  .plotwrap { overflow-x: auto; }
+  .plot { display: block; width: 100%; min-width: 520px; height: auto; }
+  .plot text { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
+  .plot text.lbl { font-family: var(--sans); font-weight: 700; fill: var(--ink); font-size: 12.5px; }
+  .plot text.sub { font-family: var(--sans); font-size: 12px; }
+  .plot .axis { stroke: var(--muted); stroke-width: 1; }
+  .plot .grid { stroke: #e6ebf5; stroke-width: 1; }
+  .plot .b-obs { fill: var(--obs); } .plot .b-bin { fill: var(--bin); } .plot .b-poi { fill: var(--poi); }
+  .plot .b-up { fill: var(--obs); } .plot .b-dn { fill: #7bcfa9; }
+  .plot .dim { fill-opacity: .32; }
+  .plot .curve { stroke: var(--nor); stroke-width: 2; fill: none; }
+  .plot .curve.chi { stroke: var(--chi); }
+  .plot .area { fill: var(--chi); fill-opacity: .25; }
+  .plot .mark { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 3; }
+  .legend i.sq { width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+
+  .dtip { position: fixed; z-index: 70; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.5; border-radius: 6px; padding: 6px 10px; max-width: 260px; white-space: pre-line; }
+  table.num td:not(:first-child), table.num th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  table.num td:not(:first-child) { font-family: var(--mono); font-size: 14px; }
+  main td { vertical-align: top; }
+  /* 표 안의 수식(숨은 MathML)이 쪽의 폭을 넓히지 않게 한다 */
+  .scroll { position: relative; }
+  table.keep td:first-child { white-space: nowrap; }
+  @media (max-width: 640px) { table.keep { min-width: 560px; } }
+  main > footer { padding-top: 8px; color: var(--muted); font-size: 13.5px; display: grid; gap: 8px; }
+</style>
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/math.js"></script>
+<script defer src="../assets/annotate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#content">본문으로 건너뛰기</a>
+<aside class="rail">
+  <a class="rail-back" href="../index.html#data-science">← 처음으로</a>
+  <h1>뉴스로 읽는<br>네 분포</h1>
+  <nav id="rail-nav" aria-label="자료 목차">
+    <a href="#read"><b>01</b><span>기사를 읽는 네 단계</span></a>
+    <a href="#suneung"><b>02</b><span>수능 표준점수: 정규분포</span></a>
+    <a href="#poll"><b>03</b><span>지지율: 이항분포</span></a>
+    <a href="#lotto"><b>04</b><span>로또 1등: 포아송분포</span></a>
+    <a href="#birth"><b>05</b><span>생일: 카이제곱분포</span></a>
+    <a href="#compare"><b>06</b><span>네 기사를 나란히</span></a>
+    <a href="#withr"><b>07</b><span>R로 확인하기</span></a>
+    <a href="#yours"><b>08</b><span>다른 뉴스로 해 보기</span></a>
+    <a href="#wrap"><b>09</b><span>정리와 확인 문제</span></a>
+  </nav>
+  <div class="rail-tags" aria-label="태그">
+    <span class="rail-tag">#데이터과학</span>
+    <span class="rail-tag">#사례분석</span>
+    <span class="rail-tag">#확률분포</span>
+    <span class="rail-tag">#정규분포</span>
+    <span class="rail-tag">#이항분포</span>
+    <span class="rail-tag">#포아송분포</span>
+    <span class="rail-tag">#카이제곱검정</span>
+  </div>
+  <footer>기사에 실린 숫자와 이 자료에서 계산한 숫자를 구분해 적었습니다. 초록 막대는 실제로 센 값입니다.</footer>
+  <p class="rail-license">이 자료는 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> 라이선스를 따릅니다.</p>
+</aside>
+
+<main id="content">
+<header class="panel">
+  <div class="eyebrow">뉴스와 확률분포 · 이야기 자료</div>
+  <h2 class="page-title">뉴스로 읽는 네 분포 - 기사 속 숫자에 숨은 가정</h2>
+  <p class="lede">분포는 교과서에만 있지 않습니다. 수능 채점 결과, 주간 지지율, 로또 1등 63명, 선수들의 생일. 기사의 숫자 뒤에는 늘 <strong>"이런 조건이라면 이 정도가 나온다"</strong>는 기준이 숨어 있고, 그 기준이 바로 분포입니다. 이 자료는 네 기사를 네 분포로 다시 계산해 봅니다. 잘 맞는 곳보다 <strong>맞지 않는 곳</strong>이 더 많은 것을 알려 줍니다.</p>
+  <dl class="facts">
+    <div><dt>앞서 볼 자료</dt><dd><a href="normal-error-regression-intro.html">정규분포</a>, <a href="binomial-poisson-distributions.html">이항분포와 포아송분포</a>, <a href="mendel-chi-square-intro.html">카이제곱분포</a>. 분포가 만들어지는 과정은 이 세 자료에 있고, 여기서는 쓰는 법에 집중합니다.</dd></div>
+    <div><dt>쓰는 자료</dt><dd>2026학년도 수능 표준점수 도수분포, 2026년 11월 여론조사 보도, 로또 1128회 보도, 프로게이머 15,065명의 출생 분기. 모두 공개된 실제 값입니다.</dd></div>
+    <div><dt>이 자료를 마치면</dt><dd>기사를 보고 어느 분포가 기준인지 고르고, 기준이 되는 값을 구하고, 어긋날 때 어떤 가정이 깨졌는지 물을 수 있습니다.</dd></div>
+  </dl>
+</header>
+
+<!-- ======================= 01 ======================= -->
+<section class="panel" id="read">
+  <div class="sec-head"><span class="sec-num">01</span><h2>기사를 읽는 네 단계</h2></div>
+  <p>네 기사를 모두 같은 순서로 읽습니다.</p>
+  <ol>
+    <li><strong>기사</strong> — 기사에 실제로 적힌 숫자만 옮긴다.</li>
+    <li><strong>가정</strong> — 어느 분포가 기준이 되는지, 그 분포가 나오려면 무엇이 참이어야 하는지 적는다.</li>
+    <li><strong>계산</strong> — 가정이 참이라면 어떤 값이 나와야 하는지 구해서 기사의 숫자와 견준다.</li>
+    <li><strong>깨진 가정</strong> — 어긋났다면 어느 가정을 의심할지 따진다. 맞았더라도 확인하지 못한 가정을 적는다.</li>
+  </ol>
+  <div class="scroll"><table class="keep">
+    <thead><tr><th>기사</th><th>무엇을 재거나 세었나</th><th>기준이 되는 분포</th><th>정해야 하는 숫자</th></tr></thead>
+    <tbody>
+      <tr><td>수능 표준점수</td><td>한 사람의 점수(잰 값)</td><td><strong>정규분포</strong></td><td>평균, 표준편차</td></tr>
+      <tr><td>지지율</td><td>1,000명 가운데 "긍정" 응답자 수</td><td><strong>이항분포</strong></td><td>사람 수 \(n\), 확률 \(p\)</td></tr>
+      <tr><td>로또 1등</td><td>한 회차의 1등 게임 수</td><td><strong>포아송분포</strong></td><td>평균 \(\lambda\)</td></tr>
+      <tr><td>선수들의 생일</td><td>네 분기의 인원과 기대 인원의 어긋남</td><td><strong>카이제곱분포</strong></td><td>자유도, 그리고 기대 인원</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ======================= 02 ======================= -->
+<section class="panel" id="suneung">
+  <div class="sec-head"><span class="sec-num">02</span><h2>수능 표준점수: 정규분포</h2></div>
+  <h3><span class="step">기사</span>국어 최고 147점, 1등급 컷 133점</h3>
+  <div class="clip">
+    <div class="src">뉴시스 · 2025. 12. 4.</div>
+    <div class="head"><a href="https://www.newsis.com/view/NISX20251204_0003428272" target="_blank" rel="noopener noreferrer">진짜 '불수능'이었다…영어 1등급 3.1% '역대 최저', 국어 표점 최고 8점↑</a></div>
+    <ul>
+      <li>국어와 수학은 평균 100, 표준편차 20으로 바꾼 표준점수를 쓴다.</li>
+      <li>국어(490,989명): 1등급 133점부터, 22,935명(4.67%). 최고 147점, 261명.</li>
+      <li>수학(471,374명): 1등급 128점부터, 21,797명(4.62%). 최고 139점, 780명.</li>
+    </ul>
+  </div>
+  <p>평균 100, 표준편차 20이라는 말을 들으면 종 모양을 떠올리기 쉽습니다. 정말 그런지는 원자료로 볼 수 있습니다. 한국교육과정평가원은 채점 결과와 함께 <strong>표준점수마다 몇 명인지</strong> 세어 놓은 도수분포를 공개합니다.</p>
+
+  <h3><span class="step">가정</span>점수가 평균 100, 표준편차 20인 정규분포를 따른다</h3>
+  <p>정규분포는 <a href="normal-error-regression-intro.html#bell">서로 상관없는 작은 흔들림이 많이 쌓일 때</a> 나타납니다. 이 가정이 맞으면 점수 \(x\)를 \(z=\dfrac{x-100}{20}\)으로 바꾸는 것만으로 "그 점수 이상인 사람의 비율"을 구할 수 있습니다.</p>
+
+  <h3><span class="step">계산</span>그 점수 이상은 몇 퍼센트여야 하나</h3>
+  <p>표준점수는 정수이므로 133점 이상은 132.5부터 잽니다(<a href="binomial-poisson-distributions.html#normal">연속성 보정</a>). 국어 133점은 \(z=\dfrac{132.5-100}{20}=1.625\)이고, 이보다 큰 쪽의 넓이는 5.21%입니다. 점수를 움직이며 실제 비율과 견주어 봅시다.</p>
+  <div class="lab" id="lab-sn">
+    <div class="lab-head"><strong>실제 점수와 정규분포</strong><span>막대는 실제 인원, 선은 평균 100·표준편차 20인 정규분포</span></div>
+    <div class="lab-body">
+      <div class="ctrls">
+        <div class="seg" role="group" aria-label="영역 고르기" id="sn-seg"></div>
+        <div class="ctrl"><label for="sn-c">이 점수 이상 = <output id="sn-cv"></output></label><input type="range" id="sn-c" min="60" max="147" step="1" value="133"></div>
+      </div>
+      <div class="plotwrap"><svg class="plot" id="sn-svg" viewBox="0 0 640 300" role="img" aria-label="수능 표준점수별 인원 막대와 정규분포 곡선"></svg></div>
+      <div class="outs" id="sn-out"></div>
+      <p class="figcap">진한 막대가 고른 점수 이상입니다. 막대 하나는 표준점수 1점이고, 빈 자리는 그 점수를 받은 사람이 없는 점수입니다. 국어와 수학의 세로 눈금은 서로 다릅니다.</p>
+    </div>
+  </div>
+  <div class="scroll"><table class="num">
+    <thead><tr><th>점수</th><th>정규분포라면</th><th>실제</th></tr></thead>
+    <tbody>
+      <tr><td>국어 133점 이상 (1등급)</td><td>5.21%</td><td>4.67%</td></tr>
+      <tr><td>국어 147점 이상 (최고점)</td><td>1.00% (약 4,928명)</td><td>0.05% (261명)</td></tr>
+      <tr><td>수학 128점 이상 (1등급)</td><td>8.46%</td><td>4.62%</td></tr>
+      <tr><td>수학 139점 이상 (최고점)</td><td>2.71% (약 12,781명)</td><td>0.17% (780명)</td></tr>
+    </tbody>
+  </table></div>
+  <p>국어의 1등급 컷은 정규분포로도 얼추 맞습니다. 그러나 맨 끝으로 가면 국어와 수학 모두 실제 인원이 훨씬 적고, 수학은 1등급 컷부터 크게 어긋납니다. 평균에서 1표준편차 안(80~120점)에 있는 사람도 정규분포라면 69.5%인데 국어는 63.3%, 수학은 55.8%입니다. 그림에서 수학을 골라 보세요. 정규분포라면 가장 많아야 할 100점 근처가 오히려 움푹하고, <strong>70점대와 120점 안팎에 봉우리가 둘</strong> 있습니다. 평균 100점은 가장 흔한 점수가 아닙니다.</p>
+
+  <h3><span class="step">깨진 가정</span>평균과 표준편차를 맞춘다고 모양까지 바뀌지는 않는다</h3>
+  <ul>
+    <li><strong>표준점수는 모양을 바꾸지 않습니다.</strong> 원점수를 옮기고 늘여서 평균과 표준편차를 맞추는 계산이므로, 원점수가 종 모양이 아니면 표준점수도 종 모양이 아닙니다. 선택과목의 유불리를 조정하는 단계가 있지만 종 모양으로 만드는 단계는 아닙니다.</li>
+    <li><strong>끝이 막혀 있습니다.</strong> 정규분포의 꼬리는 끝없이 뻗지만 시험에는 만점이 있습니다. 국어 147점과 수학 139점 위에는 아무도 있을 수 없습니다.</li>
+    <li><strong>문항들은 서로 독립이 아닙니다.</strong> 한 문제를 맞힌 사람은 다른 문제도 맞힐 가능성이 큽니다. 같은 실력이 여러 문항에 한꺼번에 영향을 주면 "상관없는 작은 흔들림"이라는 조건이 깨지고, 점수가 가운데로 덜 모입니다. 수학의 두 봉우리가 왜 생겼는지는 이 자료만으로 알 수 없습니다.</li>
+  </ul>
+  <div class="callout">
+    <p><strong>읽는 법.</strong> "상위 몇 퍼센트"가 필요하면 정규분포로 어림하지 말고 공개된 등급별 비율이나 도수분포를 봅니다. 전체를 다 센 자료가 있을 때 정규분포는 답이 아니라 <strong>견주어 볼 기준</strong>입니다.</p>
+  </div>
+</section>
+
+<!-- ======================= 03 ======================= -->
+<section class="panel" id="poll">
+  <div class="sec-head"><span class="sec-num">03</span><h2>지지율: 이항분포</h2></div>
+  <h3><span class="step">기사</span>긍정 41%, 지난주보다 1%포인트</h3>
+  <div class="clip">
+    <div class="src">한국경제 · 2026. 11. 27. (한국갤럽, 11월 24~26일 조사)</div>
+    <div class="head"><a href="https://www.hankyung.com/article/2026112743767" target="_blank" rel="noopener noreferrer">李 대통령 긍정 평가 41%·부정 평가 50%…7주째 횡보</a></div>
+    <ul>
+      <li>전국 만 18세 이상 1,000명, 무작위로 뽑은 무선전화 가상번호, 전화 면접.</li>
+      <li>직무 긍정 41%(전주 대비 1%포인트 상승), 부정 50%, 의견 유보 9%.</li>
+      <li>표본오차 95% 신뢰수준 ±3.1%포인트, 접촉률 43.0%, 응답률 10.9%.</li>
+    </ul>
+  </div>
+  <p>누구의 지지율이든 계산은 같습니다. 여기서는 숫자를 읽는 법만 봅니다.</p>
+
+  <h3><span class="step">가정</span>1,000명이 저마다 같은 확률로 "긍정"이라 답한다</h3>
+  <p>전체 유권자 가운데 긍정하는 비율을 \(p\)라 합시다. 무작위로 1,000명을 뽑고, 한 사람의 답이 다른 사람의 답과 상관없다면 긍정이라 답한 사람 수는 <strong>\(n=1000\), 확률 \(p\)인 이항분포</strong>를 따릅니다.</p>
+
+  <h3><span class="step">계산</span>±3.1은 어디서 왔고, 1%포인트는 얼마나 흔한가</h3>
+  <p>이항분포의 표준편차를 비율로 바꾸면 \(\sqrt{p(1-p)/n}\)입니다. 이 값은 \(p=0.5\)일 때 가장 크므로, 조사 회사는 가장 넉넉한 값을 적습니다.</p>
+  <div class="readout math">\[1.96\times\sqrt{\dfrac{0.5\times0.5}{1000}}=0.031\]</div>
+  <p>이제 참값이 변하지 않았다고 해 봅시다. 아래에서 참값 \(p\)가 40%일 때 1,000명을 조사하면 어떤 값들이 나오는지 보세요.</p>
+  <div class="lab" id="lab-poll">
+    <div class="lab-head"><strong>참값이 그대로일 때 조사 결과의 흔들림</strong><span>막대는 이항분포, 점선은 기사의 41%</span></div>
+    <div class="lab-body">
+      <div class="ctrls">
+        <div class="ctrl"><label for="pl-p">참값 p = <output id="pl-pv"></output></label><input type="range" id="pl-p" min="30" max="50" step="0.5" value="40"></div>
+        <div class="ctrl"><label for="pl-n">조사한 사람 수 n = <output id="pl-nv"></output></label><input type="range" id="pl-n" min="100" max="2000" step="100" value="1000"></div>
+      </div>
+      <div class="plotwrap"><svg class="plot" id="pl-svg" viewBox="0 0 640 270" role="img" aria-label="참값이 고정일 때 조사 결과 비율의 이항분포"></svg></div>
+      <div class="outs" id="pl-out"></div>
+      <p class="figcap">가로축은 조사에서 나올 "긍정" 비율입니다. 진한 막대가 41% 이상입니다.</p>
+    </div>
+  </div>
+  <p>참값이 40% 그대로여도 41% 이상이 나올 확률은 27%입니다. 네 번에 한 번꼴로 나올 일입니다.</p>
+  <p>기사에는 서로 다른 두 가지 비교가 들어 있습니다. 구분해서 봅시다.</p>
+  <div class="scroll"><table class="keep">
+    <thead><tr><th>비교</th><th>차이</th><th>차이의 표준오차</th><th>차이 ÷ 표준오차</th></tr></thead>
+    <tbody>
+      <tr><td>지난주 40%와 이번 주 41% (두 번의 조사)</td><td class="n">1%p</td><td class="n">2.20%p</td><td class="n">0.46</td></tr>
+      <tr><td>이번 주 긍정 41%와 부정 50% (한 번의 조사)</td><td class="n">9%p</td><td class="n">3.00%p</td><td class="n">3.00</td></tr>
+    </tbody>
+  </table></div>
+  <div class="readout math">\[\text{두 번의 조사: }\sqrt{\dfrac{0.40\times0.60}{1000}+\dfrac{0.41\times0.59}{1000}}=0.0220\]\[\text{한 번의 조사: }\sqrt{\dfrac{0.41+0.50-(0.41-0.50)^2}{1000}}=0.0300\]</div>
+  <p class="note">지난주 40%는 기사의 "전주 대비 1%포인트 상승"에서 거꾸로 구한 값이고, 지난주도 1,000명을 조사했다고 보았습니다. 한 조사 안에서는 긍정이 늘면 부정이 줄기 쉬워서 식이 다릅니다. 기사의 값은 정수로 반올림되어 있으므로 결과도 어림값입니다.</p>
+  <p>1%포인트 변화는 흔들림보다 작아서 "올랐다"고 말할 근거가 되지 못합니다. 기사 제목이 "상승"이 아니라 <strong>"횡보"</strong>라고 쓴 것은 알맞은 표현입니다. 긍정과 부정의 차이 9%포인트는 흔들림의 세 배로, 우연이라고 보기 어렵습니다.</p>
+
+  <h3><span class="step">깨진 가정</span>±3.1은 무작위로 뽑은 탓에 생기는 흔들림만 잰다</h3>
+  <ul>
+    <li><strong>모두가 답하지 않습니다.</strong> 응답률은 10.9%입니다. 답한 사람과 답하지 않은 사람의 생각이 다르면 그 차이는 ±3.1에 들어 있지 않습니다. 사람 수를 늘려도 줄지 않습니다.</li>
+    <li><strong>작은 집단의 오차는 더 큽니다.</strong> 같은 조사에서 어느 지역 100명만 떼어 보면 표본오차는 ±9.8%포인트입니다. 위의 실험판에서 \(n\)을 100으로 줄여 보세요.</li>
+    <li><strong>물음과 순서도 답을 바꿉니다.</strong> 이항분포는 \(p\)가 하나로 정해져 있다고 보지만, 실제 답은 묻는 방식에 따라 달라집니다.</li>
+  </ul>
+  <div class="callout caution">
+    <p><strong>표본오차와 신뢰수준을 바꿔 쓰지 않습니다.</strong> 2023년 한 방송 보도는 이 둘을 바꾸어 "표본오차는 95%에 신뢰수준 ±3.1%p"라고 적었고, 지지율이 0.7%포인트 내렸다고 전했습니다. 같은 방송사의 데이터 기자가 <a href="https://journalist.or.kr/m/m_article.html?no=53957" target="_blank" rel="noopener noreferrer">기자협회 기고</a>에서 그 표현과, 표본오차 안의 변화를 뉴스로 삼은 점을 함께 비판했습니다.</p>
+  </div>
+</section>
+
+<!-- ======================= 04 ======================= -->
+<section class="panel" id="lotto">
+  <div class="sec-head"><span class="sec-num">04</span><h2>로또 1등: 포아송분포</h2></div>
+  <h3><span class="step">기사</span>13명쯤 나와야 하는데 63명</h3>
+  <div class="clip">
+    <div class="src">뉴시스(블록미디어 게재) · 2024. 7. 20.</div>
+    <div class="head"><a href="https://www.blockmedia.co.kr/archives/619492" target="_blank" rel="noopener noreferrer">1등 63명 실수령액 고작 3억 남짓…또 터진 조작논란[로또 오해와 진실①]</a></div>
+    <ul>
+      <li>1128회 1등 63명. 당첨번호는 1, 5, 8, 16, 28, 33.</li>
+      <li>이 회차에는 1억 1천만 건가량이 팔렸고, 1등 확률은 814만분의 1이므로 13명쯤 나와야 한다는 주장이 있었다.</li>
+    </ul>
+    <div class="src">더팩트 · <a href="https://news.tf.co.kr/read/economy/2115420.htm" target="_blank" rel="noopener noreferrer">2024. 7. 14.</a> · <a href="https://news.tf.co.kr/read/ogmeta/2013539.htm" target="_blank" rel="noopener noreferrer">2023. 4. 23.</a></div>
+    <ul>
+      <li>63게임 가운데 자동 11, 나머지 수동 52(기사에는 "52명(또는 48명)").</li>
+      <li>1055~1061회의 구매 비율은 자동 66.4%, 수동 29.6%, 반자동 4.0%. 구매 비율은 회차마다 비슷하다고 한다.</li>
+    </ul>
+  </div>
+
+  <h3><span class="step">가정</span>게임마다 같은 확률로, 서로 상관없이 1등이 된다</h3>
+  <p>수가 아주 많고(\(n\) = 1억 1천만 게임) 하나하나의 확률이 아주 작으면(\(p=\dfrac{1}{8{,}145{,}060}\)) 이항분포는 <a href="binomial-poisson-distributions.html#slice">포아송분포</a>가 됩니다. 단, 게임마다 번호를 <strong>고르게</strong> 고르고 <strong>서로 따로</strong> 골라야 합니다.</p>
+  <div class="readout math">\[\lambda = np=\dfrac{110{,}000{,}000}{8{,}145{,}060}=13.5\]</div>
+
+  <h3><span class="step">계산</span>63명은 얼마나 드문가</h3>
+  <p>포아송분포의 표준편차는 \(\sqrt{13.5}=3.7\)이므로, 1등은 대부분 7명에서 21명 사이에 있어야 합니다. 63명 이상일 확률은 약 \(10^{-22}\)으로 사실상 0입니다. 그렇다면 조작일까요? <strong>산 방법별로 나누어</strong> 봅시다.</p>
+  <div class="lab" id="lab-lt">
+    <div class="lab-head"><strong>기대한 1등과 나온 1등</strong><span>막대는 포아송분포, 점선은 실제 1등 게임 수</span></div>
+    <div class="lab-body">
+      <div class="seg" role="group" aria-label="산 방법 고르기" id="lt-seg"></div>
+      <div class="plotwrap"><svg class="plot" id="lt-svg" viewBox="0 0 640 270" role="img" aria-label="로또 1등 게임 수의 포아송분포와 실제 값"></svg></div>
+      <div class="outs" id="lt-out"></div>
+      <p class="figcap">자동과 수동의 λ는 13.5에 1055~1061회의 구매 비율(66.4%, 29.6%)을 곱한 값입니다. 1128회의 실제 비율이 아니므로 어림값입니다.</p>
+    </div>
+  </div>
+  <div class="scroll"><table class="num">
+    <thead><tr><th>산 방법</th><th>λ</th><th>실제</th><th>그만큼 또는 그 이상 나올 확률</th></tr></thead>
+    <tbody>
+      <tr><td>전체</td><td>13.5</td><td>63</td><td>약 10⁻²²</td></tr>
+      <tr><td>자동 (기계가 고른 번호)</td><td>9.0</td><td>11</td><td>29%</td></tr>
+      <tr><td>수동 (사람이 고른 번호)</td><td>4.0</td><td>52</td><td>약 10⁻³⁸</td></tr>
+    </tbody>
+  </table></div>
+  <p>결과가 갈립니다. <strong>기계가 고른 번호에서는 평범한 결과가 나왔고, 사람이 고른 번호에서만 쏠림이 나타났습니다.</strong> 수동이 48이었더라도 확률은 10⁻³⁴ 정도여서 결론은 같습니다. 반자동은 λ가 0.5여서 한 명도 없을 확률이 58%입니다.</p>
+
+  <h3><span class="step">깨진 가정</span>번호는 고르게 뽑히지만 사람은 고르게 고르지 않는다</h3>
+  <ul>
+    <li><strong>"서로 따로 고른다"가 깨졌습니다.</strong> 여러 사람이 같은 조합을 고르거나 한 사람이 같은 조합을 여러 장 사면, 그 조합이 뽑혔을 때 1등이 한꺼번에 쏟아집니다. 평균은 그대로인데 흩어짐이 커지는 <a href="binomial-poisson-distributions.html#realpoisson">과대산포</a>입니다.</li>
+    <li><strong>추첨 자체도 따로 검증되었습니다.</strong> 서울대 통계연구소는 2002년부터의 당첨번호 1,061개를 검토해 <a href="https://newstomato.com/ReadNews.aspx?no=1194165" target="_blank" rel="noopener noreferrer">추첨의 동등성이 위배된다고 볼 수 없다</a>고 했습니다. 1128회보다 앞선 2023년의 검증입니다.</li>
+    <li><strong>이 계산이 조작이 없었음을 증명하지는 않습니다.</strong> 다만 "63명은 우연으로 설명할 수 없다"에서 곧바로 "조작이다"로 건너뛰지 않게 해 줍니다. 깨진 가정이 무엇인지가 먼저입니다. 왜 하필 1, 5, 8, 16, 28, 33을 많이 골랐는지는 기사만으로 알 수 없습니다.</li>
+  </ul>
+  <div class="callout">
+    <p><strong>읽는 법.</strong> "확률이 10의 몇 제곱분의 1"이라는 말을 들으면 <strong>어떤 가정에서 계산한 확률인지</strong>부터 묻습니다. 확률이 작다는 것은 그 가정 가운데 적어도 하나가 틀렸다는 뜻일 뿐, 어느 것이 틀렸는지는 알려 주지 않습니다.</p>
+  </div>
+</section>
+
+<!-- ======================= 05 ======================= -->
+<section class="panel" id="birth">
+  <div class="sec-head"><span class="sec-num">05</span><h2>생일: 카이제곱분포</h2></div>
+  <h3><span class="step">기사</span>1월생 축구 천재는 있어도 게임 천재는 없다</h3>
+  <div class="clip">
+    <div class="src">헤럴드경제 · 2026. 7. 15.</div>
+    <div class="head"><a href="https://www.heraldk.com/article/2026071504102825318" target="_blank" rel="noopener noreferrer">1월생 축구 천재는 있어도, 게임 천재는 따로 없는 이유…스포츠 과학 40년 정설 뒤집은 'e스포츠'</a></div>
+    <ul>
+      <li>축구 같은 종목에서는 학년이나 연령 기준일 직후에 태어난 선수가 많다고 알려져 있다(상대연령효과).</li>
+      <li>프로게이머 15,065명에서는 실제 월별 출생 비율을 잣대로 다시 계산하자 그런 차이가 없었다.</li>
+    </ul>
+    <div class="src">기사가 다룬 논문: <a href="https://www.frontiersin.org/articles/10.3389/fpsyg.2026.1829930/full" target="_blank" rel="noopener noreferrer">Kang (2026), <i>Frontiers in Psychology</i> 17</a>. 아래의 분기별 인원은 논문 표 2의 값이다.</div>
+  </div>
+  <div class="scroll"><table class="num">
+    <thead><tr><th>출생 분기</th><th>1~3월</th><th>4~6월</th><th>7~9월</th><th>10~12월</th><th>합계</th></tr></thead>
+    <tbody><tr><td>프로게이머 (명)</td><td>3,615</td><td>3,715</td><td>3,910</td><td>3,825</td><td>15,065</td></tr>
+    <tr><td>비율</td><td>24.0%</td><td>24.7%</td><td>26.0%</td><td>25.4%</td><td>100%</td></tr></tbody>
+  </table></div>
+
+  <h3><span class="step">가정</span>"고르다"의 기준부터 정해야 한다</h3>
+  <p><a href="mendel-chi-square-intro.html#score">카이제곱 통계량</a>은 관찰 인원 \(O\)와 기대 인원 \(E\)의 어긋남을 모은 값입니다. 칸이 네 개이고 합계가 정해져 있으므로 자유도는 3이고, 5% 기준선은 7.81입니다.</p>
+  <div class="readout math">\[\chi^2=\sum\dfrac{(O-E)^2}{E}\]</div>
+  <p>문제는 기대 인원입니다. "생일은 고르게 퍼져 있다"를 세 가지로 달리 정할 수 있습니다. 영가설(\(H_0\))이 셋인 셈입니다.</p>
+
+  <h3><span class="step">계산</span>기준선을 바꾸면 결론이 바뀐다</h3>
+  <div class="lab" id="lab-bd">
+    <div class="lab-head"><strong>기준선 바꾸기</strong><span>위는 관찰에서 기대를 뺀 차이, 아래는 자유도 3인 카이제곱분포</span></div>
+    <div class="lab-body">
+      <div class="seg" role="group" aria-label="기준선 고르기" id="bd-seg"></div>
+      <div class="plotwrap"><svg class="plot" id="bd-svg" viewBox="0 0 640 400" role="img" aria-label="분기별 관찰과 기대의 차이, 카이제곱분포 위의 통계량 위치"></svg></div>
+      <div class="outs" id="bd-out"></div>
+      <p class="figcap" id="bd-cap"></p>
+    </div>
+  </div>
+  <div class="scroll"><table class="num">
+    <thead><tr><th>영가설 하(under \(H_0\))의 기준선</th><th>χ²(3)</th><th>p값</th></tr></thead>
+    <tbody>
+      <tr><td>네 분기가 똑같다</td><td>13.17</td><td>0.004</td></tr>
+      <tr><td>분기의 날수(90, 91, 92, 92일)에 비례한다</td><td>6.67</td><td>0.083</td></tr>
+      <tr><td>실제 출생의 계절성을 따른다 (논문)</td><td>1.38</td><td>0.711</td></tr>
+    </tbody>
+  </table></div>
+  <p>첫째 기준선이라면 "프로게이머의 생일은 고르지 않다(\(p=0.004\))"라는 기사가 나옵니다. 셋째 기준선이라면 "일반 사람의 생일과 다르지 않다(\(p=0.711\))"가 됩니다. <strong>같은 자료, 같은 검정인데 기준선 하나로 결론이 뒤집혔습니다.</strong> 멘델 자료에서 본 <a href="mendel-chi-square-intro.html#pvalue">"기준선은 연구자가 세운다"</a>가 이 말입니다. 첫째와 둘째는 이 자료에서 계산한 값이고(첫째를 논문은 13.18로 적었습니다), 셋째는 논문에 실린 값입니다.</p>
+
+  <h3><span class="step">깨진 가정</span>잣대와 자료를 함께 의심한다</h3>
+  <ul>
+    <li><strong>아기는 달마다 고르게 태어나지 않습니다.</strong> 선수가 아니라 "네 분기가 똑같다"는 잣대가 틀렸습니다. 다만 논문의 셋째 잣대도 177개 나라 선수를 미국과 한국의 출생 비율 평균으로 잰 것이라 완벽하지는 않습니다.</li>
+    <li><strong>사람이 많으면 작은 차이도 잡힙니다.</strong> 15,065명에서 24.0%와 26.0%의 차이가 \(p=0.004\)였습니다. 비율은 그대로 두고 사람 수만 10분의 1이라면 카이제곱 값도 10분의 1인 1.3이 됩니다. 효과크기(Cramér's V)는 0.017로 아주 작습니다.</li>
+    <li><strong>생일 자료에도 때가 묻어 있습니다.</strong> 데이터베이스의 선수 151,432명 가운데 생일이 확인된 사람은 10.2%뿐이고, 1월 1일생 308명은 생일을 모를 때 채워 넣은 값으로 보고 뺐습니다. 빼지 않았다면 1분기가 부풀었을 것입니다.</li>
+    <li><strong>전체에 없다고 부분에도 없는 것은 아닙니다.</strong> 2006년 이후에 태어난 449명만 보면 1분기 30.3%, 4분기 18.5%로 뚜렷하게 쏠렸습니다(χ²(3)=16.79, \(p<0.001\)). 한국 선수 1,216명은 기준일을 1월로 보느냐 3월로 보느냐에 따라 쏠린 방향이 반대로 나왔습니다.</li>
+  </ul>
+</section>
+
+<!-- ======================= 06 ======================= -->
+<section class="panel" id="compare">
+  <div class="sec-head"><span class="sec-num">06</span><h2>네 기사를 나란히</h2></div>
+  <div class="scroll"><table class="keep">
+    <thead><tr><th></th><th>수능</th><th>지지율</th><th>로또</th><th>생일</th></tr></thead>
+    <tbody>
+      <tr><td><strong>분포</strong></td><td>정규</td><td>이항</td><td>포아송</td><td>카이제곱</td></tr>
+      <tr><td><strong>기준값</strong></td><td>147점 이상 1.00%</td><td>표준오차 1.5%p</td><td>λ = 13.5</td><td>자유도 3, 기준선 7.81</td></tr>
+      <tr><td><strong>실제</strong></td><td>0.05%</td><td>1%p 변화</td><td>63</td><td>13.17 또는 1.38</td></tr>
+      <tr><td><strong>판단</strong></td><td>꼬리가 맞지 않음</td><td>흔들림 안</td><td>맞지 않음</td><td>기준선에 따라 다름</td></tr>
+      <tr><td><strong>의심할 가정</strong></td><td>독립인 작은 흔들림, 끝없는 꼬리</td><td>모두가 답한다</td><td>서로 따로 고른다</td><td>"고르다"의 잣대</td></tr>
+    </tbody>
+  </table></div>
+  <p>세 분포에 되풀이해서 나온 말이 <strong>독립</strong>입니다. 문항은 같은 실력을 나누어 갖고, 응답자는 아무나 답하지 않고, 로또를 사는 사람은 비슷한 번호를 고릅니다. 분포는 독립인 세계를 보여 주고, 뉴스는 대개 독립이 깨진 곳에서 나옵니다.</p>
+  <p>카이제곱분포는 나머지 셋과 자리가 다릅니다. 앞의 셋은 <strong>자료</strong>가 어떻게 흩어지는지를 말하고, 카이제곱분포는 자료와 기준의 <strong>어긋남</strong>이 우연히 어느 정도까지 생기는지를 말합니다.</p>
+</section>
+
+<!-- ======================= 07 ======================= -->
+<section class="panel" id="withr">
+  <div class="sec-head"><span class="sec-num">07</span><h2>R로 확인하기</h2></div>
+  <p>본문의 숫자를 R로 다시 구합니다. 수능 자료는 아래 파일을 받아 작업 폴더의 data 폴더에 넣습니다. 작업환경이 없다면 <a href="VScode-R-languageserver.html">VS Code에서 R 실행하기</a>를 먼저 보세요.</p>
+  <p><a class="dl-link" href="../downlodable/수능-2026-표준점수.csv" download>수능-2026-표준점수.csv 내려받기</a></p>
+  <div class="cb prompt"><span class="lang">프롬프트 · 네 기사의 숫자 확인</span><pre>뉴스 기사 네 편의 숫자를 확률분포로 확인하는 R 스크립트 scripts/news_four.R 을 써서 실행하고, 결과를 표와 짧은 문장으로 설명해 줘.
+
+1. data/수능-2026-표준점수.csv 에는 국어와 수학의 표준점수마다 몇 명인지 들어 있다. 국어 133점 이상과 147점 이상, 수학 128점 이상과 139점 이상의 실제 비율을 구하고, 평균 100, 표준편차 20인 정규분포라면 몇 퍼센트인지 연속성 보정을 해서 나란히 보여 준다. 실제 인원은 막대로, 정규분포는 선으로 겹친 그림을 국어와 수학 두 칸으로 그려 output 폴더에 가로 6인치, 세로 5인치, 300dpi 의 PNG 로 저장한다. 한글 글꼴은 showtext 로 Noto Sans KR 을 쓴다.
+2. 1,000명을 조사했을 때 95% 신뢰수준의 최대 표본오차를 구한다. 참값이 40%일 때 410명 이상이 긍정이라 답할 확률을 이항분포로 구한다. 두 번의 조사에서 나온 40%와 41%의 차이, 한 번의 조사에서 나온 긍정 41%와 부정 50%의 차이가 각각 표준오차의 몇 배인지 구한다.
+3. 로또가 1억 1천만 게임 팔렸고 1등 확률은 45개 가운데 6개를 모두 맞힐 확률이다. 1등 게임 수가 포아송분포를 따른다면 평균은 얼마이고 63게임 이상일 확률은 얼마인가. 자동이 66.4%, 수동이 29.6%라면 자동 11게임 이상과 수동 52게임 이상의 확률은 각각 얼마인가.
+4. 프로게이머 15,065명의 출생 분기는 1분기 3,615명, 2분기 3,715명, 3분기 3,910명, 4분기 3,825명이다. 네 분기가 똑같다는 기준선과 분기의 날수에 비례한다는 기준선으로 각각 카이제곱 적합도 검정을 하고 결론이 어떻게 다른지 설명한다.</pre></div>
+  <details class="fold"><summary>R 코드와 출력 보기</summary>
+    <div class="cb r"><span class="lang">R · scripts/news_four.R</span><pre># 뉴스로 읽는 네 분포: 기사의 숫자를 분포로 다시 읽는다
+library(ggplot2)
+library(showtext)
+font_add_google("Noto Sans KR")
+showtext_auto()
+showtext_opts(dpi = 300)
+dir.create("output", showWarnings = FALSE)
+
+# 1. 정규분포: 수능 표준점수 (평균 100, 표준편차 20)
+scores &lt;- read.csv("data/수능-2026-표준점수.csv", fileEncoding = "UTF-8-BOM")
+tail_share &lt;- function(area, cut) {
+  d &lt;- scores[scores$영역 == area, ]
+  c(actual = sum(d$인원[d$표준점수 &gt;= cut]) / sum(d$인원),
+    normal = pnorm(cut - 0.5, 100, 20, lower.tail = FALSE))
+}
+round(100 * rbind(국어133 = tail_share("국어", 133),
+                  국어147 = tail_share("국어", 147),
+                  수학128 = tail_share("수학", 128),
+                  수학139 = tail_share("수학", 139)), 2)
+
+p &lt;- ggplot(scores, aes(표준점수, 인원)) +
+  geom_col(fill = "#0ea968", width = 1) +
+  geom_line(aes(y = ave(인원, 영역, FUN = sum) * dnorm(표준점수, 100, 20))) +
+  facet_wrap(~영역, ncol = 1) +
+  labs(x = "표준점수", y = "인원(명)", title = "막대는 실제 인원, 선은 정규분포") +
+  theme_minimal(base_family = "Noto Sans KR")
+ggsave("output/suneung_normal.png", p, width = 6, height = 5, dpi = 300)
+
+# 2. 이항분포: 1,000명 가운데 긍정 응답
+1.96 * sqrt(0.5 * 0.5 / 1000)                                   # 표본오차
+pbinom(409, size = 1000, prob = 0.4, lower.tail = FALSE)        # 참값 40%일 때 410명 이상
+0.01 / sqrt(0.40 * 0.60 / 1000 + 0.41 * 0.59 / 1000)            # 두 주의 차이
+0.09 / sqrt((0.41 + 0.50 - (0.41 - 0.50)^2) / 1000)             # 한 조사 안의 차이
+
+# 3. 포아송분포: 로또 1등
+lambda &lt;- 110000000 / choose(45, 6)
+lambda
+ppois(62, lambda, lower.tail = FALSE)                           # 63명 이상
+share &lt;- c(자동 = 0.664, 수동 = 0.296)
+winners &lt;- c(자동 = 11, 수동 = 52)
+ppois(winners - 1, lambda * share, lower.tail = FALSE)
+
+# 4. 카이제곱분포: 프로게이머 15,065명의 출생 분기
+births &lt;- c(Q1 = 3615, Q2 = 3715, Q3 = 3910, Q4 = 3825)
+chisq.test(births)                                              # 네 분기가 같다
+chisq.test(births, p = c(90, 91, 92, 92) / 365)                 # 날수에 비례한다</pre></div>
+    <div class="cb"><span class="lang">출력</span><pre>        actual normal
+국어133   4.67   5.21
+국어147   0.05   1.00
+수학128   4.62   8.46
+수학139   0.17   2.71
+[1] 0.03099032        # 표본오차
+[1] 0.2694313         # 참값 40%일 때 410명 이상
+[1] 0.4555348         # 두 주의 차이 ÷ 표준오차
+[1] 2.996838          # 긍정과 부정의 차이 ÷ 표준오차
+[1] 13.50512          # λ
+[1] 1.450197e-22      # 63게임 이상
+        자동         수동 
+2.901529e-01 4.834406e-39 
+
+	Chi-squared test for given probabilities
+
+data:  births
+X-squared = 13.175, df = 3, p-value = 0.004274
+
+
+	Chi-squared test for given probabilities
+
+data:  births
+X-squared = 6.6737, df = 3, p-value = 0.08306</pre></div>
+    <p class="note">R 4.6.0에서 실행한 결과이며, 설명(#)은 덧붙인 것입니다.</p>
+  </details>
+  <h3>무엇을 확인하나</h3>
+  <ul>
+    <li>국어 133점 이상은 실제 4.67%와 정규분포 5.21%로 비슷하고, 147점 이상은 0.05%와 1.00%로 다르다고 말하는가.</li>
+    <li>두 주의 차이는 표준오차의 0.46배, 긍정과 부정의 차이는 3.0배로 나오는가. 두 비교의 계산법을 구분했는가.</li>
+    <li>로또의 평균이 13.5이고, 자동 11게임 이상은 29%로 흔하지만 수동 52게임 이상은 거의 0이라고 말하는가.</li>
+    <li>생일 검정에서 기준선에 따라 <i>p</i>값이 0.004와 0.083으로 갈리는 것을 짚는가.</li>
+  </ul>
+</section>
+
+<!-- ======================= 08 ======================= -->
+<section class="panel" id="yours">
+  <div class="sec-head"><span class="sec-num">08</span><h2>다른 뉴스로 해 보기</h2></div>
+  <p>이 절에는 답을 싣지 않습니다. 정답을 맞히는 것보다 <strong>어느 분포를 기준으로 삼을지, 가정을 바꾸면 무엇이 달라지는지</strong> 직접 겪어 보는 것이 목적입니다. 코딩 에이전트가 처음 내놓은 분석에 갇히지 말고, 다른 기준선이나 다른 나누기를 물어보세요.</p>
+  <h3>① 서울의 사망 교통사고</h3>
+  <p><a href="../downlodable/서울-사망교통사고-2025.csv" download>서울-사망교통사고-2025.csv</a>에는 2025년 서울에서 난 사망 교통사고가 한 줄에 한 건씩 들어 있습니다.</p>
+  <div class="cb prompt"><span class="lang">프롬프트 · 자치구와 달</span><pre>data/서울-사망교통사고-2025.csv 로 다음을 R 로 분석해 줘.
+1. 자치구마다 사망 교통사고가 몇 건인지 세어, 평균과 분산을 견주고 평균이 같은 포아송분포와 겹쳐 그려 줘.
+2. 달마다 몇 건인지 세어, 달의 날수를 기준선으로 카이제곱 적합도 검정을 해 줘. 가장 많은 달만 골라 "사고 급증"이라고 제목을 붙여도 되는지 네 의견과 근거를 적어 줘.
+3. 네가 쓴 분포의 가정을 모두 적고, 이 자료에서 깨졌을 법한 것을 짚어 줘.</pre></div>
+  <p><strong>확인할 질문.</strong> 자치구는 인구도 도로도 다른데 하나의 λ로 보아도 될까? 기준선을 날수에서 "열두 달이 똑같다"로 바꾸면 결론이 달라지는가? 사고 건수 대신 사망자 수를 세면 어느 가정이 먼저 깨질까?</p>
+  <h3>② 다른 기사 고르기</h3>
+  <div class="scroll"><table style="min-width:520px">
+    <thead><tr><th>기사</th><th>생각해 볼 질문</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://www.etoday.co.kr/news/view/2519035" target="_blank" rel="noopener noreferrer">300mL 우유에 291mL만⋯'오차 악용' 정량표시제 손본다</a> (이투데이, 2025. 10. 28.)</td><td>우연한 측정오차라면 용량은 어디를 가운데로 흩어져야 하는가? 어떤 분포를 기준으로 삼을까?</td></tr>
+      <tr><td><a href="https://www.newsis.com/view/NISX20240103_0002579253" target="_blank" rel="noopener noreferrer">'메이플' 아이템 확률조작 넥슨 116억 과징금</a> (뉴시스, 2024. 1. 3.)</td><td>성공 확률이 1.8%에서 1%로 낮아졌다면, 이용자가 몇 번 시도해야 변화를 알아챌 수 있을까?</td></tr>
+      <tr><td><a href="https://www.iflscience.com/are-plane-crashes-becoming-more-frequent-78231" target="_blank" rel="noopener noreferrer">Are Plane Crashes Becoming More Frequent?</a> (IFLScience, 2025. 2. 27.)</td><td>사고가 아무 때나 일어나도 몰려 보일 수 있는가? 사고의 간격을 무엇과 견주어야 할까?</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cb prompt"><span class="lang">프롬프트 · 기사 하나를 네 단계로</span><pre>아래 기사를 네 단계로 나누어 읽어 줘. 기사에 없는 숫자는 지어내지 말고 "기사에 없음"이라고 적어 줘.
+1. 기사: 기사에 적힌 숫자만 옮긴다. 무엇을 재거나 세었는지 적는다.
+2. 가정: 정규, 이항, 포아송, 카이제곱 가운데 어느 분포가 기준이 되는지 고르고, 그 분포가 나오기 위한 조건을 적는다. 고르지 않은 분포는 왜 아닌지도 적는다.
+3. 계산: 조건이 참이라면 나와야 할 값을 R 로 구해 기사의 숫자와 견준다.
+4. 깨진 가정: 어긋났다면 어느 조건을 의심할지, 확인하려면 어떤 자료가 더 필요한지 적는다.
+
+[여기에 기사 본문을 붙여 넣는다]</pre></div>
+  <p><strong>확인할 질문.</strong> 에이전트가 옮긴 숫자가 기사에 정말 있는가? 고른 분포를 바꾸어 다시 시키면 결론이 달라지는가? "조작"이나 "급증" 같은 말을 쓰려면 무엇이 더 필요한가?</p>
+</section>
+
+<!-- ======================= 09 ======================= -->
+<section class="panel" id="wrap">
+  <div class="sec-head"><span class="sec-num">09</span><h2>정리와 확인 문제</h2></div>
+  <div class="recap">
+    <p><strong>정규분포</strong> — 평균과 표준편차를 맞춘다고 종 모양이 되지는 않는다. 가운데보다 꼬리에서 먼저 어긋난다.</p>
+    <p><strong>이항분포</strong> — 지지율의 ±3.1은 무작위로 뽑은 탓에 생기는 흔들림만 잰다. 두 조사의 비교와 한 조사 안의 비교는 계산이 다르다.</p>
+    <p><strong>포아송분포</strong> — 쏠림이 크면 산 방법처럼 나누어 본다. 확률이 작다는 것은 가정 가운데 하나가 틀렸다는 뜻이다.</p>
+    <p><strong>카이제곱분포</strong> — 무엇과 견주느냐, 곧 기준선이 결론을 정한다.</p>
+  </div>
+  <h3>스스로 확인하기</h3>
+  <ol>
+    <li>국어 점수가 평균 100, 표준편차 20인 정규분포라면 120점보다 높은 사람은 몇 퍼센트인가(연속성 보정 없이). 02절의 실험판에서 120점 이상의 실제 비율과 견주어라.</li>
+    <li>표본오차를 ±3.1%포인트에서 절반 정도로 줄이려면 몇 명을 조사해야 하는가.</li>
+    <li>어느 기사가 "응답률이 5%인 조사이지만 2,000명이 답했으므로 믿을 만하다"고 썼다. 무엇이 빠졌는가.</li>
+    <li>로또 한 회차의 1등이 30게임이었다. λ가 13.5인 포아송분포에서 30 이상일 확률은 0.00007이다. 곧바로 조작이라고 할 수 없는 까닭을 04절의 방법으로 설명하라.</li>
+    <li>어느 학교의 동아리 회원을 조사했더니 "요일별 출석이 고르지 않다(\(p<0.05\))"고 한다. 이 말을 믿기 전에 기준선에 대해 무엇을 물어야 하는가.</li>
+  </ol>
+  <details class="fold"><summary>풀이 보기</summary>
+    <ol>
+      <li>\(z=1\)이므로 약 15.9%. 실제 120점 이상은 19.4%로 정규분포보다 많다. 가운데 쪽 어깨가 넓기 때문이다(연속성 보정을 하면 정규분포의 값은 16.5%).</li>
+      <li>표본오차는 \(\sqrt{n}\)에 반비례하므로 사람 수를 네 배로 늘려야 한다. 약 4,000명이다.</li>
+      <li>사람 수는 무작위로 뽑은 탓에 생기는 흔들림만 줄인다(±2.2%포인트). 답하지 않은 95%가 다르게 생각한다면 그 차이는 사람 수를 늘려도 줄지 않는다.</li>
+      <li>그 확률은 "모두가 서로 따로, 고르게 번호를 골랐다"는 가정에서 나온 값이다. 자동과 수동으로 나누어 수동에만 쏠렸는지 본다. 사람이 고른 번호가 겹쳤다면 추첨이 공정해도 1등이 많아진다.</li>
+      <li>기대 인원을 어떻게 정했는가. 요일마다 모임 횟수나 올 수 있는 사람 수가 다르다면 "모든 요일이 똑같다"는 기준선이 틀렸을 수 있다. 사람 수가 많아 작은 차이가 잡힌 것은 아닌지도 본다.</li>
+    </ol>
+  </details>
+  <h3>다음 걸음</h3>
+  <ul>
+    <li><a href="analysis-traps-three-paradoxes.html">데이터로 세상을 읽을 때 조심할 것들</a> — 분포 말고도 기사를 잘못 읽게 하는 함정.</li>
+    <li><a href="survivorship-bias-conditional-probability.html">살아남은 것만 보면</a> — 답한 사람, 남은 사람만 볼 때 생기는 일.</li>
+    <li><a href="../statistics/point-estimation-confidence-interval.html">점추정과 신뢰구간</a> — ±3.1을 더 정확히 읽는 법.</li>
+    <li><a href="../statistics/categorical-test-with-r.html">범주형 자료의 가설검정</a> — 카이제곱검정을 R로 깊이 다루기.</li>
+  </ul>
+</section>
+
+<footer>
+  <p><strong>자료의 출처.</strong> 수능: 한국교육과정평가원·교육부, 2026학년도 대학수학능력시험 채점 결과의 <a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156733221" target="_blank" rel="noopener noreferrer">영역/과목별 표준점수 도수분포</a>(공공누리 제1유형)에서 국어와 수학의 점수별 인원. 생일: Kang, J. (2026), No relative age effect in professional esports: a cross-national test of selection mechanisms, <i>Frontiers in Psychology</i>, 17, doi:10.3389/fpsyg.2026.1829930. 나머지 기사는 본문의 링크.</p>
+  <p>기사의 내용은 필요한 숫자만 요약했습니다. 인용한 숫자는 보도된 값이며, 조작이나 잘못을 가리는 판단이 아니라 분포를 읽는 예로 썼습니다.</p>
+</footer>
+</main>
+
+<script src="../assets/data/suneung-2026.js"></script>
+<script>
+/* 이 쪽의 위젯: 수능 점수와 정규분포, 지지율의 이항분포, 로또 1등의 포아송분포, 생일의 카이제곱 검정.
+   난수는 쓰지 않는다. 막대는 실제로 센 값이거나 분포의 식으로 계산한 값이다. */
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+
+  /* ---------- 도우미 ---------- */
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function txt(parent, x, y, s, attrs) { const e = el("text", Object.assign({ x, y, "text-anchor": "middle" }, attrs || {}), parent); e.textContent = s; return e; }
+  const clear = n => { while (n.firstChild) n.removeChild(n.firstChild); };
+  const num = (v, d = 0) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const signed = (v, d = 0) => (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v), d);
+  const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+  const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  /* 아주 작은 확률은 10의 거듭제곱으로 */
+  const prob = v => v >= 1e-3 ? pct(v, 1) : "약 10" + String(Math.round(Math.log10(v))).split("").map(c => SUP[c]).join("");
+  const outs = (id, items) => { $(id).innerHTML = items.map(i => `<div><span class="k">${i[0]}</span><span class="v${i[2] ? " hl" : ""}">${i[1]}</span></div>`).join(""); };
+  function segment(id, labels, on) {
+    const box = $(id);
+    labels.forEach((s, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost"; b.textContent = s; b.setAttribute("aria-pressed", String(i === 0)); b.addEventListener("click", () => { [...box.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); on(i); }); box.appendChild(b); });
+  }
+  function rect(g, x, y, w, h, cls, tip) { const r = el("rect", { x, y, width: w, height: Math.max(0, h), class: cls }, g); if (tip) r.dataset.tip = tip; return r; }
+  function niceStep(max) { const e = Math.pow(10, Math.floor(Math.log10(max / 4))), m = max / 4 / e; return (m > 5 ? 10 : m > 2 ? 5 : m > 1 ? 2 : 1) * e; }
+  function yAxis(g, o, max, fmt) {
+    const st = niceStep(max);
+    for (let v = 0; v <= max + 1e-9; v += st) { const y = o.y0 - v / max * o.h; if (v > 0) el("line", { x1: o.l, x2: o.r, y1: y, y2: y, class: "grid" }, g); txt(g, o.l - 8, y + 4, v === 0 ? "0" : fmt(v), { "text-anchor": "end" }); }
+  }
+
+  /* ---------- 분포 ---------- */
+  const LF = [0]; for (let i = 1; i <= 2000; i++) LF[i] = LF[i - 1] + Math.log(i);
+  const dbinom = (k, n, p) => k < 0 || k > n ? 0 : Math.exp(LF[n] - LF[k] - LF[n - k] + k * Math.log(p) + (n - k) * Math.log1p(-p));
+  const dpois = (k, l) => Math.exp(k * Math.log(l) - l - LF[k]);
+  const dnorm = (x, m, s) => Math.exp(-(((x - m) / s) ** 2) / 2) / (s * Math.sqrt(2 * Math.PI));
+  function pnorm(z) { if (z < -9) return 0; if (z > 9) return 1; const n = 600, a = Math.abs(z), h = a / n; let s = (dnorm(0, 0, 1) + dnorm(a, 0, 1)) / 2; for (let i = 1; i < n; i++) s += dnorm(i * h, 0, 1); return z >= 0 ? 0.5 + s * h : 0.5 - s * h; }
+  const dchi3 = x => x <= 0 ? 0 : Math.sqrt(x) * Math.exp(-x / 2) / Math.sqrt(2 * Math.PI);
+  /* 자유도 3: 위쪽 확률 = 2(1 − Φ(√x)) + √(2x/π) e^(−x/2) */
+  const chi3Upper = x => 2 * (1 - pnorm(Math.sqrt(x))) + Math.sqrt(2 * x / Math.PI) * Math.exp(-x / 2);
+
+  /* ---------- 풍선 ---------- */
+  const tip = document.createElement("div"); tip.className = "dtip"; tip.hidden = true; document.body.appendChild(tip);
+  document.addEventListener("pointermove", ev => {
+    const t = ev.target.closest && ev.target.closest("[data-tip]");
+    if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.dataset.tip; tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, ev.clientX + 12)) + "px";
+    tip.style.top = (ev.clientY - h - 12 < 6 ? ev.clientY + 16 : ev.clientY - h - 12) + "px";
+  });
+  document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+  /* ---------- 02 수능 ---------- */
+  (() => {
+    const svg = $("sn-svg"), L = 64, R = 628, Y0 = 256, H = 228, lo = 40, hi = 160;
+    const sets = [["국어", SUNEUNG26.kor, 133, 147, 12000], ["수학", SUNEUNG26.math, 128, 139, 30000]]; let cur = 0;
+    const X = s => L + (s - lo) / (hi - lo) * (R - L), w = (R - L) / (hi - lo);
+    function draw() {
+      const [name, data, , top, MAX] = sets[cur], cut = +$("sn-c").value, N = data.reduce((a, d) => a + d[1], 0);
+      $("sn-cv").textContent = cut + "점"; clear(svg);
+      yAxis(svg, { l: L, r: R, y0: Y0, h: H }, MAX, v => num(v));
+      data.forEach(([s, c]) => rect(svg, X(s - .5) + .4, Y0 - c / MAX * H, w - .8, c / MAX * H, "b-obs" + (s >= cut ? "" : " dim"), `${name} ${s}점\n${num(c)}명 (${pct(c / N, 2)})`));
+      let d = ""; for (let s = lo; s <= hi; s += .5) d += (d ? "L" : "M") + X(s).toFixed(1) + "," + (Y0 - N * dnorm(s, 100, 20) / MAX * H).toFixed(1);
+      el("path", { d, class: "curve" }, svg);
+      el("line", { x1: L, x2: R, y1: Y0, y2: Y0, class: "axis" }, svg);
+      el("line", { x1: X(cut - .5), x2: X(cut - .5), y1: 20, y2: Y0, class: "mark" }, svg);
+      for (let s = 40; s <= 160; s += 20) txt(svg, X(s), Y0 + 18, s);
+      txt(svg, (L + R) / 2, Y0 + 38, `${name} 표준점수`, { class: "sub" });
+      txt(svg, 8, 14, "인원(명)", { class: "sub", "text-anchor": "start" });
+      const act = data.reduce((a, x) => a + (x[0] >= cut ? x[1] : 0), 0), nor = 1 - pnorm((cut - .5 - 100) / 20);
+      outs("sn-out", [["z", ((cut - .5 - 100) / 20).toFixed(3)], ["정규분포라면", `${pct(nor, 2)} (약 ${num(Math.round(N * nor))}명)`], ["실제", `${pct(act / N, 2)} (${num(act)}명)`, true], ["최고점", top + "점"]]);
+    }
+    segment("sn-seg", sets.map(s => s[0]), i => { cur = i; $("sn-c").max = sets[i][3]; $("sn-c").value = sets[i][2]; draw(); });
+    $("sn-c").addEventListener("input", draw); draw();
+  })();
+
+  /* ---------- 03 지지율 ---------- */
+  (() => {
+    const svg = $("pl-svg"), L = 52, R = 628, Y0 = 226, H = 200, lo = .2, hi = .6, X = v => L + (v - lo) / (hi - lo) * (R - L), AT = .41;
+    function draw() {
+      const p = +$("pl-p").value / 100, n = +$("pl-n").value, sd = Math.sqrt(p * (1 - p) / n);
+      $("pl-pv").textContent = (p * 100).toFixed(1) + "%"; $("pl-nv").textContent = num(n) + "명"; clear(svg);
+      const max = dbinom(Math.round(n * p), n, p) * 1.12, bw = (R - L) / (hi - lo) / n, gap = bw > 3 ? 1 : 0, need = Math.ceil(AT * n - 1e-9);
+      yAxis(svg, { l: L, r: R, y0: Y0, h: H }, max, v => pct(v, max < .04 ? 1 : 0));
+      let up = 0;
+      for (let k = 0; k <= n; k++) {
+        const q = dbinom(k, n, p); if (k >= need) up += q;
+        if (q < max / 2000 || k / n < lo || k / n > hi) continue;
+        rect(svg, X(k / n) - bw / 2 + gap / 2, Y0 - q / max * H, Math.max(.6, bw - gap), q / max * H, "b-bin" + (k >= need ? "" : " dim"), `${num(k)}명 (${pct(k / n)})\n확률 ${pct(q, 2)}`);
+      }
+      el("line", { x1: L, x2: R, y1: Y0, y2: Y0, class: "axis" }, svg);
+      for (let v = 20; v <= 60; v += 5) txt(svg, X(v / 100), Y0 + 18, v + "%");
+      txt(svg, (L + R) / 2, Y0 + 38, "조사에서 나온 긍정 비율", { class: "sub" });
+      el("line", { x1: X(AT), x2: X(AT), y1: 14, y2: Y0, class: "mark" }, svg);
+      txt(svg, X(AT) + 6, 22, "기사의 41%", { class: "lbl", "text-anchor": "start" });
+      outs("pl-out", [["표준편차", (sd * 100).toFixed(2) + "%p"], ["95% 신뢰수준의 최대 표본오차", "±" + (196 * Math.sqrt(.25 / n)).toFixed(1) + "%p"], ["41% 이상 나올 확률", up < 1e-3 ? "0.1% 미만" : up > .999 ? "99.9% 이상" : pct(up), true]]);
+    }
+    $("pl-p").addEventListener("input", draw); $("pl-n").addEventListener("input", draw); draw();
+  })();
+
+  /* ---------- 04 로또 ---------- */
+  (() => {
+    const svg = $("lt-svg"), L = 52, R = 628, Y0 = 226, H = 196, K = 68, lam = 110000000 / 8145060;
+    const sets = [["전체", lam, 63], ["자동", lam * .664, 11], ["수동", lam * .296, 52]]; let cur = 0;
+    const cw = (R - L) / (K + 1), X = k => L + (k + .5) * cw;
+    function draw() {
+      const [name, l, obs] = sets[cur]; clear(svg);
+      let max = 0, up = 0; for (let k = 0; k <= K; k++) max = Math.max(max, dpois(k, l)); max *= 1.12;
+      for (let k = obs; k <= 400; k++) up += dpois(k, l);
+      yAxis(svg, { l: L, r: R, y0: Y0, h: H }, max, v => pct(v, 0));
+      for (let k = 0; k <= K; k++) rect(svg, X(k) - cw / 2 + .8, Y0 - dpois(k, l) / max * H, cw - 1.6, dpois(k, l) / max * H, "b-poi" + (k >= obs ? "" : " dim"), `${k}게임\n확률 ${prob(dpois(k, l))}`);
+      el("line", { x1: L, x2: R, y1: Y0, y2: Y0, class: "axis" }, svg);
+      for (let k = 0; k <= K; k += 10) txt(svg, X(k), Y0 + 18, k);
+      txt(svg, (L + R) / 2, Y0 + 38, `${name} 1등 게임 수`, { class: "sub" });
+      el("line", { x1: X(obs), x2: X(obs), y1: 14, y2: Y0, class: "mark" }, svg);
+      txt(svg, X(obs) + (obs > 40 ? -6 : 6), 22, `실제 ${obs}`, { class: "lbl", "text-anchor": obs > 40 ? "end" : "start" });
+      outs("lt-out", [["λ (기대)", num(l, 1)], ["표준편차 √λ", num(Math.sqrt(l), 1)], ["실제", obs, true], [`${obs} 이상일 확률`, prob(up), true]]);
+    }
+    segment("lt-seg", sets.map(s => s[0]), i => { cur = i; draw(); }); draw();
+  })();
+
+  /* ---------- 05 생일 ---------- */
+  (() => {
+    const svg = $("bd-svg"), O = [3615, 3715, 3910, 3825], N = 15065, Q = ["1~3월", "4~6월", "7~9월", "10~12월"];
+    const days = [90, 91, 92, 92], ratio = [1.006, 1, .985, 1.01];
+    const stat = E => O.reduce((a, o, i) => a + (o - E[i]) ** 2 / E[i], 0);
+    const eq = O.map(() => N / 4), dy = days.map(d => N * d / 365), se = O.map((o, i) => o / ratio[i]);
+    const sets = [
+      ["네 분기가 똑같다", eq, stat(eq), "기대 인원은 모두 15,065 ÷ 4 = 3,766.25명입니다."],
+      ["날수에 비례", dy, stat(dy), "기대 인원은 15,065명을 90 : 91 : 92 : 92로 나눈 값입니다."],
+      ["실제 출생의 계절성", se, 1.38, "카이제곱 값은 논문에 실린 1.38입니다. 논문은 기대 인원을 숫자로 싣지 않아, 그림의 차이는 논문이 밝힌 관찰 ÷ 기대의 비(1.006, 1.000, 0.985, 1.010)에서 되짚은 어림값입니다. 논문은 미국과 한국의 월별 출생 비율을 평균해 기준선으로 썼습니다."]
+    ];
+    let cur = 0;
+    const L = 60, R = 628, mid = 92, S = 160, half = 62, cw = (R - L) / 4, Y0 = 356, H = 140, XM = 20, X = x => L + x / XM * (R - L);
+    function draw() {
+      const [, E, x2, cap] = sets[cur]; clear(svg);
+      txt(svg, 8, 14, "관찰 − 기대(명)", { class: "sub", "text-anchor": "start" });
+      [-150, -75, 0, 75, 150].forEach(v => { const y = mid - v / S * half; el("line", { x1: L, x2: R, y1: y, y2: y, class: v ? "grid" : "axis" }, svg); txt(svg, L - 8, y + 4, signed(v), { "text-anchor": "end" }); });
+      O.forEach((o, i) => {
+        const d = o - E[i], h = Math.abs(d) / S * half, cx = L + cw * (i + .5);
+        rect(svg, cx - 34, d >= 0 ? mid - h : mid, 68, h, d >= 0 ? "b-up" : "b-dn", `${Q[i]}\n관찰 ${num(o)}명, 기대 ${num(E[i])}명`);
+        txt(svg, cx, d >= 0 ? mid - h - 5 : mid + h + 14, signed(Math.round(d)), { class: "lbl" });
+        txt(svg, cx, 184, Q[i], { class: "sub" });
+      });
+      const top = .27, Y = v => Y0 - v / top * H; let d = "";
+      for (let x = 0; x <= XM; x += .1) d += (d ? "L" : "M") + X(x).toFixed(1) + "," + Y(dchi3(x)).toFixed(1);
+      let a = `M${X(x2)},${Y0}`; for (let x = x2; x <= XM + 1e-9; x += .1) a += `L${X(x).toFixed(1)},${Y(dchi3(x)).toFixed(1)}`;
+      el("path", { d: a + `L${X(XM)},${Y0}Z`, class: "area" }, svg); el("path", { d, class: "curve chi" }, svg);
+      el("line", { x1: L, x2: R, y1: Y0, y2: Y0, class: "axis" }, svg);
+      for (let x = 0; x <= XM; x += 5) txt(svg, X(x), Y0 + 18, x);
+      txt(svg, (L + R) / 2, Y0 + 38, "카이제곱 값 (자유도 3)", { class: "sub" });
+      el("line", { x1: X(7.815), x2: X(7.815), y1: 270, y2: Y0, class: "grid", style: "stroke:#8a94ad" }, svg); txt(svg, X(7.815), 262, "5% 기준선 7.81");
+      el("line", { x1: X(x2), x2: X(x2), y1: 226, y2: Y0, class: "mark" }, svg); txt(svg, X(x2) + 6, 232, "χ² = " + x2.toFixed(2), { class: "lbl", "text-anchor": "start" });
+      outs("bd-out", [["χ²(3)", x2.toFixed(2), true], ["p값 (보라색 넓이)", (cur === 2 ? 0.711 : chi3Upper(x2)).toFixed(3), true], ["5% 기준선", x2 > 7.815 ? "넘음" : "넘지 않음"]]);
+      $("bd-cap").textContent = cap;
+    }
+    segment("bd-seg", sets.map(s => s[0]), i => { cur = i; draw(); }); draw();
+  })();
+
+  /* ---------- 코드 상자 복사 버튼 ---------- */
+  document.querySelectorAll(".cb.r, .cb.prompt").forEach(box => {
+    const pre = box.querySelector("pre"), b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "복사";
+    b.addEventListener("click", () => { if (navigator.clipboard) navigator.clipboard.writeText(pre.textContent).then(() => { b.textContent = "복사됨"; setTimeout(() => { b.textContent = "복사"; }, 1400); }, () => {}); });
+    box.appendChild(b);
+  });
+
+  /* ---------- 레일 목차 ---------- */
+  const links = [...document.querySelectorAll("#rail-nav a")];
+  const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + en.target.id)); }), { rootMargin: "-25% 0px -65% 0px" });
+  links.forEach((l, i) => { const t = document.querySelector(l.getAttribute("href")); if (t) spy.observe(t); if (i === 0) l.classList.add("on"); });
+})();
+</script>
+</body>
+</html>

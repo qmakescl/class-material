@@ -52,6 +52,11 @@
   .lab-body .figcap { font-size: 13.5px; color: var(--muted); }
   .lab-body .ctrls { margin-bottom: 0; }
   .lab .btn { font-size: 13.5px; padding: 7px 13px; }
+  /* 슬라이더 양옆의 − / + 단추 */
+  .stepper { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+  .stepper input[type=range] { flex: 0 1 220px; min-width: 60px; }
+  .lab .stepper .step { flex: none; width: 38px; height: 38px; padding: 0; font-size: 20px; font-weight: 700; line-height: 1; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .lab .stepper .step:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
   .lab .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .lab .seg { justify-self: start; align-self: flex-start; }
   .seg .btn { border: 0; border-right: 1px solid var(--line); border-radius: 0; }
@@ -66,6 +71,8 @@
 
   /* 그림: 좁은 화면에서는 옆으로 밀어 본다 */
   .plotwrap { overflow-x: auto; }
+  /* 표 안 수식의 숨은 MathML이 스크롤 상자 밖으로 새어 쪽이 넘치지 않게 한다 */
+  .scroll { position: relative; }
   .plot { display: block; width: 100%; min-width: 520px; height: auto; }
   .plot text { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
   .plot text.lbl { font-family: var(--sans); font-weight: 700; fill: var(--ink); font-size: 12.5px; }
@@ -89,6 +96,14 @@
   .legend i.dt { width: 10px; height: 10px; border-radius: 50%; vertical-align: 0; }
 
   .dtip { position: fixed; z-index: 70; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.5; border-radius: 6px; padding: 6px 10px; max-width: 260px; white-space: pre-line; }
+  /* 08 프로이센 군대: 군단 × 해 */
+  table.horse { width: auto; min-width: 100%; font-size: 13px; }
+  table.horse caption { caption-side: top; text-align: left; font-size: 13.5px; color: var(--muted); padding-bottom: 6px; }
+  table.horse th, table.horse td { padding: 4px 3px; text-align: center; font-family: var(--mono); font-size: 12.5px; border-bottom: 1px solid #e6ebf5; min-width: 30px; }
+  table.horse tbody th, table.horse tfoot th { font-weight: 700; color: var(--ink); text-align: left; padding-right: 8px; }
+  table.horse td.h0 { color: var(--muted); } table.horse td.h1 { background: #fdf0e6; } table.horse td.h2 { background: #f8d3b4; }
+  table.horse td.h3 { background: #efa76c; font-weight: 700; } table.horse td.h4 { background: #b9540f; color: #fff; font-weight: 700; }
+  table.horse .sum { font-weight: 700; color: var(--muted); }
   table.num td:not(:first-child), table.num th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
   table.num td:not(:first-child) { font-family: var(--mono); font-size: 14px; }
   main > footer { padding-top: 8px; color: var(--muted); font-size: 13.5px; display: grid; gap: 8px; }
@@ -135,7 +150,7 @@
   <p class="lede">키나 무게처럼 <strong>잰</strong> 데이터가 있고, 성공한 횟수나 사고 건수처럼 <strong>센</strong> 데이터가 있습니다. 센 데이터를 설명하는 대표 분포가 이항분포와 포아송분포입니다. 이 자료는 식을 외우기 전에 두 분포가 <strong>만들어지는 과정</strong>을 눈으로 따라갑니다. 그리고 이항분포가 한쪽으로는 정규분포에, 다른 쪽으로는 포아송분포에 다가가는 모습을 봅니다.</p>
   <dl class="facts">
     <div><dt>앞서 볼 자료</dt><dd>없어도 됩니다. 종 모양이 처음이라면 <a href="normal-error-regression-intro.html#bell">작은 흔들림이 쌓이면 종 모양이 된다</a>를 먼저 보면 04절이 쉽습니다.</dd></div>
-    <div><dt>쓰는 자료</dt><dd>웰던의 주사위, 작센의 가족, 러더퍼드와 가이거의 알파 입자, 런던의 비행폭탄, 프로이센 군대의 사고, 2025 KBO 홈런. 모두 실제로 센 값입니다.</dd></div>
+    <div><dt>쓰는 자료</dt><dd>웰던의 주사위, 작센의 가족, 러더퍼드와 가이거의 알파 입자, 런던의 비행폭탄, 프로이센 군대에서 말에 차여 숨진 군인, 2025 KBO 홈런. 모두 실제로 센 값입니다.</dd></div>
     <div><dt>이 자료를 마치면</dt><dd>두 분포가 어떤 조건에서 나오는지 말하고, 센 데이터를 보고 어느 분포를 쓸지 고르고, 맞지 않을 때 어떤 조건이 깨졌는지 짐작할 수 있습니다.</dd></div>
   </dl>
 </header>
@@ -223,6 +238,19 @@
     <li><strong>웰던, p = 0.3377.</strong> 확률을 자료에서 구한 값으로 바꾸면 치우침이 사라집니다. 카이제곱 통계량은 8.2(자유도 9, \(p\)값 0.52)입니다. 주사위는 공정하지 않았지만 <strong>이항분포와 어긋난다는 증거는 보이지 않습니다.</strong></li>
     <li><strong>작센의 가족, p = 0.519.</strong> 가운데가 모자라고 양 끝이 넘칩니다. 분산은 3.49로 이항분포의 3.00보다 큽니다. "모든 집에서 \(p\)가 같다" 또는 "아이들의 성별이 서로 독립이다"라는 조건이 맞지 않는다는 신호입니다. 자료만으로는 둘 중 무엇이 깨졌는지 가릴 수 없습니다.</li>
   </ul>
+  <h3 id="binomial-daily">일상에서 만나는 이항분포</h3>
+  <p>"<strong>정해진 횟수 가운데 몇 번</strong>"이라고 바꿔 말할 수 있으면 이항분포를 떠올려 볼 만합니다. 다만 \(p\)가 같고 서로 독립이라는 조건이 깨지기 쉬운 곳도 함께 보아야 합니다.</p>
+  <div class="scroll"><table class="parts">
+    <thead><tr><th>사례</th><th>시행 하나</th><th>성공 (세려는 쪽)</th><th>\(n\)과 \(p\)</th><th>조건이 깨지기 쉬운 곳</th></tr></thead>
+    <tbody>
+      <tr><td>시험 문제 찍기</td><td>문제 하나</td><td>맞힘</td><td>5지선다 10문제라면 10과 1/5</td><td>답을 몇 개라도 지울 수 있는 문제는 \(p\)가 커진다</td></tr>
+      <tr><td>여론조사</td><td>응답자 하나</td><td>찬성</td><td>응답자 수, 전체에서 찬성하는 비율</td><td>가족이나 친구끼리 함께 뽑히면 의견이 비슷해 독립이 아니다</td></tr>
+      <tr><td>불량품 검사</td><td>제품 하나</td><td>불량</td><td>한 상자에 든 개수, 불량률</td><td>기계가 고장 난 동안에는 불량이 몰려 나온다</td></tr>
+      <tr><td>식당 예약</td><td>예약 한 팀</td><td>오지 않음</td><td>그날의 예약 수, 오지 않을 확률</td><td>비가 오면 여러 팀이 함께 오지 않는다</td></tr>
+      <tr><td>약의 효과</td><td>환자 하나</td><td>나음</td><td>환자 수, 나을 확률</td><td>나이나 병의 정도에 따라 \(p\)가 다르다</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><p><strong>손으로 따져 보는 예.</strong> 5지선다 10문제를 모두 찍으면 평균 \(10\times\frac15=2\)개를 맞히고, 표준편차는 \(\sqrt{10\times\frac15\times\frac45}\approx1.26\)개입니다. 하나도 못 맞힐 확률은 \(0.8^{10}\approx0.107\)이고, 6개 이상 맞힐 확률은 약 0.006입니다. 한 문제에 10점이라면, 찍기만 해서 60점 이상을 받는 일은 천 명 가운데 여섯 명쯤에게 일어납니다.</p></div>
 </section>
 
 <!-- ======================= 04 ======================= -->
@@ -362,9 +390,55 @@
       <details><summary>표로 보기</summary><div class="scroll" id="fp-table"></div></details>
     </div>
   </div>
+  <h3 id="horsekick">프로이센 군대 자료는 무엇을 센 것인가</h3>
+  <p>프로이센 육군에서 <strong>말에 차여 숨진 군인의 수</strong>입니다. 다친 사람은 세지 않았습니다. 당시 군대는 많은 말을 길렀고, 말의 발길질에 목숨을 잃는 사고가 드물게 일어났습니다. 경제학자이자 통계학자인 보르트키에비치(Ladislaus von Bortkiewicz)는 프로이센의 공식 통계에서 1875년부터 1894년까지 20년의 기록을 모아, 1898년에 낸 책 《작은 수의 법칙》(<i>Das Gesetz der kleinen Zahlen</i>)에 실었습니다. 드문 일의 횟수가 포아송분포를 따른다는 것을 실제 자료로 널리 알린 예입니다.</p>
+  <ul>
+    <li><strong>한 칸이 무엇인가.</strong> 군단 하나의 1년입니다. 군단 14개를 20년 동안 보았으니 \(14\times20=280\)칸입니다. 숨진 사람은 모두 196명이고, 한 칸의 평균은 \(\lambda=196/280=0.7\)명입니다.</li>
+    <li><strong>왜 포아송분포를 떠올리나.</strong> 군단에는 군인이 많고, 한 사람이 그해에 말에 차여 숨질 확률은 아주 작습니다. 05절의 "\(n\)은 크고 \(p\)는 작다"와 같은 구조입니다. 군인이 몇 명인지, 확률이 얼마인지 몰라도 평균 0.7만 알면 됩니다.</li>
+  </ul>
+  <div class="scroll"><table class="horse">
+    <caption>군단과 해마다 말에 차여 숨진 군인 수 (1875~1894, 점은 0명)</caption>
+    <thead><tr><th scope="col">군단</th><th scope="col">’75</th><th scope="col">’76</th><th scope="col">’77</th><th scope="col">’78</th><th scope="col">’79</th><th scope="col">’80</th><th scope="col">’81</th><th scope="col">’82</th><th scope="col">’83</th><th scope="col">’84</th><th scope="col">’85</th><th scope="col">’86</th><th scope="col">’87</th><th scope="col">’88</th><th scope="col">’89</th><th scope="col">’90</th><th scope="col">’91</th><th scope="col">’92</th><th scope="col">’93</th><th scope="col">’94</th><th scope="col">합</th></tr></thead>
+    <tbody>
+      <tr class="out"><th scope="row">근위*</th><td class="h0">·</td><td class="h2">2</td><td class="h2">2</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h3">3</td><td class="h0">·</td><td class="h2">2</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="sum">16</td></tr>
+      <tr class="out"><th scope="row">I*</th><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h3">3</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h3">3</td><td class="h1">1</td><td class="h0">·</td><td class="sum">16</td></tr>
+      <tr><th scope="row">II</th><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h0">·</td><td class="sum">12</td></tr>
+      <tr><th scope="row">III</th><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h2">2</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h2">2</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="sum">12</td></tr>
+      <tr><th scope="row">IV</th><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="sum">8</td></tr>
+      <tr><th scope="row">V</th><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="sum">11</td></tr>
+      <tr class="out"><th scope="row">VI*</th><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h2">2</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h3">3</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h3">3</td><td class="h0">·</td><td class="h0">·</td><td class="sum">17</td></tr>
+      <tr><th scope="row">VII</th><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h1">1</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="sum">12</td></tr>
+      <tr><th scope="row">VIII</th><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="sum">7</td></tr>
+      <tr><th scope="row">IX</th><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h2">2</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h2">2</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="sum">13</td></tr>
+      <tr><th scope="row">X</th><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h2">2</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h1">1</td><td class="h3">3</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="sum">15</td></tr>
+      <tr class="out"><th scope="row">XI*</th><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h4">4</td><td class="h0">·</td><td class="h1">1</td><td class="h3">3</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h1">1</td><td class="h2">2</td><td class="h1">1</td><td class="h3">3</td><td class="h1">1</td><td class="h3">3</td><td class="h1">1</td><td class="sum">25</td></tr>
+      <tr><th scope="row">XIV</th><td class="h1">1</td><td class="h1">1</td><td class="h2">2</td><td class="h1">1</td><td class="h1">1</td><td class="h3">3</td><td class="h0">·</td><td class="h4">4</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h3">3</td><td class="h2">2</td><td class="h1">1</td><td class="h0">·</td><td class="h2">2</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="sum">24</td></tr>
+      <tr><th scope="row">XV</th><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h1">1</td><td class="h0">·</td><td class="h1">1</td><td class="h1">1</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h2">2</td><td class="h2">2</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="h0">·</td><td class="sum">8</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">합</th><td class="sum">3</td><td class="sum">5</td><td class="sum">7</td><td class="sum">9</td><td class="sum">10</td><td class="sum">18</td><td class="sum">6</td><td class="sum">14</td><td class="sum">11</td><td class="sum">9</td><td class="sum">5</td><td class="sum">11</td><td class="sum">15</td><td class="sum">6</td><td class="sum">11</td><td class="sum">17</td><td class="sum">12</td><td class="sum">15</td><td class="sum">8</td><td class="sum">4</td><td class="sum">196</td></tr>
+    </tfoot>
+  </table></div>
+  <p class="note">* 구성이 보통 군단과 꽤 달라 보르트키에비치가 따로 빼고도 계산한 네 군단입니다. 예를 들어 보통 군단의 기병 중대는 20개인데 근위 군단은 40개였습니다.</p>
+  <p>위 실험판의 막대는 이 표에서 0이 적힌 칸(144), 1이 적힌 칸(91), 2(32), 3(11), 4(2)를 센 것입니다. 포아송분포의 기대는 차례로 139.0, 97.3, 34.1, 7.9칸이고 4명 이상은 1.6칸입니다.</p>
+  <p>표를 처음 보면 4명이 숨진 1880년의 XI군단과 1882년의 XIV군단에 눈이 갑니다. 그 부대가 특별히 부주의했을까요? 그런데 사고가 아무 데서나 똑같은 정도로 일어나도 280칸 가운데 4명 이상인 칸이 <strong>평균 1.6칸은 나옵니다</strong>. 06절의 비행폭탄처럼, 몰린 칸이 있다는 것만으로는 특별한 원인이 있다고 말할 수 없습니다. 없다는 증거도 아닙니다. 실제로 20년 합계는 군단에 따라 7명에서 25명까지 다르고, 네 군단을 빼면 분산(0.608)이 평균(0.610)과 거의 같아집니다.</p>
   <h3>분산이 평균보다 클 때: 과대산포</h3>
   <p>KBO 홈런은 분산이 2.08로 평균 1.654의 1.26배입니다. 홈런이 하나도 없는 경기(160, 기대 137.7)와 5개 이상 나온 경기(34, 기대 19.3)가 모두 기대보다 많습니다. 이렇게 포아송분포보다 더 흩어진 것을 <strong>과대산포</strong>(overdispersion)라 합니다. 06절의 조건 (2), "일어나는 정도가 어디서나 같다"를 의심할 만합니다. 실제로 경기당 홈런은 홈 팀에 따라 두산 1.18개에서 삼성 2.46개까지 다릅니다. 다만 홈 팀별 평균의 차이가 만드는 분산은 0.16으로, 넘치는 분산 0.43의 일부만 설명합니다. 나머지에는 투수나 날씨처럼 경기마다 달라지는 다른 까닭이 있을 수 있지만, 이 집계만으로는 알 수 없습니다.</p>
   <div class="callout caution"><p><strong>맞지 않는 것도 정보입니다.</strong> 작센의 가족(03절)과 KBO 홈런은 모두 "확률이 어디서나 같다"는 조건을 의심하게 했습니다. 분포를 자료에 맞춰 보는 일은 맞는 것을 확인하려는 것만이 아니라, <strong>어느 조건이 깨졌는지 찾으려는 것</strong>이기도 합니다.</p></div>
+  <h3 id="poisson-daily">일상에서 만나는 포아송분포</h3>
+  <p>"<strong>정해진 시간이나 공간 안에서 몇 번</strong>"이라고 물을 수 있고, 안 일어난 횟수는 셀 수 없다면 포아송분포를 떠올려 볼 만합니다. 여기서도 어떤 조건이 깨지기 쉬운지 함께 봅니다.</p>
+  <div class="scroll"><table class="parts">
+    <thead><tr><th>사례</th><th>구간</th><th>세는 일</th><th>조건이 깨지기 쉬운 곳</th></tr></thead>
+    <tbody>
+      <tr><td>편의점 손님</td><td>10분</td><td>들어온 손님</td><td>일행이 함께 들어오면 독립이 아니다. 한 무리를 한 번으로 세면 나아진다</td></tr>
+      <tr><td>고객센터 전화</td><td>1시간</td><td>걸려 온 전화</td><td>시간대에 따라 \(\lambda\)가 다르다. 장애가 생기면 전화가 몰린다</td></tr>
+      <tr><td>응급실 환자</td><td>하루</td><td>실려 온 환자</td><td>큰 사고나 감염병이 있으면 여러 명이 함께 온다</td></tr>
+      <tr><td>교차로 사고</td><td>한 달</td><td>일어난 사고</td><td>눈이 오거나 공사를 하는 달은 \(\lambda\)가 다르다</td></tr>
+      <tr><td>도로의 파인 곳</td><td>도로 1km</td><td>파인 곳</td><td>오래된 구간과 새로 포장한 구간은 \(\lambda\)가 다르다</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><p><strong>손으로 따져 보는 예.</strong> 어느 편의점에 10분마다 평균 3명이 온다고 합시다(\(\lambda=3\)). 10분 동안 한 명도 오지 않을 확률은 \(e^{-3}\approx0.050\)이고, 6명 이상 몰려올 확률은 약 0.084입니다. 구간을 30분으로 늘리면 \(\lambda=9\)가 되어, 한 명도 오지 않을 확률은 \(e^{-9}\approx0.0001\)로 거의 없습니다.</p></div>
+  <div class="callout"><p><strong>같은 가게에서도 무엇을 세느냐에 따라 다릅니다.</strong> "한 시간 동안 온 손님 수"는 위쪽 끝이 없으니 포아송분포 쪽이고, "온 손님 50명 가운데 카드로 낸 사람 수"는 최대 50명이니 이항분포 쪽입니다.</p></div>
 </section>
 
 <!-- ======================= 09 ======================= -->
@@ -509,7 +583,7 @@ ggsave("output/alpha_poisson.png", p, width = 6, height = 3.8, dpi = 300)</pre><
 </section>
 
 <footer>
-  <p><strong>자료의 출처.</strong> 웰던의 주사위: Pearson, K. (1900), <i>Philosophical Magazine</i>, 50, 157–175 (R 패키지 vcd의 WeldonDice와 대조). 작센의 가족: Geissler의 자료(R 패키지 vcd의 Saxony). 알파 입자: Rutherford, E., Geiger, H. & Bateman, H. (1910), <i>Philosophical Magazine</i>, 20, 698–707. 비행폭탄: Clarke, R. D. (1946), An application of the Poisson distribution, <i>Journal of the Institute of Actuaries</i>, 72, 481. 프로이센 군대: von Bortkiewicz, L. (1898), <i>Das Gesetz der kleinen Zahlen</i>. 홈런: 2025 KBO, Hugging Face <a href="https://huggingface.co/datasets/slothman3878/kbo_playbyplay" target="_blank" rel="noopener noreferrer">slothman3878/kbo_playbyplay</a>(CC BY 4.0)에서 집계.</p>
+  <p><strong>자료의 출처.</strong> 웰던의 주사위: Pearson, K. (1900), <i>Philosophical Magazine</i>, 50, 157–175 (R 패키지 vcd의 WeldonDice와 대조). 작센의 가족: Geissler의 자료(R 패키지 vcd의 Saxony). 알파 입자: Rutherford, E., Geiger, H. & Bateman, H. (1910), <i>Philosophical Magazine</i>, 20, 698–707. 비행폭탄: Clarke, R. D. (1946), An application of the Poisson distribution, <i>Journal of the Institute of Actuaries</i>, 72, 481. 프로이센 군대: von Bortkiewicz, L. (1898), <i>Das Gesetz der kleinen Zahlen</i> (원문은 York 대학의 <a href="https://www.york.ac.uk/depts/maths/histstat/bortkiewicz.htm" target="_blank" rel="noopener noreferrer">histstat</a>, 군단·연도별 값은 R 패키지 vcd의 VonBort와 대조). 홈런: 2025 KBO, Hugging Face <a href="https://huggingface.co/datasets/slothman3878/kbo_playbyplay" target="_blank" rel="noopener noreferrer">slothman3878/kbo_playbyplay</a>(CC BY 4.0)에서 집계.</p>
 </footer>
 </main>
 
@@ -726,7 +800,7 @@ ggsave("output/alpha_poisson.png", p, width = 6, height = 3.8, dpi = 300)</pre><
     }
     ["nm-n", "nm-p"].forEach(i => $(i).addEventListener("input", draw));
     axb.forEach(b => b.addEventListener("click", () => { mode = b.dataset.nmx; press(axb, b); draw(); }));
-    document.querySelectorAll("[data-nmset]").forEach(b => b.addEventListener("click", () => { const [n, p] = b.dataset.nmset.split(","); $("nm-n").value = n; $("nm-p").value = p; draw(); }));
+    document.querySelectorAll("[data-nmset]").forEach(b => b.addEventListener("click", () => { const [n, p] = b.dataset.nmset.split(","); $("nm-n").value = n; $("nm-p").value = p; ["nm-n", "nm-p"].forEach(i => $(i).dispatchEvent(new Event("input"))); }));
     draw();
   })();
 
@@ -873,9 +947,38 @@ ggsave("output/alpha_poisson.png", p, width = 6, height = 3.8, dpi = 300)</pre><
   fitPlot("fp", [
     poiSet("알파 입자", [57, 203, 383, 525, 532, 408, 273, 139, 45, 27, 10, 4, 0, 1, 1], "구간의 수", "7.5초 동안 센 알파 입자의 수", "러더퍼드와 가이거가 7.5초 구간 2,608개에서 알파 입자 10,097개를 세었습니다(1910). 분산이 평균과 비슷합니다."),
     poiSet("비행폭탄", [229, 211, 93, 35, 7, 1], "칸의 수", "0.25km² 한 칸에 떨어진 비행폭탄의 수", "06절의 클라크(1946) 자료입니다. 5발 이상인 한 칸은 합계 537발에서 거꾸로 구하면 7발입니다. 분산은 그 값을 넣어 구했습니다.", true, 537 / 576, 0.96937),
-    poiSet("프로이센 군대", [144, 91, 32, 11, 2], "부대·연도의 수", "한 해 한 부대에서 말에 차여 숨진 사람 수", "보르트키에비치가 모은 14개 부대의 20년(1875~1894) 기록 280개입니다. 분산이 평균보다 조금 큽니다. 교과서에는 성격이 다른 부대 넷을 뺀 200개(평균 0.610, 분산 0.608)가 자주 실립니다. 어떤 자료를 뺐는지에 따라 맞는 정도가 달라진다는 점도 함께 보세요."),
+    poiSet("프로이센 군대", [144, 91, 32, 11, 2], "칸의 수 (군단 × 해)", "한 해 동안 한 군단에서 말에 차여 숨진 군인 수", "프로이센 군단 14개의 20년(1875~1894) 기록 280칸입니다. 분산이 평균보다 조금 큽니다. 교과서에는 구성이 다른 군단 넷을 뺀 200칸(평균 0.610, 분산 0.608)이 자주 실립니다. 어떤 자료를 뺐는지에 따라 맞는 정도가 달라진다는 점도 함께 보세요. 자료의 자세한 설명은 아래에 있습니다."),
     poiSet("KBO 홈런", window.KBO_HR.dist, "경기 수", "한 경기의 홈런 수(두 팀 합)", "2025 KBO 정규시즌 720경기입니다. 홈런이 없는 경기와 아주 많은 경기가 모두 기대보다 많습니다.")
   ], "d-poi", "l-poi");
+
+  /* ---------- 슬라이더 양옆의 − / + 단추 ----------
+     by 단위로 줄이고 늘린다. 값이 단위 사이에 있으면(λ = 1.6) 다음 단위의 값(1 또는 2)으로 맞춘다.
+     성공 확률은 정수 단위가 없어 1%(0.01)씩 바꾼다. 누르고 있으면 되풀이한다. */
+  [["en-n", 1, "시행 횟수 n"], ["nm-n", 1, "시행 횟수 n"], ["nm-p", .01, "성공 확률 p"], ["cc-k", 1, "k"], ["lm-l", 1, "λ"]].forEach(([id, by, name]) => {
+    const r = $(id), box = document.createElement("div"), lo = +r.min, hi = +r.max, unit = by === 1 ? "1" : "1%";
+    let wait = 0, rep = 0;
+    box.className = "stepper"; r.replaceWith(box);
+    const mk = (sign, text, label) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost step"; b.textContent = text; b.setAttribute("aria-label", label);
+      const go = () => {
+        const q = +r.value / by, next = sign > 0 ? Math.floor(q + 1e-6) + 1 : Math.ceil(q - 1e-6) - 1;
+        r.value = Math.min(hi, Math.max(lo, next * by)).toFixed(2);
+        r.dispatchEvent(new Event("input"));
+        if (b.disabled) stop();
+      };
+      b.addEventListener("pointerdown", ev => { if (ev.button !== 0 || b.disabled) return; stop(); go(); if (!b.disabled) wait = setTimeout(() => { rep = setInterval(go, 90); }, 450); });
+      ["pointerleave", "pointercancel"].forEach(n => b.addEventListener(n, stop));
+      b.addEventListener("contextmenu", ev => ev.preventDefault());
+      b.addEventListener("click", ev => { if (ev.detail === 0) go(); });      /* 키보드(Enter, Space) */
+      return b;
+    };
+    function stop() { clearTimeout(wait); clearInterval(rep); wait = rep = 0; }
+    ["pointerup", "blur"].forEach(n => window.addEventListener(n, stop));
+    const minus = mk(-1, "−", `${name} ${unit} 줄이기`), plus = mk(1, "+", `${name} ${unit} 늘리기`);
+    box.append(minus, r, plus);
+    const sync = () => { minus.disabled = +r.value <= lo + 1e-9; plus.disabled = +r.value >= hi - 1e-9; };
+    r.addEventListener("input", sync); sync();
+  });
 
   /* ---------- 코드 상자 복사 버튼 ---------- */
   document.querySelectorAll(".cb.r, .cb.prompt").forEach(box => {

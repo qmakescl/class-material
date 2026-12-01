@@ -52,7 +52,12 @@ hr("08 실측 자료")
 rg <- c(57, 203, 383, 525, 532, 408, 273, 139, 45, 27, 10, 4, 0, 1, 1); horse <- c(144, 91, 32, 11, 2)
 for (nm in c("rg", "v1", "horse", "kbo")) { s <- mv(get(nm)); cat(nm, s, " 분산/평균", s["var"] / s["mean"], "\n"); print(round(s["n"] * dpois(seq_along(get(nm)) - 1, s["mean"]), 1)) }
 print(mv(c(109, 65, 22, 3, 1)))
+cat("프로이센 기대 0~3명", round(280 * dpois(0:3, .7), 1), " 4명 이상", 280 * ppois(3, .7, lower.tail = FALSE), "\n")
 cat("KBO 5개 이상: 관찰", sum(kbo[6:10]), " 포아송", 720 * ppois(4, lam, lower.tail = FALSE), "\n")
+
+hr("03·08 일상 사례의 손계산 예")
+cat("찍기 10문제: 평균", 10 * .2, " sd", sqrt(10 * .2 * .8), " P(0)", dbinom(0, 10, .2), " P(X>=6)", pbinom(5, 10, .2, lower.tail = FALSE), "\n")
+cat("편의점 lambda 3: P(0)", dpois(0, 3), " P(X>=6)", ppois(5, 3, lower.tail = FALSE), " lambda 9: P(0)", dpois(0, 9), "\n")
 
 hr("11 확인 문제")
 cat(dbinom(2, 5, .2), ppois(0, 2), 1 - ppois(1, 2), sqrt(100 * .3 * .7), pnorm(39.5, 30, sqrt(21), lower.tail = FALSE), pbinom(39, 100, .3, lower.tail = FALSE), "\n")

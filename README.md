@@ -200,6 +200,14 @@ uv run python src/python/prepare_kbo_homeruns.py   # docs/assets/data/kbo-homeru
 Rscript src/R/binomial_poisson_check.R             # 본문 수치 (추가 패키지 없음)
 ```
 
+`docs/data-science/news-four-distributions.html`(뉴스로 읽는 네 분포)의 수능 자료는 첫 스크립트가
+`datasets/suneung/`의 공식 도수분포(공공누리 제1유형)에서 만들고, 본문의 수치는 둘째 스크립트로 검산한다.
+
+```sh
+uv run python src/python/prepare_news_distributions.py   # docs/assets/data/suneung-2026.js, docs/downlodable/수능-2026-표준점수.csv
+Rscript src/R/news_distributions_check.R                 # 본문 수치 (추가 패키지 없음)
+```
+
 「숫자로 읽는 세상」 레포트 과제 "금쪽같은 휴일, 우리는 어떻게 움직이나?"(2025년 서울
 지하철·기상 자료, R 전용, 마감 2026-11-28)의 작업 폴더 뼈대는 `skeleton/report-sno/`다.
 질문과 제공 수치는 뼈대에 넣지 않고 수업 노션의 과제 안내 페이지에만 둔다(에이전트가 과제를 대신 풀지 않게). `AGENTS.md`가 에이전트에게 요청마다
