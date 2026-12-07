@@ -62,6 +62,11 @@ svg.plot text:not([fill]){fill:var(--muted)}
 .ctrl{display:flex;align-items:center;gap:10px;font-size:13px}
 .ctrl label{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
 .ctrl output{font-family:var(--mono);font-size:13px;font-weight:600;min-width:5.2em}
+/* 슬라이더 두 개를 제목 아래 한 행에 나란히 둔다 */
+.ctrl-pair{flex:1 1 100%;display:flex;gap:10px 28px}
+.ctrl-pair .ctrl{flex:1 1 0;min-width:0}
+.ctrl-pair input[type=range]{flex:1 1 auto;width:auto;min-width:80px}
+@media (max-width:640px){.ctrl-pair{flex-direction:column}.ctrl-pair label{min-width:9em}}
 input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;width:clamp(110px,22vw,190px);cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
 input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
@@ -407,12 +412,12 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     <div class="cb prompt"><span class="lang">부가 프롬프트 · 상관</span><pre>scripts/reg01_extra.R 을 새로 써서, 아래에서 고른 항목을 실행해 줘. 자료는 dataset/working/galton_cm.rds 이다.
 
 - 직선 관계: 아버지 키와 아들 키(아들만)의 산점도에 두 변수의 평균을 점선으로 그어 output/reg01_scatter.png 로 저장해 줘. 아버지 키는 같은 값이 많으니 가로로만 조금 흩뜨려 줘.
-- 겹쳐 세기: 아버지–어머니의 상관을 가족마다 부모 한 쌍씩만 세어 다시 검정하고 output/reg01_parents.csv 로 저장해 줘.</pre></div>
+- 겹쳐 세기: 아들이 있는 가족만 골라, 아버지–어머니의 상관을 가족마다 부모 한 쌍씩만 세어 다시 검정하고 output/reg01_parents.csv 로 저장해 줘.</pre></div>
     <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg01_extra.R</span><pre># A tibble: 1 × 7
    가족         r        t    df         p      ci_low   ci_high
   &lt;int&gt;     &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;     &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;
-1   197 0.1006060 1.412050   195 0.1595289 -0.03974877 0.2370675</pre></div>
-    <p class="ck-title">확인할 것</p><ul class="ck"><li>산점도의 점이 한 직선 둘레에 모여 있고 동떨어진 점이 없는가? 상관계수는 직선 관계만 잰다.</li><li>가족마다 부모 한 쌍씩만 세면 197쌍이고 r = .10, p = .160으로 유의하지 않은가? 아버지–어머니의 p가 겹쳐 센 탓에 작게 나왔다는 뜻이다.</li></ul>
+1   173 0.1162344 1.530335   171 0.1277816 -0.03354761 0.2609099</pre></div>
+    <p class="ck-title">확인할 것</p><ul class="ck"><li>산점도의 점이 한 직선 둘레에 모여 있고 동떨어진 점이 없는가? 상관계수는 직선 관계만 잰다.</li><li>아들이 있는 173가족에서 부모를 한 쌍씩만 세면 r = .12, p = .128로 유의하지 않은가? 같은 가족을 아들 수만큼 겹쳐 센 465행에서는 p = .022였으니, p가 작게 나온 것은 겹쳐 센 탓이다.</li></ul>
     <h4><span class="pstep">④ 보고서 작성</span>결과 화면의 숫자를 보고서의 문장과 표로 옮긴다</h4>
     <div class="cb prompt"><span class="lang">프롬프트 · 상관 보고서</span><pre>output/reg01_table1.csv, output/reg01_cortest.csv 를 보고(부가의 output/reg01_scatter.png, output/reg01_parents.csv 가 있으면 함께 보고) output/reg01_report.md 에 상관분석의 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
 
@@ -425,7 +430,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
       <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
       <tbody><tr><td><code>r 0.3913174</code></td><td>\(r = .39\). 1을 넘을 수 없는 값이라 소수점 앞의 0을 쓰지 않는다.</td></tr><tr><td><code>df 463</code></td><td>\(r(463)\). 자유도는 기호 바로 뒤 괄호에 넣는다.</td></tr><tr><td><code>p 1.824016e-18</code></td><td>\(p &lt; .001\). <code>e-18</code>은 \(\times 10^{-18}\)이다. .001보다 작으면 등호 대신 부등호로 쓴다.</td></tr><tr><td><code>ci_low 0.3114667</code>, <code>ci_high 0.4656805</code></td><td>95% CI [.31, .47]</td></tr><tr><td><code>p 2.182968e- 2</code> (아버지–어머니)</td><td>\(p = .022\). <code>e- 2</code>는 \(\times 10^{-2}\)이다.</td></tr><tr><td><code>M 175.6872</code>, <code>SD 5.841820</code></td><td>\(M = 175.69\), \(SD = 5.84\) (cm)</td></tr></tbody></table></div>
     <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg01_report.md</p><p>갈턴(1886)의 자료에서 아들 465명과 그 부모의 키(cm)를 분석하였다(표 1-1). 아버지 키와 아들 키는 정적 상관을 보였다, \(r(463) = .39\), 95% CI [.31, .47], \(p &lt; .001\). 어머니 키와 아들 키의 상관도 비슷하였으나, \(r(463) = .33\), 95% CI [.25, .41], \(p &lt; .001\), 아버지 키와 어머니 키의 상관은 작았다, \(r(463) = .11\), 95% CI [.02, .20], \(p = .022\)(표 1-2). 아버지–어머니 쌍은 같은 부모가 아들 수만큼 반복해 세어진 값이라 이 검정은 실제보다 유의하게 나올 수 있다. 상관은 두 키가 함께 움직인다는 것을 보일 뿐 그 원인(유전, 같은 집의 환경)을 가려 주지는 않는다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 1-1</em><br>아들 465명과 부모의 키: 평균, 표준편차, 상관계수</caption><thead><tr><th>변수</th><th class="n">\(M\)</th><th class="n">\(SD\)</th><th class="n">1</th><th class="n">2</th></tr></thead><tbody><tr><td>1. 아버지 키</td><td class="n">175.69</td><td class="n">5.84</td><td class="n">—</td><td class="n"></td></tr><tr><td>2. 어머니 키</td><td class="n">162.57</td><td class="n">5.93</td><td class="n">.11*</td><td class="n">—</td></tr><tr><td>3. 아들 키</td><td class="n">175.84</td><td class="n">6.68</td><td class="n">.39***</td><td class="n">.33***</td></tr></tbody></table></div><p class="more">주. 단위는 cm. * \(p &lt; .05\). *** \(p &lt; .001\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 1-2</em><br>상관계수의 검정 (\(n = 465\))</caption><thead><tr><th>쌍</th><th class="n">\(r\)</th><th class="n">95% CI</th><th class="n">\(t(463)\)</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>아버지–아들</td><td class="n">.39</td><td class="n">[.31, .47]</td><td class="n">9.15</td><td class="n">&lt; .001</td></tr><tr><td>어머니–아들</td><td class="n">.33</td><td class="n">[.25, .41]</td><td class="n">7.63</td><td class="n">&lt; .001</td></tr><tr><td>아버지–어머니</td><td class="n">.11</td><td class="n">[.02, .20]</td><td class="n">2.30</td><td class="n">.022</td></tr></tbody></table></div><p class="more">주. 영가설은 모집단 상관계수 \(\rho = 0\)이다. 아버지–어머니 쌍은 같은 부모가 아들 수만큼 겹쳐 세어졌다.</p></div>
-    <p class="note">표의 숫자를 그대로 옮기지 않은 것이 하나 있다. 아버지–어머니의 \(p = .022\)가 부풀었다는 문장은 해석이다. 가족 197쌍을 한 번씩만 세어 다시 검정하면 \(r(195) = .10\), \(p = .160\)이다. 이런 확인이 필요하면 보고서 단계가 아니라 분석 단계로 돌아가 표를 하나 더 만들게 한다.</p>
+    <p class="note">표의 숫자를 그대로 옮기지 않은 것이 하나 있다. 아버지–어머니의 \(p = .022\)가 부풀었다는 문장은 해석이다. 아들이 있는 173가족의 부모를 한 쌍씩만 세어 다시 검정하면 \(r(171) = .12\), \(p = .128\)이다. 같은 가족에서 세는 방식만 바꿨으므로 달라진 것은 겹쳐 센 탓이다. 딸만 있는 가족까지 넣은 197가족 전체로 세면 \(r(195) = .10\), \(p = .160\)인데, 이것은 표본이 달라진 결과라 따로 읽는다. 이런 확인이 필요하면 보고서 단계가 아니라 분석 단계로 돌아가 표를 하나 더 만들게 한다.</p>
   </div>
 </section>
 
@@ -445,8 +450,10 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
   <div class="fig">
     <div class="fig-bar">
       <span class="fig-title">직선을 움직여 잔차 제곱합을 줄인다 · 아들 465명</span>
-      <div class="ctrl"><label for="ls-h">평균 키에서의 높이</label><input type="range" id="ls-h" min="168" max="184" step="0.1" value="180"><output id="ls-hv" for="ls-h">180.0 cm</output></div>
-      <div class="ctrl"><label for="ls-b">기울기 b₁</label><input type="range" id="ls-b" min="-0.3" max="1.2" step="0.01" value="1"><output id="ls-bv" for="ls-b">1.00</output></div>
+      <div class="ctrl-pair">
+        <div class="ctrl"><label for="ls-h">평균 키에서의 높이</label><input type="range" id="ls-h" min="168" max="184" step="0.1" value="180"><output id="ls-hv" for="ls-h">180.0 cm</output></div>
+        <div class="ctrl"><label for="ls-b">기울기 b₁</label><input type="range" id="ls-b" min="-0.3" max="1.2" step="0.01" value="1"><output id="ls-bv" for="ls-b">1.00</output></div>
+      </div>
     </div>
     <div class="fig-bar">
       <span class="seg" role="group" aria-label="보는 방식">
@@ -460,7 +467,6 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
       <button class="btn" type="button" id="ls-reset">처음으로</button>
     </div>
     <div class="fig-plot"><svg class="plot" id="ls-svg" role="img" aria-label="움직이는 직선과 아들 465명의 잔차"></svg></div>
-    <dl class="stat-row" id="ls-stats"></dl>
     <p class="fig-read" id="ls-read"></p>
     <div class="fig-plot"><svg class="plot" id="ls-rss" role="img" aria-label="높이와 기울기에 따른 잔차 제곱합의 포물선"></svg></div>
     <p class="fig-note">위 그림의 ◆는 직선이 지나는 "아버지 평균 키" 자리다. <span class="c-pos">빨강</span>은 실제가 직선보다 위(+), <span class="c-neg">청록</span>은 아래(−)다. 아래 두 곡선은 다른 하나를 지금 값에 두고 높이(왼쪽)나 기울기(오른쪽)만 바꿀 때의 RSS다. ○가 지금 직선이고 점선이 바닥이다.</p>
@@ -479,7 +485,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     </table></div>
     <p>\(\sigma\)를 구할 때 465가 아니라 463으로 나누는 것은, 절편과 기울기 두 개를 같은 자료에 맞추느라 잔차가 실제 오차보다 조금 작아졌기 때문이다. 그만큼을 메운다. 기울기의 분자와 분모를 \(n - 1\)로 나누면 공분산과 분산이 되므로, 기울기는 01절의 상관계수로도 쓸 수 있다.</p>
     <div class="readout math">\[ b_1 = \frac{s_{xy}}{s_x^2} = r\,\frac{s_y}{s_x} = 0.391 \times \frac{6.68}{5.84} = 0.448 \]</div>
-    <p>기울기는 상관계수에 "두 변수의 흩어짐의 비"를 곱한 것이다. 그래서 \(r\)이 0이면 기울기도 0이고, \(r\)의 부호가 곧 기울기의 부호다. 이 자료의 기울기 0.448은 1보다 작다. 키가 아주 큰 아버지의 아들도 평균적으로는 아버지만큼 크지 않다는 뜻이고, 갈턴이 "평균으로의 회귀"라고 부른 현상이다.</p>
+    <p>기울기는 상관계수에 "두 변수의 흩어짐의 비"를 곱한 것이다. 그래서 \(r\)이 0이면 기울기도 0이고, \(r\)의 부호가 곧 기울기의 부호다. 평균으로의 회귀는 두 키를 표준편차 단위로 바꿔 보면 선명하다. <strong>아버지 키가 아버지 평균보다 1표준편차 클 때, 예측한 아들 키는 아들 평균보다 0.39표준편차 크다.</strong> \(r\)의 절댓값이 1보다 작은 한 예측은 늘 평균 쪽으로 당겨지고, 갈턴은 이것을 "평균으로의 회귀"라고 불렀다. 원래 단위의 기울기 0.448은 두 표준편차의 비에도 좌우되므로, 1보다 작다는 것만으로 이 현상을 말할 수는 없다.</p>
     <h3 id="model-test">모형은 유의한가: 변동을 나누어 본다</h3>
     <p>직선을 찾았으니 이 모형이 쓸모 있는지 물을 차례다. 아버지 키를 전혀 쓰지 않는다면 모든 아들의 키를 평균 \(\bar y = 175.8\)cm로 말할 수밖에 없다. 그때 빗나간 정도를 모두 모은 것이 <strong>전체 변동</strong>(TSS)이다. 전체 변동은 직선 덕분에 설명된 <strong>모형에 의한 변동</strong>(SSR)과, 직선으로도 설명되지 않고 <strong>남은 변동</strong>(RSS, 잔차 제곱합)으로 정확히 나뉜다.</p>
     <div class="readout math">\[ \mathrm{TSS} = \mathrm{SSR} + \mathrm{RSS}, \qquad \sum (y_i - \bar y)^2 = \sum (\hat y_i - \bar y)^2 + \sum (y_i - \hat y_i)^2 \]</div>
@@ -633,12 +639,12 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
         <tr><td><strong>D · 이상치</strong></td><td>한두 점이 홀로 멀리 떨어지고, 나머지 잔차가 한쪽으로 밀린다</td><td>정규성(두꺼운 꼬리), 또는 자료 오류</td><td>직선이 그 점에 끌려가고 \(\hat\sigma\)가 부풀어 모든 검정이 무뎌진다</td><td>입력 오류를 먼저 확인하고, 그 점을 넣은 결과와 뺀 결과를 함께 보고한다</td></tr>
       </tbody>
     </table></div>
-    <p><strong>잔차의 크기를 재는 눈금: 표준화 잔차.</strong> D처럼 동떨어진 점이 있을 때 "얼마나 멀어야 이상한가"를 정하려면 단위가 없는 눈금이 필요하다. <strong>표준화 잔차</strong>는 잔차를 그 잔차의 표준편차로 나눈 값이다.</p>
+    <p><strong>잔차의 크기를 재는 눈금: 표준화 잔차.</strong> 표 3-2의 이상치처럼 동떨어진 점이 있을 때 "얼마나 멀어야 이상한가"를 정하려면 단위가 없는 눈금이 필요하다. <strong>표준화 잔차</strong>는 잔차를 그 잔차의 표준편차로 나눈 값이다.</p>
     <div class="readout math">\[ r_i = \frac{e_i}{\hat\sigma\sqrt{1 - h_i}} \]</div>
     <p>cm 단위가 없어져 "±2를 넘으면 드물고 ±3을 넘으면 아주 드물다"는 정규분포의 기준으로 읽을 수 있다. 표 3-1의 세 아들은 72번 가족 +3.88, 109번 가족 −3.87, 1번 가족 −0.09다. 앞의 둘과 같은 값은 정규분포라면 465명 가운데 거의 나오지 않는다.</p>
     <p>식의 \(h_i\)는 <strong>지렛값</strong>이다. \(x\)가 평균에서 멀수록 커지는 값으로, 그 점이 직선을 자기 쪽으로 끌어당길 수 있는 힘이다. 1번 가족의 아버지(199.4cm)는 자료에서 가장 큰 아버지라 지렛값이 0.038로 평균(0.0043)의 약 9배다. 그래도 아들이 직선 바로 옆에 있어 직선을 움직이지 않는다. 지렛값이 크고 잔차도 클 때 직선을 끌고 가는 <strong>영향점</strong>이 되고, 이를 한 숫자로 잰 것이 아래의 Cook의 거리다.</p>
     <p>여기에 하나가 더 있다. 잔차를 시간 순서나 묶음(가족, 학교, 병원)별로 늘어놓았을 때 이웃한 잔차끼리 닮았다면 <strong>독립성</strong>이 깨진 것이다. 잔차 대 적합값 그림에는 이것이 보이지 않으므로 자료가 모인 방식을 보고 따로 그려야 한다. 갈턴 자료에서는 같은 집 형제가 그런 묶음이다.</p>
-    <p>아래 그림은 갈턴 자료의 잔차를 네 가지로 그린다. <strong>잔차 대 적합값</strong>으로 B와 C를, 표준화 잔차로 그린 <strong>정규 Q-Q</strong>로 D와 꼬리의 두께를, <strong>척도–위치</strong>로 C를 한 번 더, <strong>형제끼리</strong>로 독립성을 본다.</p>
+    <p>아래 그림은 갈턴 자료의 잔차를 네 가지로 그린다. 그림마다 살피는 가정이 다르다. <strong>잔차 대 적합값</strong>으로는 선형성(표 3-2의 곡선 모양이 없는가)과 등분산성(부채꼴 모양이 없는가)을, 표준화 잔차로 그린 <strong>정규 Q-Q</strong>로는 정규성(이상치가 없고 꼬리가 두껍지 않은가)을, <strong>척도–위치</strong>로는 등분산성을 한 번 더, <strong>형제끼리</strong>로는 독립성을 본다.</p>
   </div>
 
   <div class="fig">
@@ -662,7 +668,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
       <thead><tr><th>가정</th><th>무엇을 보나</th><th>이 자료에서</th><th>판단</th></tr></thead>
       <tbody>
         <tr><td>선형성</td><td>잔차 대 적합값 그림의 경향선이 0에서 수평인가</td><td>경향선이 0 근처에서 거의 평평하다</td><td>만족</td></tr>
-        <tr><td>등분산성</td><td>잔차의 폭이 적합값에 따라 벌어지거나 좁아지나(척도–위치 그림, Breusch–Pagan 검정)</td><td>폭이 고르다. Breusch–Pagan \(\chi^2(1) = 0.36\), \(p = .548\)</td><td>만족</td></tr>
+        <tr><td>등분산성</td><td>잔차의 폭이 적합값에 따라 벌어지거나 좁아지나(척도–위치 그림, Breusch–Pagan 검정)</td><td>폭이 고르다. Breusch–Pagan \(\chi^2(1) = 0.36\), \(p = .548\)</td><td>뚜렷한 위반 없음</td></tr>
         <tr><td>정규성</td><td>Q-Q 그림의 점이 기준선을 따르나(Shapiro–Wilk 검정)</td><td>양 끝 몇 점만 조금 벗어난다. \(W = 0.994\), \(p = .0499\)</td><td>대체로 만족</td></tr>
         <tr class="hl"><td>독립성</td><td>같은 묶음(가족, 시간 순서) 안의 잔차가 서로 닮았나</td><td>형제의 잔차가 닮았다. 가족에 따른 차이 \(F(132, 292) = 2.18\), \(p &lt; .001\)</td><td>위반</td></tr>
       </tbody>
@@ -718,7 +724,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     <div class="tablewrap"><table class="reg map"><caption>결과 화면에서 보고서로</caption>
       <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
       <tbody><tr><td><code>Shapiro–Wilk 0.9936929</code>, <code>p 4.990748e-2</code></td><td>\(W = 0.99\), \(p = .0499\). 셋째 자리로 반올림하면 .050이 되어 .05보다 작다는 사실이 가려지므로 넷째 자리까지 쓴다.</td></tr><tr><td><code>Breusch–Pagan 0.3604024</code>, <code>자유도 1</code></td><td>\(\chi^2(1) = 0.36\), \(p = .548\)</td></tr><tr><td><code>2.182218</code>, <code>132, 292</code>, <code>p 2.161843e-8</code></td><td>\(F(132, 292) = 2.18\), \(p &lt; .001\)</td></tr><tr><td><code>over_3 4</code>, <code>n 465</code></td><td>표준화 잔차의 절댓값이 3을 넘은 아들 4명(0.9%). 비율은 표의 두 수로 계산했다.</td></tr><tr><td><code>max_cook 0.05014870</code></td><td>Cook의 거리 최댓값 0.05</td></tr><tr><td>그림 두 장</td><td>선형성의 근거. 숫자가 없으니 "그림 3-1에서 …"처럼 그림을 가리킨다.</td></tr></tbody></table></div>
-    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg03_report.md</p><p>잔차 대 적합값 그림에서 잔차는 0을 중심으로 고르게 흩어졌고 뚜렷한 곡선 모양이 없어, 그림으로 판단할 때 선형성 가정은 만족하였다(그림 3-1). 등분산성도 만족하였다, Breusch–Pagan \(\chi^2(1) = 0.36\), \(p = .548\). 잔차의 정규성 검정은 경계에 있었으나, \(W = 0.99\), \(p = .0499\), Q-Q 그림에서 벗어난 점은 양 끝 일부였고(표준화 잔차의 절댓값이 3을 넘은 아들 4명, 0.9%) 표본이 커서(\(n = 465\)) 결론에 영향을 줄 정도는 아닌 것으로 판단하였다. Cook의 거리는 최댓값이 0.05로 직선을 크게 움직이는 관측은 없었다. 그러나 같은 가족 형제의 잔차는 서로 닮아 독립성 가정이 깨졌다, \(F(132, 292) = 2.18\), \(p &lt; .001\)(표 3). 따라서 단순회귀의 표준오차와 \(p\)값은 실제보다 작게 추정되었을 수 있으며, 가족 단위 분석이나 군집 표준오차로 다시 확인할 필요가 있다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 3</em><br>아버지 키–아들 키 단순회귀의 가정 점검 (\(n = 465\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">경향선이 0 근처에서 평평함</td><td class="n">만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(1) = 0.36\), \(p = .548\)</td><td class="n">만족</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = 0.99\), \(p = .0499\); |표준화 잔차| &gt; 3: 4명(0.9%)</td><td class="n">대체로 만족</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.05</td><td class="n">없음</td></tr><tr><td>독립성</td><td class="n">가족별 잔차의 일원분산분석(아들 2명 이상 133가족)</td><td class="n">\(F(132, 292) = 2.18\), \(p &lt; .001\)</td><td class="n">위반</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 0.9%는 4 / 465로 계산하였다.</p></div>
+    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg03_report.md</p><p>잔차 대 적합값 그림에서 잔차는 0을 중심으로 고르게 흩어졌고 뚜렷한 곡선 모양이 없어, 그림으로 판단할 때 선형성 가정은 만족하였다(그림 3-1). 잔차 그림과 검정에서 분산이 달라진다는 뚜렷한 증거는 찾지 못했다, Breusch–Pagan \(\chi^2(1) = 0.36\), \(p = .548\). 잔차의 정규성 검정은 경계에 있었으나, \(W = 0.99\), \(p = .0499\), Q-Q 그림에서 벗어난 점은 양 끝 일부였고(표준화 잔차의 절댓값이 3을 넘은 아들 4명, 0.9%) 표본이 커서(\(n = 465\)) 결론에 영향을 줄 정도는 아닌 것으로 판단하였다. Cook의 거리는 최댓값이 0.05로 직선을 크게 움직이는 관측은 없었다. 그러나 같은 가족 형제의 잔차는 서로 닮아 독립성 가정이 깨졌다, \(F(132, 292) = 2.18\), \(p &lt; .001\)(표 3). 따라서 단순회귀의 표준오차와 \(p\)값은 실제보다 작게 추정되었을 수 있으며, 가족 단위 분석이나 군집 표준오차로 다시 확인할 필요가 있다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 3</em><br>아버지 키–아들 키 단순회귀의 가정 점검 (\(n = 465\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">경향선이 0 근처에서 평평함</td><td class="n">만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(1) = 0.36\), \(p = .548\)</td><td class="n">뚜렷한 위반 없음</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = 0.99\), \(p = .0499\); |표준화 잔차| &gt; 3: 4명(0.9%)</td><td class="n">대체로 만족</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.05</td><td class="n">없음</td></tr><tr><td>독립성</td><td class="n">가족별 잔차의 일원분산분석(아들 2명 이상 133가족)</td><td class="n">\(F(132, 292) = 2.18\), \(p &lt; .001\)</td><td class="n">위반</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 0.9%는 4 / 465로 계산하였다.</p></div>
     <p class="note">가정 점검의 보고는 "모두 만족하였다" 한 줄로 끝내기 쉽다. 결과 화면에서 경계에 걸린 값(정규성)과 깨진 값(독립성)을 찾아, 그것이 앞의 결론을 얼마나 흔드는지까지 쓰는 것이 이 보고의 핵심이다.</p>
   </div>
 </section>
@@ -982,8 +988,8 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     <div class="tablewrap"><table class="reg map"><caption>결과 화면에서 보고서로</caption>
       <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
       <tbody><tr><td><code>statistic 529.0317</code>, <code>df 3</code>, <code>df.residual 894</code>, <code>p.value 1.328888e-197</code></td><td>모형 전체 \(F(3, 894) = 529.03\), \(p &lt; .001\)</td></tr><tr><td><code>r.squared 0.6396752</code>, <code>adj.r.squared 0.6384661</code></td><td>\(R^2 = .64\), 수정 \(R^2 = .64\). 자녀 키 분산의 64%</td></tr><tr><td>교호작용 <code>statistic 0.1103928</code>, <code>df 2</code>, <code>df.residual 892</code>, <code>p 0.8954945</code></td><td>\(F(2, 892) = 0.11\), \(p = .895\)</td></tr><tr><td><code>sex아들 13.27392</code></td><td>\(b = 13.27\). 이름 끝의 "아들"은 아들 = 1인 더미라는 뜻이다. 기준 범주(딸)는 계수표에 나오지 않는다.</td></tr><tr><td><code>sex아들 conf.low 12.55603</code>, <code>conf.high 13.99180</code></td><td>95% CI [12.56, 13.99]</td></tr><tr><td><code>statistic 36.28933</code>, <code>p 5.786616e-178</code></td><td>\(t(894) = 36.29\), \(p &lt; .001\)</td></tr><tr><td>t 검정 <code>estimate -13.00139</code></td><td>부호가 반대인 것은 R이 "딸 − 아들" 순서로 뺐기 때문이다. 보고서에는 "아들이 13.00cm 크다"처럼 방향을 말로 쓴다.</td></tr><tr><td>기준을 아들로 바꾼 모형 <code>sex딸 -13.27392</code>, <code>r.squared 0.6396752</code></td><td>기준 범주는 해석의 기준점일 뿐이다. 보고서에는 "딸을 기준 범주로"처럼 무엇이 0인지 밝히고, 그 기준에 맞는 부호로 쓴다.</td></tr></tbody></table></div>
-    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg05_report.md</p><p>성별은 딸을 기준 범주(0)로, 아들을 1로 부호화하였다. 아버지 키, 어머니 키, 성별로 자녀 키를 설명한 모형은 유의하였고, \(F(3, 894) = 529.03\), \(p &lt; .001\), \(R^2 = .64\), 수정 \(R^2 = .64\), 자녀 키 분산의 64%를 설명하였다(표 5-1). 부모의 키가 같을 때 아들은 딸보다 평균 13.27cm 컸다, \(b = 13.27\), 95% CI [12.56, 13.99], \(t(894) = 36.29\), \(p &lt; .001\). 아버지 키(\(b = 0.41\))와 어머니 키(\(b = 0.32\))도 모두 유의하였다(모두 \(p &lt; .001\), 표 5-2). 부모 키의 기울기가 성별에 따라 다른지 교호작용 항을 더해 검정한 결과 차이가 없었으므로, \(F(2, 892) = 0.11\), \(p = .895\), 교호작용이 없는 모형을 최종 모형으로 하였다. 최종 모형의 잔차검정에서 경향선은 평평하였고, 등분산성은 경계에 있었으며, \(\chi^2(3) = 7.50\), \(p = .058\), 정규성 검정은 유의하였으나(\(W = .996\), \(p = .013\)) Q-Q 그림에서 벗어난 점은 양 끝 몇 개였다. 형제자매의 잔차가 닮아 독립성은 깨졌으므로, \(F(164, 701) = 2.14\), \(p &lt; .001\), 표준오차는 실제보다 작을 수 있다(표 5-3).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 5-1</em><br>부모 키와 성별로 자녀 키를 설명하는 모형의 유의성 (\(N = 898\))</caption><thead><tr><th>모형</th><th class="n">\(F\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">잔차 표준오차</th></tr></thead><tbody><tr><td>부모 키 + 성별 (최종)</td><td class="n">529.03</td><td class="n">3, 894</td><td class="n">&lt; .001</td><td class="n">.64</td><td class="n">.64</td><td class="n">5.47</td></tr><tr><td>+ 성별 × 부모 키 (비교)</td><td class="n">0.11</td><td class="n">2, 892</td><td class="n">.895</td><td class="n"></td><td class="n"></td><td class="n"></td></tr></tbody></table></div><p class="more">주. 둘째 행은 교호작용 두 항을 더한 모형과 최종 모형의 비교 \(F\) 검정이다. 잔차 표준오차의 단위는 cm.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 5-2</em><br>최종 모형의 회귀계수</caption><thead><tr><th>변수</th><th class="n">\(b\)</th><th class="n">\(SE\)</th><th class="n">95% CI</th><th class="n">\(t\)</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>절편</td><td class="n">38.98</td><td class="n">6.98</td><td class="n">[25.28, 52.67]</td><td class="n">5.59</td><td class="n">&lt; .001</td></tr><tr><td>아버지 키</td><td class="n">0.41</td><td class="n">0.03</td><td class="n">[0.35, 0.46]</td><td class="n">13.90</td><td class="n">&lt; .001</td></tr><tr><td>어머니 키</td><td class="n">0.32</td><td class="n">0.03</td><td class="n">[0.26, 0.38]</td><td class="n">10.28</td><td class="n">&lt; .001</td></tr><tr><td>성별 (아들 = 1)</td><td class="n">13.27</td><td class="n">0.37</td><td class="n">[12.56, 13.99]</td><td class="n">36.29</td><td class="n">&lt; .001</td></tr></tbody></table></div><p class="more">주. 기준 범주는 딸. \(t\)의 자유도는 894다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 5-3</em><br>최종 모형의 잔차검정 (\(N = 898\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">경향선이 0 근처에서 평평함</td><td class="n">만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(3) = 7.50\), \(p = .058\)</td><td class="n">경계</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .996\), \(p = .013\); |표준화 잔차| &gt; 3: 3명(0.3%)</td><td class="n">대체로 만족</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.02</td><td class="n">없음</td></tr><tr><td>독립성</td><td class="n">가족별 잔차의 일원분산분석(자녀 2명 이상 165가족)</td><td class="n">\(F(164, 701) = 2.14\), \(p &lt; .001\)</td><td class="n">위반</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 0.3%는 3 / 898로, 165가족은 자유도 164 + 1로 계산하였다.</p></div>
-    <p class="note">"차이가 없었다"는 "차이가 없다는 것이 증명되었다"가 아니다. 여기서는 교호작용을 넣지 않을 근거로만 쓴다.</p>
+    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg05_report.md</p><p>성별은 딸을 기준 범주(0)로, 아들을 1로 부호화하였다. 아버지 키, 어머니 키, 성별로 자녀 키를 설명한 모형은 유의하였고, \(F(3, 894) = 529.03\), \(p &lt; .001\), \(R^2 = .64\), 수정 \(R^2 = .64\), 자녀 키 분산의 64%를 설명하였다(표 5-1). 부모의 키가 같을 때 아들은 딸보다 평균 13.27cm 컸다, \(b = 13.27\), 95% CI [12.56, 13.99], \(t(894) = 36.29\), \(p &lt; .001\). 아버지 키(\(b = 0.41\))와 어머니 키(\(b = 0.32\))도 모두 유의하였다(모두 \(p &lt; .001\), 표 5-2). 부모 키의 기울기가 성별에 따라 다른지 교호작용 항을 더해 검정한 결과 성별에 따른 기울기 차이가 뚜렷하지 않아, \(F(2, 892) = 0.11\), \(p = .895\), 교호작용이 없는 공통 기울기 모형을 최종 모형으로 하였다. 최종 모형의 잔차검정에서 경향선은 평평하였고, 등분산성은 경계에 있었으며, \(\chi^2(3) = 7.50\), \(p = .058\), 정규성 검정은 유의하였으나(\(W = .996\), \(p = .013\)) Q-Q 그림에서 벗어난 점은 양 끝 몇 개였다. 형제자매의 잔차가 닮아 독립성은 깨졌으므로, \(F(164, 701) = 2.14\), \(p &lt; .001\), 표준오차는 실제보다 작을 수 있다(표 5-3).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 5-1</em><br>부모 키와 성별로 자녀 키를 설명하는 모형의 유의성 (\(N = 898\))</caption><thead><tr><th>모형</th><th class="n">\(F\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">잔차 표준오차</th></tr></thead><tbody><tr><td>부모 키 + 성별 (최종)</td><td class="n">529.03</td><td class="n">3, 894</td><td class="n">&lt; .001</td><td class="n">.64</td><td class="n">.64</td><td class="n">5.47</td></tr><tr><td>+ 성별 × 부모 키 (비교)</td><td class="n">0.11</td><td class="n">2, 892</td><td class="n">.895</td><td class="n"></td><td class="n"></td><td class="n"></td></tr></tbody></table></div><p class="more">주. 둘째 행은 교호작용 두 항을 더한 모형과 최종 모형의 비교 \(F\) 검정이다. 잔차 표준오차의 단위는 cm.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 5-2</em><br>최종 모형의 회귀계수</caption><thead><tr><th>변수</th><th class="n">\(b\)</th><th class="n">\(SE\)</th><th class="n">95% CI</th><th class="n">\(t\)</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>절편</td><td class="n">38.98</td><td class="n">6.98</td><td class="n">[25.28, 52.67]</td><td class="n">5.59</td><td class="n">&lt; .001</td></tr><tr><td>아버지 키</td><td class="n">0.41</td><td class="n">0.03</td><td class="n">[0.35, 0.46]</td><td class="n">13.90</td><td class="n">&lt; .001</td></tr><tr><td>어머니 키</td><td class="n">0.32</td><td class="n">0.03</td><td class="n">[0.26, 0.38]</td><td class="n">10.28</td><td class="n">&lt; .001</td></tr><tr><td>성별 (아들 = 1)</td><td class="n">13.27</td><td class="n">0.37</td><td class="n">[12.56, 13.99]</td><td class="n">36.29</td><td class="n">&lt; .001</td></tr></tbody></table></div><p class="more">주. 기준 범주는 딸. \(t\)의 자유도는 894다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 5-3</em><br>최종 모형의 잔차검정 (\(N = 898\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">경향선이 0 근처에서 평평함</td><td class="n">만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(3) = 7.50\), \(p = .058\)</td><td class="n">경계</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .996\), \(p = .013\); |표준화 잔차| &gt; 3: 3명(0.3%)</td><td class="n">대체로 만족</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.02</td><td class="n">없음</td></tr><tr><td>독립성</td><td class="n">가족별 잔차의 일원분산분석(자녀 2명 이상 165가족)</td><td class="n">\(F(164, 701) = 2.14\), \(p &lt; .001\)</td><td class="n">위반</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 0.3%는 3 / 898로, 165가족은 자유도 164 + 1로 계산하였다.</p></div>
+    <p class="note">"차이가 뚜렷하지 않다"는 "차이가 없다는 것이 증명되었다"가 아니다. 여기서는 교호작용을 넣지 않을 근거로만 쓴다.</p>
   </div>
 </section>
 
@@ -995,6 +1001,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     <p>그냥 0과 1에 직선을 맞추면(선형확률모형) 어떻게 될까. 아래 그림의 "직선으로 맞추면"을 눌러 보자. 직선은 위아래로 끝없이 뻗으므로 키가 아주 작으면 확률이 0보다 작게, 아주 크면 1보다 크게 나온다. 실제로 이 자료의 898명 가운데 56명의 예측 확률이 0 미만, 83명이 1 초과다. 확률은 0과 1 사이에 있어야 하고, 0이나 1 근처에서는 천천히 변해야 자연스럽다. 그래서 확률을 그대로 쓰지 않고 <strong>로그 오즈</strong>로 바꿔 직선을 맞춘다.</p>
     <div class="readout math">\[ \text{오즈} = \frac{p}{1-p}, \qquad \log\frac{p}{1-p} = \beta_0 + \beta_1 x \quad\Longleftrightarrow\quad p = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x)}} \]</div>
     <p>오즈는 "될 확률 대 안 될 확률"의 비다. \(p = 0.8\)이면 오즈는 4(4 대 1)다. 로그 오즈는 \(-\infty\)에서 \(\infty\)까지 움직이므로 직선을 맞춰도 어긋나지 않고, 거꾸로 풀면 \(p\)는 언제나 0과 1 사이의 S자 곡선이 된다. 계수는 잔차 제곱합이 아니라 <strong>최대가능도</strong>로 추정한다.</p>
+    <div class="callout" id="likelihood"><p><strong>가능도와 가능도비.</strong> 모형이 정해지면 관측한 자료가 꼭 지금처럼 나올 확률을 계산할 수 있다. 아들에게는 모형이 준 아들일 확률 \(p\)를, 딸에게는 \(1 - p\)를 898명 모두 곱한 값이 <strong>가능도</strong> \(L\)이다. 키 180cm 아이에게 \(p = .97\)을 준 모형은 그 아이가 아들이면 .97을, 딸이면 .03을 곱한다. 잘 맞히는 모형일수록 \(L\)이 크고, \(L\)을 가장 크게 하는 계수를 고르는 것이 최대가능도다. 898개를 곱하면 아주 작은 수가 되므로 \(-2\log L\)로 바꿔 쓰고 이것을 <strong>이탈도</strong>라 한다. 작을수록 잘 맞는다. 작은 모형의 가능도 \(L_0\)와 변수를 더한 큰 모형의 가능도 \(L_1\)의 비를 \(2\log(L_1/L_0)\)로 바꾼 것이 <strong>가능도비 검정</strong>의 통계량이고, 계산하면 두 이탈도의 차이다. 영가설(더한 변수의 계수가 모두 0) 하에서 이 차이는 더한 계수의 수를 자유도로 하는 \(\chi^2\) 분포를 따른다. 선형회귀에서 잔차 제곱합이 줄어든 양을 \(F\)로 검정한 것과 같은 자리다.</p></div>
   </div>
 
   <div class="fig">
@@ -1026,9 +1033,9 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
         <tr><td><strong>\(z\) 검정</strong></td><td>계수를 표준오차로 나눈 Wald 검정. 선형회귀의 \(t\) 자리다. 모형끼리의 비교는 \(F\) 대신 이탈도의 차이로 하는 <strong>가능도비 검정</strong>(\(\chi^2\))을 쓴다.</td></tr>
       </tbody>
     </table>
-    <p>확률 0.5를 기준으로 아들과 딸을 가르면 898명 가운데 758명(84.4%)을 맞힌다. 딸을 아들로 본 경우가 72명, 아들을 딸로 본 경우가 68명이다.</p>
-    <h3>부모 키를 더하면 계수의 부호가 바뀐다</h3>
-    <p>다중 로지스틱 회귀도 04절과 같은 방식으로 읽는다. 자녀 키에 아버지 키와 어머니 키를 더하면 오즈비는 자녀 키 1.54 [1.46, 1.64], 아버지 키 0.83 [0.80, 0.87], 어머니 키 0.86 [0.83, 0.90]이 된다. 부모 키의 오즈비가 <strong>1보다 작다</strong>. "부모가 크면 아들일 가능성이 낮다"는 이상한 말 같지만, 자녀 키가 <em>같을 때</em>의 이야기다. 175cm인 아이가 키 작은 부모에게서 났다면 딸보다 아들일 가능성이 크고, 키 큰 부모에게서 났다면 키 큰 딸일 수도 있다. 부모 키를 알면 "그 집에서 그 키가 얼마나 큰 편인가"를 알 수 있어 맞히는 비율이 88.5%로 올라간다. 두 모형의 가능도비 검정은 \(\chi^2(2) = 145.7\), \(p &lt; .001\)이다.</p>
+    <p>확률 0.5를 기준으로 아들과 딸을 가르면 모형을 적합한 898명 가운데 758명(84.4%)을 맞힌다. 딸을 아들로 본 경우가 72명, 아들을 딸로 본 경우가 68명이다.</p>
+    <h3>자녀 키가 같을 때 부모 키의 계수는 왜 음수인가</h3>
+    <p>다중 로지스틱 회귀도 04절과 같은 방식으로 읽는다. 자녀 키에 아버지 키와 어머니 키를 더하면 오즈비는 자녀 키 1.54 [1.46, 1.64], 아버지 키 0.83 [0.80, 0.87], 어머니 키 0.86 [0.83, 0.90]이 된다. 부모 키의 오즈비가 <strong>1보다 작다</strong>. "부모가 크면 아들일 가능성이 낮다"는 이상한 말 같지만, 자녀 키가 <em>같을 때</em>의 이야기다. 175cm인 아이가 키 작은 부모에게서 났다면 딸보다 아들일 가능성이 크고, 키 큰 부모에게서 났다면 키 큰 딸일 수도 있다. 부모 키를 알면 "그 집에서 그 키가 얼마나 큰 편인가"를 알 수 있어, 같은 898명에서 맞히는 비율이 88.5%로 올라간다. 두 비율은 모형을 적합한 자료에서 잰 정분류율이라, 새 가족을 얼마나 맞힐지는 이보다 낮을 수 있다. 두 모형의 가능도비 검정은 \(\chi^2(2) = 145.7\), \(p &lt; .001\)이다.</p>
     <div class="callout"><p><strong>분할표와의 관계.</strong> 설명변수가 두 범주 하나뿐인 로지스틱 회귀에서 \(e^{b_1}\)은 2 × 2 표의 오즈비와 같다. 그 연결은 <a href="categorical-test-with-r.html#report">범주형 자료의 가설검정</a>의 09절에서 교통사고 자료로 보았다. 로지스틱 회귀는 거기에 연속형 설명변수와 여러 변수의 통제를 더한 것이다. 그리고 이 절의 모형은 "키가 성별을 정한다"는 인과 모형이 아니라 <strong>키로 성별을 가려내는 분류 모형</strong>이다. 회귀식의 왼쪽과 오른쪽은 인과의 방향이 아니라 질문의 방향을 나타낸다.</p></div>
   </div>
 
@@ -1069,7 +1076,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     <div class="cb prompt"><span class="lang">검증 프롬프트 · 로지스틱 회귀의 잔차검정</span><pre>dataset/working/galton_cm.rds 의 딸과 아들 898명으로, 자녀 키만 넣은 로지스틱 회귀와 아버지 키, 어머니 키를 더한 로지스틱 회귀를 다시 적합하고 그 잔차를 점검하는 R 스크립트 scripts/reg06_check.R 을 써서 실행해 줘. 0과 1의 반응에서는 잔차 하나하나가 정규분포를 따르지 않으므로, 묶어서 관측과 예측을 견준다.
 
 1. 자녀 키를 3cm 구간으로 나누어 구간마다 사람 수, 아들 수, 아들의 비율, 키만 넣은 모형이 예측한 확률의 평균, 그 차이(잔차)를 output/reg06_bins.csv 로 저장하고, 구간별 잔차를 점으로 그려 output/reg06_resid_bins.png 로 저장해 줘.
-2. 예측 확률의 크기순으로 열 묶음을 만들어 관측한 아들 수와 예측한 아들 수를 견주는 Hosmer-Lemeshow 검정을 두 모형에 해서 통계량, 자유도, p를 output/reg06_checks.csv 로 저장해 줘. 추가 패키지는 쓰지 않는다.
+2. 예측 확률의 십분위수를 경계로 열 묶음을 만들되 예측 확률이 같은 사람은 같은 묶음에 두고, 관측한 아들 수와 예측한 아들 수를 견주는 Hosmer-Lemeshow 검정을 두 모형에 해서 통계량, 실제로 생긴 묶음 수, 자유도, p를 output/reg06_checks.csv 로 저장해 줘. 추가 패키지는 쓰지 않는다.
 3. 두 모형의 표준화 이탈도 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값을 output/reg06_extremes.csv 로 저장해 줘. Pearson 잔차가 아니라 이탈도 잔차인지 확인해 줘.</pre></div>
     <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg06_check.R</span><pre># A tibble: 19 × 6
    구간          n  아들       비율         예측         잔차
@@ -1093,17 +1100,17 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 17 [189,192)     4     4 1          0.9988624     1.137583e-3
 18 [192,195)     2     2 1          0.9995712     4.288185e-4
 19 [198,201)     2     2 1          0.9999243     7.565432e-5
-# A tibble: 2 × 4
-  모형          chisq    df         p
-  &lt;chr&gt;         &lt;dbl&gt; &lt;dbl&gt;     &lt;dbl&gt;
-1 키만       3.882125     8 0.8675988
-2 키와_부모 11.38355      8 0.1808992
+# A tibble: 2 × 5
+  모형          chisq  묶음    df         p
+  &lt;chr&gt;         &lt;dbl&gt; &lt;int&gt; &lt;dbl&gt;     &lt;dbl&gt;
+1 키만       1.666139    10     8 0.9895939
+2 키와_부모 10.80522     10     8 0.2129820
 # A tibble: 2 × 5
   모형          n over_2 over_3   max_cook
   &lt;chr&gt;     &lt;int&gt;  &lt;int&gt;  &lt;int&gt;      &lt;dbl&gt;
 1 키만        898     29      1 0.05913975
 2 키와_부모   898     21      2 0.06461076</pre></div>
-    <p class="ck-title">확인할 것</p><ul class="ck"><li>구간마다 관측한 아들의 비율과 예측 확률이 비슷한가? 아들 비율이 .5를 넘는 첫 구간이 168~171cm인가?</li><li>Hosmer–Lemeshow 검정이 두 모형에서 p = .868, .181로, 관측과 예측이 다르다고 볼 증거가 없는가?</li><li>표준화 이탈도 잔차의 절댓값이 3을 넘는 사람이 1명, 2명인가? 13명, 17명이 나왔다면 Pearson 잔차를 쓴 것이다. 같은 함수도 R의 버전에 따라 기본 잔차가 다르니 어느 잔차인지 묻는다.</li></ul>
+    <p class="ck-title">확인할 것</p><ul class="ck"><li>구간마다 관측한 아들의 비율과 예측 확률이 비슷한가? 아들 비율이 .5를 넘는 첫 구간이 168~171cm인가?</li><li>Hosmer–Lemeshow 검정이 두 모형 모두 열 묶음으로 p = .990, .213이어서, 관측과 예측이 다르다고 볼 증거가 없는가? 예측 확률이 같은 사람이 여러 묶음으로 갈리면 행 순서만 바꿔도 값이 달라진다(키만 넣은 모형에서 .868과 .904). 같은 값을 같은 묶음에 두었는지 묻는다.</li><li>표준화 이탈도 잔차의 절댓값이 3을 넘는 사람이 1명, 2명인가? 13명, 17명이 나왔다면 Pearson 잔차를 쓴 것이다. 같은 함수도 R의 버전에 따라 기본 잔차가 다르니 어느 잔차인지 묻는다.</li></ul>
     <h4><span class="pstep opt">③ 부가</span>분석할 때 고려할 것을 더한다</h4>
     <div class="cb prompt"><span class="lang">부가 프롬프트 · 로지스틱 회귀</span><pre>scripts/reg06_extra.R 을 새로 써서, 아래에서 고른 항목을 실행해 줘. 모형은 자녀 키만 넣은 로지스틱 회귀이고 자료는 dataset/working/galton_cm.rds 이다.
 
@@ -1139,7 +1146,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     <div class="tablewrap"><table class="reg map"><caption>결과 화면에서 보고서로</caption>
       <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
       <tbody><tr><td><code>키만 chisq 617.5283</code>, <code>df 1</code>, <code>p 2.578368e-136</code></td><td>모형 전체 \(\chi^2(1) = 617.53\), \(p &lt; .001\). 설명변수가 없는 모형과의 이탈도 차이(1243.75 − 626.22)로, 선형회귀의 \(F\) 검정 자리다.</td></tr><tr><td><code>mcfadden_r2 0.4965045</code></td><td>McFadden \(R^2 = .50\). 이탈도가 줄어든 비율이라 "분산의 50%"로 읽지 않는다. 같은 자료의 모형끼리 견줄 때 쓴다.</td></tr><tr><td>수정 \(R^2\)는?</td><td>로지스틱 회귀에는 널리 쓰는 수정 \(R^2\)가 없다. 설명변수 수에 벌점을 주는 비교는 AIC로 한다(630.22 → 488.51, 작을수록 좋다).</td></tr><tr><td><code>deviance 145.7182</code>, <code>df 2</code>, <code>p 2.278715e-32</code></td><td>\(\chi^2(2) = 145.72\), \(p &lt; .001\)</td></tr><tr><td><code>height odds_ratio 1.368494</code></td><td>\(\mathrm{OR} = 1.37\). 오즈비는 1을 넘을 수 있어 0을 쓴다(0.83처럼).</td></tr><tr><td><code>conf.low 1.317844</code>, <code>conf.high 1.426315</code></td><td>95% CI [1.32, 1.43]. 1을 포함하지 않는다.</td></tr><tr><td><code>log_odds 0.3137109</code>, <code>statistic 15.57154</code></td><td>\(b = 0.31\), \(z = 15.57\). 로지스틱 회귀의 계수 검정은 \(t\)가 아니라 \(z\)다.</td></tr><tr><td><code>std.error 0.02014643</code></td><td>오즈비 줄에 있어도 로그 오즈의 표준오차다. 오즈비의 표준오차로 쓰지 않는다.</td></tr><tr><td><code>361</code>, <code>397</code> (교차표)</td><td>정분류율 (361 + 397) / 898 = 84.4%</td></tr></tbody></table></div>
-    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg06_report.md</p><p>아들이면 1, 딸이면 0인 반응을 자녀 키로 설명하는 로지스틱 회귀를 적합하였다(\(N = 898\)). 모형은 설명변수가 없는 모형보다 유의하게 좋았다, \(\chi^2(1) = 617.53\), \(p &lt; .001\), McFadden \(R^2 = .50\)(표 6-1). 의사 \(R^2\)는 이탈도가 줄어든 비율로, 분산의 50%를 설명했다는 뜻은 아니다. 키가 1cm 클 때 아들일 오즈는 1.37배였다, \(\mathrm{OR} = 1.37\), 95% CI [1.32, 1.43], \(z = 15.57\), \(p &lt; .001\)(표 6-2). 예측 확률은 160cm에서 .06, 170cm에서 .59, 180cm에서 .97로, 165cm와 170cm 사이에서 .5를 넘었다. 확률 .5를 기준으로 분류하면 898명 가운데 758명(84.4%)을 맞혔다. 부모의 키를 더한 모형도 유의하였고(\(\chi^2(3) = 763.25\), \(p &lt; .001\), McFadden \(R^2 = .61\)), 키만 넣은 모형보다 유의하게 좋았으며, \(\chi^2(2) = 145.72\), \(p &lt; .001\), AIC도 630.22에서 488.51로 낮아졌다. 자녀 키가 같을 때 아버지 키와 어머니 키가 클수록 아들일 오즈는 낮았는데, 부모가 크면 같은 키의 자녀라도 키 큰 딸일 가능성이 크기 때문이다. 이 모형은 키로 성별을 가려내는 분류 모형이며 인과 관계를 뜻하지 않는다. 예측 확률로 나눈 열 묶음에서 관측과 예측이 다르다고 볼 증거는 없었다(키 모형 \(\chi^2(8) = 3.88\), \(p = .868\); 키와 부모 키 모형 \(\chi^2(8) = 11.38\), \(p = .181\)). 표준화 이탈도 잔차의 절댓값이 3을 넘은 사람은 각각 1명과 2명이었고 Cook의 거리도 모두 작았다(표 6-3).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-1</em><br>로지스틱 회귀 모형의 유의성 (\(N = 898\))</caption><thead><tr><th>모형</th><th class="n">\(\chi^2\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">McFadden \(R^2\)</th><th class="n">AIC</th></tr></thead><tbody><tr><td>자녀 키</td><td class="n">617.53</td><td class="n">1</td><td class="n">&lt; .001</td><td class="n">.50</td><td class="n">630.22</td></tr><tr><td>자녀 키 + 부모 키</td><td class="n">763.25</td><td class="n">3</td><td class="n">&lt; .001</td><td class="n">.61</td><td class="n">488.51</td></tr><tr><td>두 모형의 비교</td><td class="n">145.72</td><td class="n">2</td><td class="n">&lt; .001</td><td class="n"></td><td class="n"></td></tr></tbody></table></div><p class="more">주. \(\chi^2\)는 설명변수가 없는 모형(이탈도 1243.75)과 비교한 가능도비 검정이고, 마지막 행은 두 모형의 이탈도 차이(626.22 − 480.51)다. AIC는 작을수록 좋다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-2</em><br>아들일 오즈비와 95% 신뢰구간</caption><thead><tr><th>변수</th><th class="n">자녀 키 모형</th><th class="n">자녀 키 + 부모 키 모형</th></tr></thead><tbody><tr><td>자녀 키 (cm)</td><td class="n">1.37 [1.32, 1.43]</td><td class="n">1.54 [1.46, 1.64]</td></tr><tr><td>아버지 키 (cm)</td><td class="n">—</td><td class="n">0.83 [0.80, 0.87]</td></tr><tr><td>어머니 키 (cm)</td><td class="n">—</td><td class="n">0.86 [0.83, 0.90]</td></tr></tbody></table></div><p class="more">주. 신뢰구간은 프로파일 가능도 방법. 모든 오즈비가 \(z\) 검정에서 \(p &lt; .001\)이다(\(z\) = 15.57; 14.92, −8.39, −6.73).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-3</em><br>로지스틱 회귀의 잔차검정 (\(N = 898\))</caption><thead><tr><th>점검</th><th class="n">자녀 키 모형</th><th class="n">자녀 키 + 부모 키 모형</th></tr></thead><tbody><tr><td>관측과 예측 (구간별)</td><td class="n">가장 큰 차이 .04 (150~153cm)</td><td class="n">—</td></tr><tr><td>Hosmer–Lemeshow 검정</td><td class="n">\(\chi^2(8) = 3.88\), \(p = .868\)</td><td class="n">\(\chi^2(8) = 11.38\), \(p = .181\)</td></tr><tr><td>|표준화 이탈도 잔차| &gt; 3</td><td class="n">1명</td><td class="n">2명</td></tr><tr><td>Cook의 거리 최댓값</td><td class="n">0.06</td><td class="n">0.06</td></tr></tbody></table></div><p class="more">주. 구간별 비교는 자녀 키 모형으로만 하였다. Hosmer–Lemeshow 검정의 영가설은 "관측과 예측이 같다"이다. 형제자매가 섞여 있어 관측의 독립은 이 검정으로 가려지지 않는다.</p></div>
+    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg06_report.md</p><p>아들이면 1, 딸이면 0인 반응을 자녀 키로 설명하는 로지스틱 회귀를 적합하였다(\(N = 898\)). 모형은 설명변수가 없는 모형보다 유의하게 좋았다, \(\chi^2(1) = 617.53\), \(p &lt; .001\), McFadden \(R^2 = .50\)(표 6-1). 의사 \(R^2\)는 이탈도가 줄어든 비율로, 분산의 50%를 설명했다는 뜻은 아니다. 키가 1cm 클 때 아들일 오즈는 1.37배였다, \(\mathrm{OR} = 1.37\), 95% CI [1.32, 1.43], \(z = 15.57\), \(p &lt; .001\)(표 6-2). 예측 확률은 160cm에서 .06, 170cm에서 .59, 180cm에서 .97로, 165cm와 170cm 사이에서 .5를 넘었다. 확률 .5를 기준으로 분류하면 모형을 적합한 898명 가운데 758명(84.4%)을 맞혔다. 부모의 키를 더한 모형도 유의하였고(\(\chi^2(3) = 763.25\), \(p &lt; .001\), McFadden \(R^2 = .61\)), 키만 넣은 모형보다 유의하게 좋았으며, \(\chi^2(2) = 145.72\), \(p &lt; .001\), AIC도 630.22에서 488.51로 낮아졌다. 자녀 키가 같을 때 아버지 키와 어머니 키가 클수록 아들일 오즈는 낮았는데, 부모가 크면 같은 키의 자녀라도 키 큰 딸일 가능성이 크기 때문이다. 이 모형은 키로 성별을 가려내는 분류 모형이며 인과 관계를 뜻하지 않는다. 예측 확률로 나눈 열 묶음에서 관측과 예측이 다르다고 볼 증거는 없었다(키 모형 \(\chi^2(8) = 1.67\), \(p = .990\); 키와 부모 키 모형 \(\chi^2(8) = 10.81\), \(p = .213\)). 표준화 이탈도 잔차의 절댓값이 3을 넘은 사람은 각각 1명과 2명이었고 Cook의 거리도 모두 작았다(표 6-3).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-1</em><br>로지스틱 회귀 모형의 유의성 (\(N = 898\))</caption><thead><tr><th>모형</th><th class="n">\(\chi^2\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">McFadden \(R^2\)</th><th class="n">AIC</th></tr></thead><tbody><tr><td>자녀 키</td><td class="n">617.53</td><td class="n">1</td><td class="n">&lt; .001</td><td class="n">.50</td><td class="n">630.22</td></tr><tr><td>자녀 키 + 부모 키</td><td class="n">763.25</td><td class="n">3</td><td class="n">&lt; .001</td><td class="n">.61</td><td class="n">488.51</td></tr><tr><td>두 모형의 비교</td><td class="n">145.72</td><td class="n">2</td><td class="n">&lt; .001</td><td class="n"></td><td class="n"></td></tr></tbody></table></div><p class="more">주. \(\chi^2\)는 설명변수가 없는 모형(이탈도 1243.75)과 비교한 가능도비 검정이고, 마지막 행은 두 모형의 이탈도 차이(626.22 − 480.51)다. AIC는 작을수록 좋다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-2</em><br>아들일 오즈비와 95% 신뢰구간</caption><thead><tr><th>변수</th><th class="n">자녀 키 모형</th><th class="n">자녀 키 + 부모 키 모형</th></tr></thead><tbody><tr><td>자녀 키 (cm)</td><td class="n">1.37 [1.32, 1.43]</td><td class="n">1.54 [1.46, 1.64]</td></tr><tr><td>아버지 키 (cm)</td><td class="n">—</td><td class="n">0.83 [0.80, 0.87]</td></tr><tr><td>어머니 키 (cm)</td><td class="n">—</td><td class="n">0.86 [0.83, 0.90]</td></tr></tbody></table></div><p class="more">주. 신뢰구간은 프로파일 가능도 방법. 모든 오즈비가 \(z\) 검정에서 \(p &lt; .001\)이다(\(z\) = 15.57; 14.92, −8.39, −6.73).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-3</em><br>로지스틱 회귀의 잔차검정 (\(N = 898\))</caption><thead><tr><th>점검</th><th class="n">자녀 키 모형</th><th class="n">자녀 키 + 부모 키 모형</th></tr></thead><tbody><tr><td>관측과 예측 (구간별)</td><td class="n">가장 큰 차이 .04 (150~153cm)</td><td class="n">—</td></tr><tr><td>Hosmer–Lemeshow 검정</td><td class="n">\(\chi^2(8) = 1.67\), \(p = .990\)</td><td class="n">\(\chi^2(8) = 10.81\), \(p = .213\)</td></tr><tr><td>|표준화 이탈도 잔차| &gt; 3</td><td class="n">1명</td><td class="n">2명</td></tr><tr><td>Cook의 거리 최댓값</td><td class="n">0.06</td><td class="n">0.06</td></tr></tbody></table></div><p class="more">주. 구간별 비교는 자녀 키 모형으로만 하였다. Hosmer–Lemeshow 검정은 예측 확률의 십분위수로 열 묶음을 나누고 같은 예측 확률은 같은 묶음에 두었다. 영가설은 "관측과 예측이 같다"이다. 형제자매가 섞여 있어 관측의 독립은 이 검정으로 가려지지 않는다.</p></div>
     <p class="note">오즈비 1.37을 "아들일 확률이 37% 높아진다"로 쓰는 것이 가장 흔한 실수다. 확률의 변화는 키에 따라 다르다(160cm 근처에서는 몇 %p, 170cm 근처에서는 훨씬 크게). 확률로 말하고 싶으면 2번 표처럼 특정 키에서의 확률을 직접 쓴다.</p>
   </div>
 </section>
@@ -1179,10 +1186,11 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     </table></div>
     <p class="note">세 모형 전체의 검정은 모두 유의하였다. 평균 비교 \(F(1, 95) = 4.88\), \(p = .030\), \(R^2 = .05\), 수정 \(R^2 = .04\). ANCOVA 1 \(F(2, 94) = 32.78\), \(p &lt; .001\), \(R^2 = .41\), 수정 \(R^2 = .40\). ANCOVA 2 \(F(3, 93) = 23.18\), \(p &lt; .001\), \(R^2 = .43\), 수정 \(R^2 = .41\). 치료 전 점수만 넣은 모형도 \(R^2 = .38\)이라, 모형 전체가 유의한 것은 주로 공변량 덕분이다. 그러니 모형 전체의 \(F\)와 표의 집단 검정을 구별해 읽는다.</p>
     <p>더미의 계수는 BtheB − TAU이므로 <a href="categorical-test-with-r.html#homogeneity">범주형 자료의 가설검정</a> 표 5-3의 "TAU − BtheB"와 부호만 반대이고 값은 같다. 거기서 <strong>보정 평균의 차이</strong>라고 부른 것이 바로 이 계수다. 보정 평균은 공변량을 전체 평균(치료 전 BDI 23.2점)에 맞췄을 때 두 직선의 높이로, ANCOVA 1에서 TAU 19.0점, BtheB 15.1점이다. 검정의 \(F(1, 94) = 5.37\)도 계수의 \(t = -2.317\)을 제곱한 값이다.</p>
-    <p>ANCOVA 2는 사전 동질성이 깨졌던 항우울제 복용을 더미로 하나 더 넣은 모형이다. 설명변수가 늘었을 뿐 읽는 법은 같다. 복용 여부와 치료 전 점수가 같을 때 BtheB가 2.98점 낮고, 이 차이는 유의하지 않다. 범주형 변수(복용)도 공변량이 될 수 있다는 것이 회귀로 보면 자연스럽다.</p>
+    <p>ANCOVA 2는 항우울제 복용을 더미로 하나 더 넣은 모형이다. 설명변수가 늘었을 뿐 읽는 법은 같다. 복용 여부와 치료 전 점수가 같을 때 BtheB가 2.98점 낮고, 이 차이는 유의하지 않다. 복용 여부를 더 보정하자 집단 차이의 추정치가 −3.95점에서 −2.98점으로 달라졌다. 범주형 변수(복용)도 공변량이 될 수 있다는 것이 회귀로 보면 자연스럽다.</p>
+    <div class="callout caution"><p><strong>공변량은 결과를 보기 전에 정한다.</strong> 무작위배정을 했으므로 복용 비율의 차이(TAU 27%, BtheB 58%)는 배정 뒤에 우연히 생긴 것이다. 이 차이를 보고 공변량을 고르면 결과에 따라 모형을 고르는 셈이 된다. 공변량은 처치 전에 정해지고 결과와 관련될 만한 변수를 분석 계획에서 미리 정한다. 이 자료만으로는 원 연구가 공변량을 미리 정했는지 알 수 없으므로, 여기서는 치료 전 BDI와 복용 여부를 함께 맞춘 ANCOVA 2를 주 분석으로 두되 ANCOVA 1과 나란히 보고하고, 두 추정치가 다르다는 것을 그대로 밝힌다.</p></div>
     <table class="reg">
       <tbody>
-        <tr><td><strong>기울기 동질성</strong></td><td>"치료 전–2개월 관계가 두 집단에서 같은 모양인가"는 05절의 교호작용 검정이다. 치료 전 BDI × 집단의 교호작용을 더하면 \(F(1, 93) = 0.95\), \(p = .332\)로, 평행한 두 직선으로 요약해도 된다.</td></tr>
+        <tr><td><strong>기울기 동질성</strong></td><td>"치료 전–2개월 관계가 두 집단에서 같은 모양인가"는 05절의 교호작용 검정이다. 위 모형식(ANCOVA 1)에 치료 전 BDI × 집단의 교호작용을 더하면 \(F(1, 93) = 0.95\), \(p = .332\), 주 분석인 ANCOVA 2에 더하면 \(F(1, 92) = 0.91\), \(p = .343\)이다. 기울기가 집단마다 다르다는 뚜렷한 증거가 없으므로 평행한 두 직선으로 요약한다. 검정은 실제로 보고하는 모형에 교호작용을 더해서 한다.</td></tr>
         <tr><td><strong>나머지 가정</strong></td><td>잔차의 정규성과 등분산성, 관측의 독립성은 03절의 회귀 가정과 같다. 공분산분석의 가정 목록이 따로 있는 것이 아니라 회귀의 가정에 기울기 동질성이 더해진 것이다.</td></tr>
         <tr><td><strong>공변량은 처치 전에</strong></td><td>회귀는 넣은 변수를 고정한 뒤의 차이를 말한다. 처치의 영향을 받은 변수(예: 3개월 BDI)를 넣으면 처치 효과의 일부를 지워 버린다.</td></tr>
       </tbody>
@@ -1200,7 +1208,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 2. 전체 사람 수와 2개월 우울 점수(bdi.2m)가 없는 사람 수를 보여 줘.
 3. 2개월 점수가 있는 사람만 남기고, 집단(treatment)은 TAU, BtheB 순서로, 항우울제 복용(drug)은 No, Yes 순서로 둔다. dataset/working/btheb_97.rds 로 저장해 줘.
 4. 집단마다 사람 수, 치료 전과 2개월 우울 점수의 평균과 표준편차, 항우울제 복용 비율을 표로 만들어 output/reg07_desc.csv 로 저장해 줘.</pre></div>
-    <p class="ck-title">확인할 것</p><ul class="ck"><li>전체 100명 가운데 2개월 점수가 없는 사람이 3명인가?</li><li>TAU 45명, BtheB 52명인가?</li><li>항우울제 복용 비율이 TAU .27, BtheB .58로 차이가 나는가? 공변량으로 넣을 근거다.</li></ul>
+    <p class="ck-title">확인할 것</p><ul class="ck"><li>전체 100명 가운데 2개월 점수가 없는 사람이 3명인가?</li><li>TAU 45명, BtheB 52명인가?</li><li>항우울제 복용 비율이 TAU .27, BtheB .58인가? 무작위배정 뒤에 우연히 생긴 차이라, 이 숫자를 보고 공변량을 고르지는 않는다.</li></ul>
     <h4><span class="pstep">② 분석</span>모형의 유의성을 먼저 검정하고, 이어서 계수의 유의성을 검정한다</h4>
     <div class="cb prompt"><span class="lang">분석 프롬프트 · 공분산분석</span><pre>dataset/working/btheb_97.rds 로 공분산분석을 회귀로 하는 R 스크립트 scripts/reg07_ancova.R 을 써서 실행해 줘.
 
@@ -1233,7 +1241,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 2. 가로축이 적합값, 세로축이 잔차인 그림에 0 기준선과 잔차의 경향을 보여 주는 매끄러운 곡선을 겹쳐 output/reg07_resid_fitted.png 로, 표준화 잔차의 정규 Q-Q 그림을 기준선과 함께 output/reg07_qq.png 로 저장해 줘.
 3. 정규성(Shapiro-Wilk 검정), 등분산성(Breusch-Pagan 검정, 추가 패키지 없이) 두 검정의 통계량, 자유도, p를 한 표로 만들어 output/reg07_checks.csv 로 저장해 줘.
 4. 표준화 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값, 지렛값 최댓값을 output/reg07_extremes.csv 로 저장해 줘.
-5. 기울기 동질성: 치료 전 점수와 2개월 점수의 관계가 두 집단에서 같은지, 치료 전 점수와 집단을 넣은 모형에 교호작용을 더한 모형과 비교해 output/reg07_slope.csv 로 저장해 줘. 공분산분석에만 있는 가정이다.</pre></div>
+5. 기울기 동질성: 치료 전 점수와 2개월 점수의 관계가 두 집단에서 같은지, 주 분석 모형에 치료 전 점수와 집단의 교호작용을 더한 모형과 비교해 output/reg07_slope.csv 로 저장해 줘. 공분산분석에만 있는 가정이다.</pre></div>
     <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg07_check.R</span><pre># A tibble: 2 × 4
   점검                       통계량 자유도          p
   &lt;chr&gt;                       &lt;dbl&gt; &lt;chr&gt;       &lt;dbl&gt;
@@ -1244,11 +1252,11 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
   &lt;int&gt;  &lt;int&gt;  &lt;int&gt;     &lt;dbl&gt;      &lt;dbl&gt;
 1    97      4      2 0.1405570 0.08444979
 # A tibble: 2 × 7
-  term                         df.residual      rss    df    sumsq  statistic    p.value
-  &lt;chr&gt;                              &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
-1 bdi.2m ~ bdi.pre + treatment          94 6579.732    NA NA       NA         NA        
-2 bdi.2m ~ bdi.pre * treatment          93 6513.157     1 66.57479  0.9506075  0.3320940</pre></div>
-    <p class="ck-title">확인할 것</p><ul class="ck"><li>정규성은 p = .064, 등분산성은 p = .045로 경계에 있는가? 적합값이 큰 쪽에서 잔차의 폭이 넓어지는지 그림에서 확인한다.</li><li>잔차 대 적합값 그림의 경향선이 오른쪽 끝에서 휘는가? 그 자리의 점이 몇 개인지 함께 본다.</li><li>기울기 동질성 검정이 F(1, 93) = 0.95, p = .332인가?</li></ul>
+  term                                                    df.residual      rss    df    sumsq  statistic    p.value
+  &lt;chr&gt;                                                         &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 bdi.2m ~ bdi.pre + drug + treatment                              93 6390.148    NA NA       NA         NA        
+2 bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment          92 6327.762     1 62.38694  0.9070503  0.3433938</pre></div>
+    <p class="ck-title">확인할 것</p><ul class="ck"><li>정규성은 p = .064, 등분산성은 p = .045로 경계에 있는가? 적합값이 큰 쪽에서 잔차의 폭이 넓어지는지 그림에서 확인한다.</li><li>잔차 대 적합값 그림의 경향선이 오른쪽 끝에서 휘는가? 그 자리의 점이 몇 개인지 함께 본다.</li><li>기울기 동질성 검정이 주 분석 모형에서 F(1, 92) = 0.91, p = .343인가? 자유도가 93이면 항우울제 복용을 뺀 모형에 교호작용을 더한 것이다.</li></ul>
     <h4><span class="pstep opt">④ 부가</span>분석할 때 고려할 것을 더한다</h4>
     <div class="cb prompt"><span class="lang">부가 프롬프트 · 공분산분석</span><pre>scripts/reg07_extra.R 을 새로 써서, 아래에서 고른 항목을 실행해 줘. 자료는 dataset/working/btheb_97.rds 이다.
 
@@ -1267,7 +1275,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     <h4><span class="pstep">⑤ 보고서 작성</span>결과 화면의 숫자를 보고서의 문장과 표로 옮긴다</h4>
     <div class="cb prompt"><span class="lang">프롬프트 · 공분산분석 보고서</span><pre>output/reg07_desc.csv, output/reg07_models.csv, output/reg07_group.csv, output/reg07_adjmeans.csv, 검증의 output/reg07_slope.csv, output/reg07_checks.csv, output/reg07_extremes.csv 와 그림 output/reg07_resid_fitted.png, output/reg07_qq.png 를 보고(부가의 output/reg07_effect.csv, output/reg07_robust.csv 가 있으면 함께 보고) output/reg07_report.md 에 공분산분석의 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
 
-1. 공변량을 넣은 까닭(집단 사이의 사전 차이)을 기술통계의 숫자를 들어 한 문장으로 쓴다.
+1. 공변량을 정한 까닭을 한 문장으로 쓴다. 까닭은 처치 전에 정해지고 2개월 점수와 관련될 만한 변수라는 데서 찾고, 배정 뒤 집단 사이의 복용 비율 차이는 기술통계의 숫자로 따로 적는다.
 2. 결과 문단: 주 분석(치료 전 점수와 항우울제 복용을 함께 맞춘 모형)의 모형 전체 F 검정과 그 유의성, 결정계수, 수정 결정계수를 먼저 쓰고, 이어서 집단 효과(보정 평균, 차이와 신뢰구간, 집단의 F 검정)를 쓴다. 모형 전체가 유의한 것과 집단 효과가 유의한 것을 구별해 쓴다.
 3. 표 7-1 모형의 유의성: 세 분석(평균 비교, ANCOVA 1, ANCOVA 2)을 행으로, F, 두 자유도, p, 결정계수, 수정 결정계수, 잔차 표준오차를 열로 둔다.
 4. 표 7-2 집단 효과: 세 분석을 행으로, 공변량, 집단 계수(BtheB − TAU)와 95% 신뢰구간, 검정(평균 비교는 t, 공분산분석은 집단의 F), p를 열로 두고, 표 아래 주에 주 분석의 보정 평균을 적는다.
@@ -1275,9 +1283,9 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 6. 유의하지 않은 결과를 "효과가 없다"로 쓰지 않는다.</pre></div>
     <div class="tablewrap"><table class="reg map"><caption>결과 화면에서 보고서로</caption>
       <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
-      <tbody><tr><td><code>ANCOVA2 F 23.18490</code>, <code>df1 3</code>, <code>df2 93</code>, <code>p 2.718266e-11</code> (reg07_models)</td><td>모형 전체 \(F(3, 93) = 23.18\), \(p &lt; .001\). 공변량과 집단을 합친 모형이 유의하다는 뜻이지, 집단 효과가 유의하다는 뜻이 아니다.</td></tr><tr><td><code>r.squared 0.4278849</code>, <code>adj.r.squared 0.4094295</code></td><td>\(R^2 = .43\), 수정 \(R^2 = .41\). 설명변수가 셋이고 표본이 97명이라 두 값의 차이가 02절보다 크다.</td></tr><tr><td><code>ANCOVA2 estimate -2.982594</code></td><td>BtheB가 2.98점 낮다. 더미가 BtheB = 1이라 계수는 BtheB − TAU다.</td></tr><tr><td><code>conf.low -6.535703</code>, <code>conf.high 0.5705144</code></td><td>95% CI [−6.54, 0.57]. 0을 포함한다.</td></tr><tr><td><code>F 2.778710</code>, <code>df1 1</code>, <code>df2 93</code>, <code>p_F 0.09888953</code> (reg07_group)</td><td>집단 효과 \(F(1, 93) = 2.78\), \(p = .099\). 위의 모형 전체 \(F\)와 다른 검정이다. 계수의 \(t\)를 제곱한 값과 같아 둘 중 하나만 쓴다.</td></tr><tr><td><code>TAU 18.31377</code>, <code>BtheB 15.33117</code> (ANCOVA2)</td><td>보정 평균 18.31점, 15.33점</td></tr><tr><td>기울기 동질성 <code>statistic 0.9506075</code>, <code>df 1</code>, <code>p 0.3320940</code></td><td>\(F(1, 93) = 0.95\), \(p = .332\)</td></tr><tr><td><code>drug_yes 0.2666667</code>, <code>0.5769231</code></td><td>항우울제 복용 27%, 58%</td></tr></tbody></table></div>
-    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg07_report.md</p><p>항우울제 복용 비율이 BtheB 집단(58%)에서 TAU 집단(27%)보다 높아, 치료 전 BDI와 항우울제 복용을 공변량으로 한 공분산분석을 주 분석으로 하였다(\(n = 97\)). 이 모형은 유의하였고, \(F(3, 93) = 23.18\), \(p &lt; .001\), \(R^2 = .43\), 수정 \(R^2 = .41\), 2개월 BDI 분산의 43%를 설명하였다(표 7-1). 그러나 모형 전체가 유의하다는 것이 집단 효과가 유의하다는 뜻은 아니다. 공변량을 맞춘 2개월 BDI의 보정 평균은 TAU 18.31점, BtheB 15.33점으로 BtheB가 2.98점 낮았으나 유의하지 않았다, \(b = -2.98\), 95% CI [−6.54, 0.57], \(F(1, 93) = 2.78\), \(p = .099\). 치료 전 BDI만 공변량으로 하면 차이가 3.95점으로 유의하였다, 95% CI [−7.34, −0.57], \(F(1, 94) = 5.37\), \(p = .023\)(표 7-2). 치료 전 BDI와 2개월 BDI의 관계는 두 집단에서 같은 모양이었다, \(F(1, 93) = 0.95\), \(p = .332\). 보정하는 공변량에 따라 결론이 달라지므로, 이 표본으로는 치료 효과의 크기를 좁히지 못했다고 해석한다. 주 분석의 잔차검정에서 정규성은 만족하였으나(\(W = .98\), \(p = .064\)), 등분산성은 경계에서 깨졌고, \(\chi^2(3) = 8.06\), \(p = .045\), 잔차 대 적합값 그림에서도 적합값이 큰 쪽의 폭이 넓었다(표 7-3). 이분산에 강한 표준오차(HC3)로 다시 검정해도 집단 효과는 유의하지 않아 결론이 같았다, \(b = -2.98\), \(SE = 1.86\), \(p = .113\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-1</em><br>2개월 BDI를 설명하는 세 모형의 유의성 (\(n = 97\))</caption><thead><tr><th>모형</th><th class="n">\(F\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">잔차 표준오차</th></tr></thead><tbody><tr><td>평균 비교 (집단)</td><td class="n">4.88</td><td class="n">1, 95</td><td class="n">.030</td><td class="n">.05</td><td class="n">.04</td><td class="n">10.57</td></tr><tr><td>ANCOVA 1 (치료 전 BDI + 집단)</td><td class="n">32.78</td><td class="n">2, 94</td><td class="n">&lt; .001</td><td class="n">.41</td><td class="n">.40</td><td class="n">8.37</td></tr><tr><td>ANCOVA 2 (치료 전 BDI + 항우울제 + 집단)</td><td class="n">23.18</td><td class="n">3, 93</td><td class="n">&lt; .001</td><td class="n">.43</td><td class="n">.41</td><td class="n">8.29</td></tr></tbody></table></div><p class="more">주. 잔차 표준오차의 단위는 BDI 점수.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-2</em><br>공변량에 따른 집단 효과 (BtheB − TAU)</caption><thead><tr><th>분석</th><th class="n">공변량</th><th class="n">\(b\) [95% CI]</th><th class="n">검정</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>평균 비교</td><td class="n">없음</td><td class="n">−4.76 [−9.03, −0.48]</td><td class="n">\(t(95) = -2.21\)</td><td class="n">.030</td></tr><tr><td>ANCOVA 1</td><td class="n">치료 전 BDI</td><td class="n">−3.95 [−7.34, −0.57]</td><td class="n">\(F(1, 94) = 5.37\)</td><td class="n">.023</td></tr><tr><td>ANCOVA 2</td><td class="n">치료 전 BDI, 항우울제</td><td class="n">−2.98 [−6.54, 0.57]</td><td class="n">\(F(1, 93) = 2.78\)</td><td class="n">.099</td></tr></tbody></table></div><p class="more">주. ANCOVA 2의 보정 평균은 TAU 18.31, BtheB 15.33(치료 전 BDI는 전체 평균, 항우울제 복용은 두 수준을 고르게 평균). 기울기 동질성 \(F(1, 93) = 0.95\), \(p = .332\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-3</em><br>주 분석의 잔차검정과 기울기 동질성 (\(n = 97\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">가운데는 평평하나 점이 적은 오른쪽 끝에서 휨</td><td class="n">대체로 만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(3) = 8.06\), \(p = .045\)</td><td class="n">의심</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .98\), \(p = .064\); |표준화 잔차| &gt; 3: 2명(2.1%)</td><td class="n">만족</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.14</td><td class="n">없음</td></tr><tr><td>기울기 동질성</td><td class="n">치료 전 BDI × 집단</td><td class="n">\(F(1, 93) = 0.95\), \(p = .332\)</td><td class="n">만족</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 2.1%는 2 / 97로 계산하였다. 사람마다 한 행이고 무작위배정한 자료라 독립성은 설계로 판단하였다. HC3 표준오차 1.86(원래 1.79), \(t = -1.60\), \(p = .113\).</p></div>
-    <p class="note">같은 자료를 사전 동질성 검정에서 출발해 보고하는 방법은 <a href="categorical-test-with-r.html#homogeneity">범주형 자료의 가설검정 05절</a>에 있다. 거기서는 공변량을 정하기 전에 동질성 표를 먼저 둔다.</p>
+      <tbody><tr><td><code>ANCOVA2 F 23.18490</code>, <code>df1 3</code>, <code>df2 93</code>, <code>p 2.718266e-11</code> (reg07_models)</td><td>모형 전체 \(F(3, 93) = 23.18\), \(p &lt; .001\). 공변량과 집단을 합친 모형이 유의하다는 뜻이지, 집단 효과가 유의하다는 뜻이 아니다.</td></tr><tr><td><code>r.squared 0.4278849</code>, <code>adj.r.squared 0.4094295</code></td><td>\(R^2 = .43\), 수정 \(R^2 = .41\). 설명변수가 셋이고 표본이 97명이라 두 값의 차이가 02절보다 크다.</td></tr><tr><td><code>ANCOVA2 estimate -2.982594</code></td><td>BtheB가 2.98점 낮다. 더미가 BtheB = 1이라 계수는 BtheB − TAU다.</td></tr><tr><td><code>conf.low -6.535703</code>, <code>conf.high 0.5705144</code></td><td>95% CI [−6.54, 0.57]. 0을 포함한다.</td></tr><tr><td><code>F 2.778710</code>, <code>df1 1</code>, <code>df2 93</code>, <code>p_F 0.09888953</code> (reg07_group)</td><td>집단 효과 \(F(1, 93) = 2.78\), \(p = .099\). 위의 모형 전체 \(F\)와 다른 검정이다. 계수의 \(t\)를 제곱한 값과 같아 둘 중 하나만 쓴다.</td></tr><tr><td><code>TAU 18.31377</code>, <code>BtheB 15.33117</code> (ANCOVA2)</td><td>보정 평균 18.31점, 15.33점</td></tr><tr><td>기울기 동질성 <code>statistic 0.9070503</code>, <code>df 1</code>, <code>df.residual 92</code>, <code>p.value 0.3433938</code></td><td>\(F(1, 92) = 0.91\), \(p = .343\). 둘째 자유도는 교호작용을 더한 모형의 잔차 자유도(92)다.</td></tr><tr><td><code>drug_yes 0.2666667</code>, <code>0.5769231</code></td><td>항우울제 복용 27%, 58%</td></tr></tbody></table></div>
+    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg07_report.md</p><p>치료 전 BDI와 항우울제 복용은 치료 전에 정해지고 2개월 BDI와 관련될 수 있는 변수라, 둘을 공변량으로 한 공분산분석을 주 분석으로 하였다(\(n = 97\)). 무작위배정 뒤에도 항우울제 복용 비율은 BtheB 집단(58%)이 TAU 집단(27%)보다 높았다. 이 모형은 유의하였고, \(F(3, 93) = 23.18\), \(p &lt; .001\), \(R^2 = .43\), 수정 \(R^2 = .41\), 2개월 BDI 분산의 43%를 설명하였다(표 7-1). 그러나 모형 전체가 유의하다는 것이 집단 효과가 유의하다는 뜻은 아니다. 공변량을 맞춘 2개월 BDI의 보정 평균은 TAU 18.31점, BtheB 15.33점으로 BtheB가 2.98점 낮았으나 유의하지 않았다, \(b = -2.98\), 95% CI [−6.54, 0.57], \(F(1, 93) = 2.78\), \(p = .099\). 치료 전 BDI만 공변량으로 하면 차이가 3.95점으로 유의하였다, 95% CI [−7.34, −0.57], \(F(1, 94) = 5.37\), \(p = .023\). 복용 여부를 더 보정하면 집단 차이의 추정치가 −3.95점에서 −2.98점으로 달라진다(표 7-2). 주 분석 모형에서 치료 전 BDI와 2개월 BDI의 기울기가 집단에 따라 달라진다는 증거는 뚜렷하지 않았다, \(F(1, 92) = 0.91\), \(p = .343\). 보정하는 공변량에 따라 결론이 달라지므로, 이 표본으로는 치료 효과의 크기를 좁히지 못했다고 해석한다. 주 분석의 잔차검정에서 정규성 검정은 유의하지 않았으나(\(W = .98\), \(p = .064\)), 등분산성은 경계에서 깨졌고, \(\chi^2(3) = 8.06\), \(p = .045\), 잔차 대 적합값 그림에서도 적합값이 큰 쪽의 폭이 넓었다(표 7-3). 이분산에 강한 표준오차(HC3)로 다시 검정해도 집단 효과는 유의하지 않아 결론이 같았다, \(b = -2.98\), \(SE = 1.86\), \(p = .113\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-1</em><br>2개월 BDI를 설명하는 세 모형의 유의성 (\(n = 97\))</caption><thead><tr><th>모형</th><th class="n">\(F\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">잔차 표준오차</th></tr></thead><tbody><tr><td>평균 비교 (집단)</td><td class="n">4.88</td><td class="n">1, 95</td><td class="n">.030</td><td class="n">.05</td><td class="n">.04</td><td class="n">10.57</td></tr><tr><td>ANCOVA 1 (치료 전 BDI + 집단)</td><td class="n">32.78</td><td class="n">2, 94</td><td class="n">&lt; .001</td><td class="n">.41</td><td class="n">.40</td><td class="n">8.37</td></tr><tr><td>ANCOVA 2 (치료 전 BDI + 항우울제 + 집단)</td><td class="n">23.18</td><td class="n">3, 93</td><td class="n">&lt; .001</td><td class="n">.43</td><td class="n">.41</td><td class="n">8.29</td></tr></tbody></table></div><p class="more">주. 잔차 표준오차의 단위는 BDI 점수.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-2</em><br>공변량에 따른 집단 효과 (BtheB − TAU)</caption><thead><tr><th>분석</th><th class="n">공변량</th><th class="n">\(b\) [95% CI]</th><th class="n">검정</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>평균 비교</td><td class="n">없음</td><td class="n">−4.76 [−9.03, −0.48]</td><td class="n">\(t(95) = -2.21\)</td><td class="n">.030</td></tr><tr><td>ANCOVA 1</td><td class="n">치료 전 BDI</td><td class="n">−3.95 [−7.34, −0.57]</td><td class="n">\(F(1, 94) = 5.37\)</td><td class="n">.023</td></tr><tr><td>ANCOVA 2</td><td class="n">치료 전 BDI, 항우울제</td><td class="n">−2.98 [−6.54, 0.57]</td><td class="n">\(F(1, 93) = 2.78\)</td><td class="n">.099</td></tr></tbody></table></div><p class="more">주. ANCOVA 2의 보정 평균은 TAU 18.31, BtheB 15.33(치료 전 BDI는 전체 평균, 항우울제 복용은 두 수준을 고르게 평균). 기울기 동질성 \(F(1, 92) = 0.91\), \(p = .343\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-3</em><br>주 분석의 잔차검정과 기울기 동질성 (\(n = 97\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">가운데는 평평하나 점이 적은 오른쪽 끝에서 휨</td><td class="n">대체로 만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(3) = 8.06\), \(p = .045\)</td><td class="n">의심</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .98\), \(p = .064\); |표준화 잔차| &gt; 3: 2명(2.1%)</td><td class="n">뚜렷한 위반 없음</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.14</td><td class="n">없음</td></tr><tr><td>기울기 동질성</td><td class="n">치료 전 BDI × 집단</td><td class="n">\(F(1, 92) = 0.91\), \(p = .343\)</td><td class="n">뚜렷한 위반 없음</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 2.1%는 2 / 97로 계산하였다. 사람마다 한 행이고 무작위배정한 자료라 독립성은 설계로 판단하였다. HC3 표준오차 1.86(원래 1.79), \(t = -1.60\), \(p = .113\).</p></div>
+    <p class="note">같은 자료를 사전 동질성 표에서 출발해 보고하는 방법은 <a href="categorical-test-with-r.html#homogeneity">범주형 자료의 가설검정 05절</a>에 있다. 무작위배정 시험에서 그 표가 공변량을 고르는 근거가 되지 않는다는 주의도 함께 있다.</p>
   </div>
 </section>
 
@@ -1552,7 +1560,7 @@ write_csv(tests, "output/reg01_cortest.csv")</pre></div>
 1 아버지–아들   0.3913174 9.149788   463 1.824016e-18 0.3114667  0.4656805
 2 어머니–아들   0.3341309 7.628049   463 1.367163e-13 0.2508178  0.4125305
 3 아버지–어머니 0.1063346 2.301094   463 2.182968e- 2 0.01555110 0.1953793</pre></div>
-    <div class="cb r"><span class="lang">R · scripts/reg01_extra.R (부가)</span><pre># 01 부가: 산점도로 직선 관계를 보고, 부모를 가족마다 한 번씩만 세어 다시 검정한다
+    <div class="cb r"><span class="lang">R · scripts/reg01_extra.R (부가)</span><pre># 01 부가: 산점도로 직선 관계를 보고, 아들이 있는 가족의 부모를 한 번씩만 세어 다시 검정한다
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
 library(broom)
@@ -1575,8 +1583,8 @@ ggplot(sons, aes(아버지, 아들)) +
   theme_minimal(base_family = "notosanskr")
 ggsave("output/reg01_scatter.png", width = 6, height = 4.5)
 
-# 아버지–어머니의 상관: 가족마다 부모 한 쌍씩만 센다
-parents &lt;- galton %&gt;% distinct(Family, father, mother)
+# 아버지–어머니의 상관: 아들이 있는 가족만, 가족마다 부모 한 쌍씩 센다(465행과 같은 가족)
+parents &lt;- galton %&gt;% filter(sex == "아들") %&gt;% distinct(Family, father, mother)
 once &lt;- tidy(cor.test(parents$father, parents$mother)) %&gt;%
   transmute(가족 = nrow(parents), r = estimate, t = statistic, df = parameter, p = p.value,
             ci_low = conf.low, ci_high = conf.high)
@@ -1585,7 +1593,7 @@ write_csv(once, "output/reg01_parents.csv")</pre></div>
     <div class="cb"><span class="lang">출력 · reg01_extra.R</span><pre># A tibble: 1 × 7
    가족         r        t    df         p      ci_low   ci_high
   &lt;int&gt;     &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;     &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;
-1   197 0.1006060 1.412050   195 0.1595289 -0.03974877 0.2370675</pre></div>
+1   173 0.1162344 1.530335   171 0.1277816 -0.03354761 0.2609099</pre></div>
     <p class="note">본문으로 돌아가기: <a href="#p01">01 프롬프트로 따라 하기</a></p>
   </details>
 
@@ -2201,13 +2209,17 @@ bins &lt;- kids %&gt;%
 bins
 write_csv(bins, "output/reg06_bins.csv")
 
-# 예측 확률로 나눈 열 묶음의 잔차검정: Hosmer–Lemeshow (자유도 10 − 2 = 8)
+# 예측 확률로 나눈 열 묶음의 잔차검정: Hosmer–Lemeshow (자유도 = 묶음 수 − 2)
+# 예측 확률의 십분위수를 경계로 삼아, 예측 확률이 같은 사람은 같은 묶음에 둔다
 hl_test &lt;- function(fit) {
-  g &lt;- tibble(y = fit$y, p = fitted(fit)) %&gt;%
-    group_by(묶음 = ntile(p, 10)) %&gt;%
+  p &lt;- fitted(fit)
+  경계 &lt;- unique(quantile(p, probs = seq(0, 1, by = 0.1)))
+  g &lt;- tibble(y = fit$y, p = p) %&gt;%
+    group_by(묶음 = cut(p, breaks = 경계, include.lowest = TRUE)) %&gt;%
     summarise(n = n(), O = sum(y), E = sum(p))
   chisq &lt;- sum((g$O - g$E)^2 / (g$E * (1 - g$E / g$n)))
-  tibble(chisq = chisq, df = 8, p = pchisq(chisq, 8, lower.tail = FALSE))
+  df &lt;- nrow(g) - 2
+  tibble(chisq = chisq, 묶음 = nrow(g), df = df, p = pchisq(chisq, df, lower.tail = FALSE))
 }
 checks &lt;- bind_rows(키만 = hl_test(fit1), 키와_부모 = hl_test(fit2), .id = "모형")
 checks
@@ -2251,11 +2263,11 @@ ggsave("output/reg06_resid_bins.png", width = 7, height = 4)</pre></div>
 17 [189,192)     4     4 1          0.9988624     1.137583e-3
 18 [192,195)     2     2 1          0.9995712     4.288185e-4
 19 [198,201)     2     2 1          0.9999243     7.565432e-5
-# A tibble: 2 × 4
-  모형          chisq    df         p
-  &lt;chr&gt;         &lt;dbl&gt; &lt;dbl&gt;     &lt;dbl&gt;
-1 키만       3.882125     8 0.8675988
-2 키와_부모 11.38355      8 0.1808992
+# A tibble: 2 × 5
+  모형          chisq  묶음    df         p
+  &lt;chr&gt;         &lt;dbl&gt; &lt;int&gt; &lt;dbl&gt;     &lt;dbl&gt;
+1 키만       1.666139    10     8 0.9895939
+2 키와_부모 10.80522     10     8 0.2129820
 # A tibble: 2 × 5
   모형          n over_2 over_3   max_cook
   &lt;chr&gt;     &lt;int&gt;  &lt;int&gt;  &lt;int&gt;      &lt;dbl&gt;
@@ -2459,9 +2471,9 @@ extremes &lt;- r %&gt;%
 extremes
 write_csv(extremes, "output/reg07_extremes.csv")
 
-# 기울기 동질성: 치료 전 BDI × 집단의 교호작용
-slope &lt;- tidy(anova(lm(bdi.2m ~ bdi.pre + treatment, data = bt),
-                    lm(bdi.2m ~ bdi.pre * treatment, data = bt)))
+# 기울기 동질성: 주 분석 모형에 치료 전 BDI × 집단의 교호작용을 더해 비교한다
+slope &lt;- tidy(anova(lm(bdi.2m ~ bdi.pre + drug + treatment, data = bt),
+                    lm(bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment, data = bt)))
 slope
 write_csv(slope, "output/reg07_slope.csv")</pre></div>
     <div class="cb"><span class="lang">출력 · reg07_check.R</span><pre># A tibble: 2 × 4
@@ -2474,10 +2486,10 @@ write_csv(slope, "output/reg07_slope.csv")</pre></div>
   &lt;int&gt;  &lt;int&gt;  &lt;int&gt;     &lt;dbl&gt;      &lt;dbl&gt;
 1    97      4      2 0.1405570 0.08444979
 # A tibble: 2 × 7
-  term                         df.residual      rss    df    sumsq  statistic    p.value
-  &lt;chr&gt;                              &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
-1 bdi.2m ~ bdi.pre + treatment          94 6579.732    NA NA       NA         NA        
-2 bdi.2m ~ bdi.pre * treatment          93 6513.157     1 66.57479  0.9506075  0.3320940</pre></div>
+  term                                                    df.residual      rss    df    sumsq  statistic    p.value
+  &lt;chr&gt;                                                         &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 bdi.2m ~ bdi.pre + drug + treatment                              93 6390.148    NA NA       NA         NA        
+2 bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment          92 6327.762     1 62.38694  0.9070503  0.3433938</pre></div>
     <div class="cb r"><span class="lang">R · scripts/reg07_extra.R (부가)</span><pre># 07 부가: 집단 효과의 크기(부분 η²)와 이분산에 강한 표준오차
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
@@ -2873,7 +2885,7 @@ function pF(F,d1,d2){return ibeta(d2/(d2+d1*F),d2/2,d1/2);}
   function sgn(v,d){var t=Math.abs(v).toFixed(d);return (+t===0?"":(v>0?"+":"−"))+t;}
   function num(v){return Math.round(v).toLocaleString("ko-KR");}
   function near(a,c,tol){return Math.abs(a-c)<tol;}
-  function scatterFrame(){return frame(svg,{W:640,H:400,l:52,r:16,t:14,b:42,x:[155,203],y:[148,205]});}
+  function scatterFrame(){return frame(svg,{W:640,H:450,l:52,r:16,t:64,b:42,x:[155,203],y:[148,205]});}
   function draw(){
     ov.textContent=h.toFixed(1)+" cm";ob.textContent=b.toFixed(2);sh.value=h;sb.value=b;
     clear(svg);
@@ -2881,7 +2893,7 @@ function pF(F,d1,d2){return ibeta(d2/(d2+d1*F),d2/2,d1/2);}
     res.forEach(function(e,i){se+=e;sxe+=(xs[i]-mx)*e;});
     var okH=near(h,my,0.051),okB=near(b,bh,0.0051),P,cp,g;
     if(mode==="flat"){
-      P=frame(svg,{W:640,H:400,l:52,r:16,t:14,b:42,x:[155,203],y:[-32,32]});cp=clip(svg,P,"ls-clip");g=el("g",{},svg);
+      P=frame(svg,{W:640,H:450,l:52,r:16,t:64,b:42,x:[155,203],y:[-32,32]});cp=clip(svg,P,"ls-clip");g=el("g",{},svg);
       axes(g,P,{xt:range(160,200,10),yt:range(-30,30,10),xl:"아버지 키 (cm)",yl:"잔차 = 실제 − 직선 (cm)"});
       var gf=el("g",{"clip-path":cp},svg);
       el("rect",{x:P.o.l,y:P.Y(2*s),width:P.o.W-P.o.l-P.o.r,height:P.Y(-2*s)-P.Y(2*s),fill:C.band},gf);
@@ -2916,8 +2928,19 @@ function pF(F,d1,d2){return ibeta(d2/(d2+d1*F),d2/2,d1/2);}
         txt(gl,Math.max(fx,x)+12,(yv+fy)/2,"가장 짧은 거리",{fill:C.muted,"font-size":12.5});
       }
     }
-    stats("ls-stats",[{k:"지금 직선",v:fmt(h-b*mx,1)+" + "+fmt(b,3)+"x",hl:true},{k:"잔차 제곱합 RSS",v:num(R),u:"cm² (바닥 "+num(rssMin)+")"},
-      {k:"잔차의 합 Σe",v:sgn(se,0),u:"cm"},{k:"Σ(x − x̄)e",v:sgn(sxe,0),u:"cm²"},{k:"√(RSS / (n − 2))",v:s.toFixed(2),u:"cm"}]);
+    /* 수치는 그림 위쪽 띠에 한 줄로 둔다(점·선과 겹치지 않게) */
+    var rows=[{k:"지금 직선",v:fmt(h-b*mx,1)+" + "+fmt(b,3)+"x",hl:true},{k:"잔차 제곱합 RSS (바닥 "+num(rssMin)+")",v:num(R),u:"cm²"},
+      {k:"잔차의 합 Σe",v:sgn(se,0),u:"cm"},{k:"Σ(x − x̄)e",v:sgn(sxe,0),u:"cm²"},{k:"√(RSS / (n − 2))",v:s.toFixed(2),u:"cm"}];
+    var gs=el("g",{},svg),cx=0,ws=[];
+    rows.forEach(function(r){var gi=el("g",{},gs);
+      txt(gi,0,14,r.k,{fill:C.muted,"font-size":11});
+      var t=txt(gi,0,36,r.v,{fill:r.hl?C.son:C.ink,"font-size":15,"font-weight":700});
+      if(r.u){var u=el("tspan",{fill:C.muted,"font-size":11,"font-weight":400,dx:4},t);u.textContent=r.u;}
+      ws.push([gi,gi.getBBox().width]);});
+    var avail=P.o.W-P.o.r-14,tot=ws.reduce(function(a,w){return a+w[1];},0),gap=Math.max(10,(avail-tot)/(ws.length-1));
+    ws.forEach(function(w){w[0].setAttribute("transform","translate("+cx+",0)");cx+=w[1]+gap;});
+    var sc=Math.min(1,avail/(cx-gap));gs.setAttribute("transform","translate(14,4) scale("+sc+")");
+    el("line",{x1:14,x2:P.o.W-P.o.r,y1:P.o.t-14,y2:P.o.t-14,stroke:C.grid},svg);
     var hint;
     if(okH&&okB)hint="<strong>지금 직선이 최소제곱 직선이다.</strong> Σe와 Σ(x − x̄)e가 둘 다 0이고 RSS가 바닥에 있다.";
     else{

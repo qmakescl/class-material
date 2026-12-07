@@ -19,6 +19,9 @@ cat(sprintf("r(아버지, 아들) = %.3f, r(어머니, 아들) = %.3f, r(아버�
             cor(sons$father, sons$height), cor(sons$mother, sons$height), cor(sons$father, sons$mother)))
 fam <- distinct(g, Family, father, mother)
 cat(sprintf("가족 단위 r(아버지, 어머니) = %.3f (%d가족)\n", cor(fam$father, fam$mother), nrow(fam)))
+# 겹쳐 세기의 영향은 같은 가족(아들이 있는 가족)에서 본다
+fam_son <- distinct(sons, Family, father, mother)
+print(cor.test(fam_son$father, fam_son$mother))   # 173가족: r = .116, p = .128
 print(cor.test(sons$father, sons$height))
 zf <- (sons$father - mean(sons$father)) / sd(sons$father)
 zs <- (sons$height - mean(sons$height)) / sd(sons$height)
@@ -88,6 +91,15 @@ lpm <- lm(male ~ height, g); print(coef(lpm)); cat("선형확률모형 예측 �
 l2 <- glm(male ~ height + father + mother, binomial, g); print(summary(l2)); print(exp(coef(l2))); print(exp(confint(l2)))
 p2 <- fitted(l2); cat("정확도2", mean((p2 > .5) == g$male), "\n")
 print(anova(l1, l2, test = "Chisq"))
+# Hosmer–Lemeshow: 예측 확률의 십분위수를 경계로, 같은 예측 확률은 같은 묶음에 둔다(행 순서와 무관)
+hl <- function(f) {
+  p <- fitted(f); d <- tibble(y = f$y, p = p) %>%
+    group_by(b = cut(p, unique(quantile(p, 0:10 / 10)), include.lowest = TRUE)) %>%
+    summarise(n = n(), O = sum(y), E = sum(p))
+  x <- sum((d$O - d$E)^2 / (d$E * (1 - d$E / d$n))); k <- nrow(d)
+  c(chisq = x, 묶음 = k, df = k - 2, p = pchisq(x, k - 2, lower.tail = FALSE))
+}
+print(rbind(키만 = hl(l1), 키와_부모 = hl(l2)))   # 1.67 (p = .990), 10.81 (p = .213)
 
 # ---- 07 공분산분석 --------------------------------------------------------------
 hr("07 공분산분석 (BtheB)")
@@ -102,7 +114,8 @@ if (has("HSAUR3")) {
   print(anova(c1, a1)); print(anova(c2, a2))
   cat(sprintf("공변량만 R² %.4f → 집단 더한 R² %.4f (ΔR² %.4f)\n", summary(c2)$r.squared, summary(a2)$r.squared, summary(a2)$r.squared - summary(c2)$r.squared))
   cat(sprintf("ANCOVA 1: 공변량만 R² %.4f → %.4f\n", summary(c1)$r.squared, summary(a1)$r.squared))
-  print(anova(a1, lm(bdi.2m ~ bdi.pre * treatment, d)))
+  print(anova(a1, lm(bdi.2m ~ bdi.pre * treatment, d)))                      # ANCOVA 1: F(1, 93) = 0.95
+  print(anova(a2, lm(bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment, d)))  # 주 분석: F(1, 92) = 0.91
   cat("치료 전 BDI 평균", mean(d$bdi.pre), "\n")
   if (has("emmeans") && has("car")) {
     suppressPackageStartupMessages(library(emmeans))
