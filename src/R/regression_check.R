@@ -80,8 +80,36 @@ w1 <- lm(height ~ father, g); w2 <- lm(height ~ father + sex, g); w3 <- lm(heigh
 for (m in list(w1, w2, w3)) { print(round(coef(m), 4)); cat(" R²", round(summary(m)$r.squared, 4), " σ", round(sigma(m), 3), "\n") }
 print(anova(w2, w3))
 
-# ---- 06 로지스틱 ----------------------------------------------------------------
-hr("06 로지스틱")
+# ---- 06 변수선택과 교호작용 (mtcars) --------------------------------------------
+hr("06 변수선택과 교호작용")
+cars <- mtcars %>%
+  mutate(kpl = mpg * 1.609344 / 3.785412, wt = wt * 0.4535924, disp = disp * 0.016387064,
+         am = factor(am, levels = c(0, 1), labels = c("자동", "수동")),
+         vs = factor(vs, levels = c(0, 1), labels = c("V형", "직렬")))
+cand <- c("cyl", "disp", "hp", "drat", "wt", "qsec", "vs", "am", "gear", "carb")
+c_full <- lm(reformulate(cand, "kpl"), cars)
+cat(sprintf("후보 모두: R² %.3f, 수정 R² %.3f, F(10, 21) = %.2f, 가장 작은 계수 p = %.3f\n",
+            summary(c_full)$r.squared, summary(c_full)$adj.r.squared, summary(c_full)$fstatistic[1],
+            min(summary(c_full)$coef[-1, 4])))
+subs <- list_flatten(map(1:10, \(k) combn(cand, k, simplify = FALSE)))
+crit <- map_dfr(subs, \(v) { f <- lm(reformulate(v, "kpl"), cars)
+  tibble(vars = paste(v, collapse = "+"), adj = summary(f)$adj.r.squared, aic = AIC(f), bic = BIC(f)) })
+cat("모형 수", nrow(crit), " 최선: 수정 R²", crit$vars[which.max(crit$adj)], round(max(crit$adj), 3),
+    "| AIC", crit$vars[which.min(crit$aic)], round(min(crit$aic), 2),
+    "| BIC", crit$vars[which.min(crit$bic)], round(min(crit$bic), 2), "\n")
+cat("후진제거:", attr(terms(step(c_full, trace = 0)), "term.labels"),
+    " 전진선택:", attr(terms(step(lm(kpl ~ 1, cars), scope = formula(c_full), direction = "forward", trace = 0)), "term.labels"), "\n")
+c_sel <- lm(kpl ~ wt + qsec + am, cars); c_int <- lm(kpl ~ wt * am + qsec, cars)
+print(anova(c_sel, c_int))                                    # F(1, 27) = 11.97, p = .002
+cat(sprintf("기울기: 자동 %.3f, 수동 %.3f, 만나는 무게 %.3f t, R² %.3f\n", coef(c_int)["wt"],
+            coef(c_int)["wt"] + coef(c_int)["wt:am수동"], -coef(c_int)["am수동"] / coef(c_int)["wt:am수동"],
+            summary(c_int)$r.squared))
+ov <- filter(cars, wt >= min(wt[am == "자동"]), wt <= max(wt[am == "수동"]))
+cat("무게가 겹치는 구간:", nrow(ov), "대\n")
+print(anova(lm(kpl ~ wt + am + qsec, ov), lm(kpl ~ wt * am + qsec, ov)))   # p = .635
+
+# ---- 07 로지스틱 ----------------------------------------------------------------
+hr("07 로지스틱")
 l1 <- glm(male ~ height, binomial, g); print(summary(l1))
 print(exp(coef(l1))); print(exp(confint(l1)))
 cat(sprintf("확률 0.5가 되는 키 = %.1f cm\n", -coef(l1)[1] / coef(l1)[2]))
@@ -101,8 +129,8 @@ hl <- function(f) {
 }
 print(rbind(키만 = hl(l1), 키와_부모 = hl(l2)))   # 1.67 (p = .990), 10.81 (p = .213)
 
-# ---- 07 공분산분석 --------------------------------------------------------------
-hr("07 공분산분석 (BtheB)")
+# ---- 08 공분산분석 --------------------------------------------------------------
+hr("08 공분산분석 (BtheB)")
 if (has("HSAUR3")) {
   data("BtheB", package = "HSAUR3")
   d <- BtheB %>% filter(!is.na(bdi.2m)) %>% mutate(treatment = factor(treatment, levels = c("TAU", "BtheB")))
@@ -124,8 +152,8 @@ if (has("HSAUR3")) {
   }
 }
 
-# ---- 08 위계적 회귀 -------------------------------------------------------------
-hr("08 위계적 회귀")
+# ---- 09 위계적 회귀 -------------------------------------------------------------
+hr("09 위계적 회귀")
 h1 <- lm(height ~ sex, g); h2 <- lm(height ~ sex + father + mother, g); h3 <- lm(height ~ sex + father + mother + Kids, g)
 r2 <- map_dbl(list(h1, h2, h3), ~ summary(.x)$r.squared); cat("R²", round(r2, 4), " ΔR²", round(diff(r2), 4), "\n")
 cat("수정 R²", round(map_dbl(list(h1, h2, h3), ~ summary(.x)$adj.r.squared), 4), "\n")

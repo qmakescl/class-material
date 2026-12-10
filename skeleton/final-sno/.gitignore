@@ -1,0 +1,11 @@
+# 청년삶실태조사 자료는 이 수업의 기말 레포트용으로만 한시적으로 나눠 준 것이다.
+# 다시 나눠 줄 수 없으므로 GitHub 등에 커밋하지 않는다.
+dataset/working/*.rds
+
+# R 작업 흔적
+.Rhistory
+.RData
+.Rproj.user/
+
+# macOS
+.DS_Store

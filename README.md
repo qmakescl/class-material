@@ -162,8 +162,8 @@ Duke STA 102 Lecture 13 5쪽의 표), 빈 `scripts/`·`dataset/working/`·`outpu
 뼈대 안의 파일을 고치면 zip도 다시 만든다. 11절의 참고 R 코드 세 편(`weldon_sim.R`, `labby_compare.R`, `weldon_successes.R`)은 이 뼈대의 사본에서 실행해 확인했다.
 
 `docs/statistics/regression-analysis.html`(회귀분석 - 상관에서 위계적 회귀까지)은 갈턴 자녀
-898명과 Beat the Blues 임상시험(R 패키지 HSAUR3의 `BtheB`) 97명을 읽고, 회귀계수는 쪽의
-스크립트가 직접 계산한다. 본문의 수치는 검산 스크립트로 대조한다.
+898명, R에 들어 있는 자동차 32종(`mtcars`, 06절 변수선택과 교호작용), Beat the Blues 임상시험(R 패키지
+HSAUR3의 `BtheB`) 97명을 읽고, 회귀계수는 쪽의 스크립트가 직접 계산한다(06절의 모형 1,023개도 브라우저에서 적합한다). 본문의 수치는 검산 스크립트로 대조한다.
 
 ```sh
 Rscript src/R/prepare_regression_data.R   # docs/assets/data/regression-galton-btheb.js (HSAUR3 필요)
@@ -206,6 +206,32 @@ Rscript src/R/binomial_poisson_check.R             # 본문 수치 (추가 패�
 ```sh
 uv run python src/python/prepare_news_distributions.py   # docs/assets/data/suneung-2026.js, docs/downlodable/수능-2026-표준점수.csv
 Rscript src/R/news_distributions_check.R                 # 본문 수치 (추가 패키지 없음)
+```
+
+기말 레포트 과제 "보고서의 주장을 우리 자료로 확인하기"(2024년 청년삶실태조사, R 전용, 마감 2026-12-13 24:00)의
+작업 폴더 뼈대는 `skeleton/final-sno/`다. 학생은 국회미래연구원 「2025년 청년종합조사 분석」 보고서(`references.md`)의
+주장 하나를 골라 확인한다. 수업 범위(기술통계·시각화, 분포, 멘델 자료의 카이제곱 적합도 검정)를 기본으로 하되 다른 방법도 막지 않는다. 에이전트는 방법을 먼저 권하지 않는다(`AGENTS.md`).
+원자료(`datasets/youth-2024/`, 재배포 불가라 README만 커밋)에서 자료형과 결측을 정리한 `dataset/working/2024_youth.rds`와 변수 목록
+`dataset/variables.csv`를 만든다. `.rds`는 뼈대의 `.gitignore`로 커밋하지 않고, 교육용으로 한시 배포하는 zip에만 넣는다.
+zip(`docs/downlodable/final-sno.zip`)도 저장소 `.gitignore`로 커밋하지 않는다. 교수자가 수업 노션에 직접 올렸다가 안내 기간이 끝나면 지운다.
+자료 설명·단위·`NA`의 뜻은 `skeleton/final-sno/dataset/README.md`, 원자료 관리는 `datasets/youth-2024/README.md`에 있다.
+
+```sh
+Rscript src/R/prepare_youth_2024.R                          # dataset/working/2024_youth.rds, dataset/variables.csv (readxl, tibble 필요)
+uv run python src/python/build_skeleton_zip.py final-sno   # docs/downlodable/final-sno.zip (커밋하지 않음)
+```
+
+대학원 기말 과제 "보고서에서 출발한 나의 짧은 논문"(같은 2024년 청년삶실태조사, R 전용, 마감 2026-12-18 24:00)의
+작업 폴더 뼈대는 `skeleton/term-paper-sno/`다. 학부 기말 레포트의 자료·규칙을 바탕으로, 학생이 참고 보고서에서
+연구주제와 가설을 세우고 지정 방법(t 검정, 일원·이원배치 분산분석, 카이제곱 적합도·독립성·동질성 검정, Pearson 상관,
+단순·다중선형 회귀, 로지스틱 회귀, Wilcoxon 부호순위·Mann–Whitney·Kruskal–Wallis 검정)만으로 검정해
+IMRaD·APA 7판·A4 10쪽 이내(참고문헌 최대 20개, 초록 400자 안팎, 한국어)의 PDF 논문을 작업 폴더의 `submission/`에 넣어
+압축 파일 하나로 낸다. 효과크기는 필수, 조사 가중치는 쓰지 않는다.
+`dialogues/`는 에이전트만 쓰고 학생은 고치지 않으며, 과제는 논문과 이 기록으로 평가하고 작업 과정은 이 기록을 주된 요소로 본다. 규칙은 뼈대의 `AGENTS.md`, 논문 템플릿은 `report/template.md`에 있다.
+`dataset/`은 `skeleton/final-sno/dataset/`과 같은 파일이며, zip도 커밋하지 않는다.
+
+```sh
+uv run python src/python/build_skeleton_zip.py term-paper-sno   # docs/downlodable/term-paper-sno.zip (커밋하지 않음)
 ```
 
 「숫자로 읽는 세상」 레포트 과제 "금쪽같은 휴일, 우리는 어떻게 움직이나?"(2025년 서울

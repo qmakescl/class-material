@@ -23,3 +23,12 @@ datasets/categorical/knhanes24_body_sample.csv
 
 # 과제 채점 자료(채점 기준, 모범 풀이, 감수 기록, 과제 작업 기록) — 비공개, 로컬 전용
 _review/
+
+# 청년삶실태조사 2024 원자료와 파일설계서 — 재배포 불가, 로컬 전용 (README만 커밋)
+# 학생에게는 src/R/prepare_youth_2024.R 이 만든 rds를 final-sno.zip 으로만 한시 배포한다
+datasets/youth-2024/*
+!datasets/youth-2024/README.md
+# final-sno.zip 은 rds를 담고 있어 커밋하지 않는다. 교수자가 수업 노션에 직접 올렸다가 지운다
+docs/downlodable/final-sno.zip
+# term-paper-sno.zip(대학원 기말 과제)도 같은 rds를 담고 있어 커밋하지 않는다
+docs/downlodable/term-paper-sno.zip

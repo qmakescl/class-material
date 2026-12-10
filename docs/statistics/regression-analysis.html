@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light">
 <title>회귀분석 - 상관에서 위계적 회귀까지 | Q의 아카이브</title>
 <link rel="canonical" href="https://qmakescl.github.io/class-material/statistics/regression-analysis.html">
-<meta name="description" content="갈턴의 아버지와 아들 키로 상관계수와 단순회귀를 보고, 잔차로 회귀의 가정을 점검한 뒤, 다중회귀, 더미변수, 로지스틱 회귀, 공분산분석, 위계적 회귀까지 하나의 회귀모형으로 이어 읽는 통계 자료입니다.">
+<meta name="description" content="갈턴의 아버지와 아들 키로 상관계수와 단순회귀를 보고, 잔차로 회귀의 가정을 점검한 뒤, 다중회귀, 더미변수, 변수선택과 교호작용, 로지스틱 회귀, 공분산분석, 위계적 회귀까지 하나의 회귀모형으로 이어 읽는 통계 자료입니다.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Q의 데이터 이야기 자료">
 <meta property="og:title" content="회귀분석 - 상관에서 위계적 회귀까지 | Q의 아카이브">
-<meta property="og:description" content="아버지와 아들의 키에서 출발해 상관, 단순·다중회귀, 잔차 분석, 더미변수, 로지스틱 회귀, 공분산분석, 위계적 회귀를 실측 자료의 그림과 R로 따라갑니다.">
+<meta property="og:description" content="아버지와 아들의 키에서 출발해 상관, 단순·다중회귀, 잔차 분석, 더미변수, 변수선택과 교호작용, 로지스틱 회귀, 공분산분석, 위계적 회귀를 실측 자료의 그림과 R로 따라갑니다.">
 <meta property="og:url" content="https://qmakescl.github.io/class-material/statistics/regression-analysis.html">
 <meta property="og:image" content="https://qmakescl.github.io/class-material/assets/images/stat.png">
 <meta property="og:image:type" content="image/png">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="통계 자료 아이콘">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="회귀분석 - 상관에서 위계적 회귀까지 | Q의 아카이브">
-<meta name="twitter:description" content="아버지와 아들의 키에서 출발해 상관, 단순·다중회귀, 잔차 분석, 더미변수, 로지스틱 회귀, 공분산분석, 위계적 회귀를 실측 자료의 그림과 R로 따라갑니다.">
+<meta name="twitter:description" content="아버지와 아들의 키에서 출발해 상관, 단순·다중회귀, 잔차 분석, 더미변수, 변수선택과 교호작용, 로지스틱 회귀, 공분산분석, 위계적 회귀를 실측 자료의 그림과 R로 따라갑니다.">
 <meta name="twitter:image" content="https://qmakescl.github.io/class-material/assets/images/stat.png">
 <meta name="twitter:image:alt" content="통계 자료 아이콘">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
@@ -161,11 +161,12 @@ main > footer{padding-top:8px;color:var(--muted);font-size:13.5px}
     <a href="#residuals"><b>03</b><span>잔차 분석과 회귀의 가정</span></a>
     <a href="#multiple"><b>04</b><span>다중선형 회귀분석</span></a>
     <a href="#dummy"><b>05</b><span>범주형 변수와 더미변수</span></a>
-    <a href="#logistic"><b>06</b><span>로지스틱 회귀분석</span></a>
-    <a href="#ancova"><b>07</b><span>공분산분석은 회귀다</span></a>
-    <a href="#hierarchical"><b>08</b><span>위계적 회귀분석</span></a>
-    <a href="#appendix"><b>09</b><span>부록 · R 코드와 출력</span></a>
-    <a href="#wrap"><b>10</b><span>정리</span></a>
+    <a href="#selection"><b>06</b><span>변수선택과 교호작용</span></a>
+    <a href="#logistic"><b>07</b><span>로지스틱 회귀분석</span></a>
+    <a href="#ancova"><b>08</b><span>공분산분석은 회귀다</span></a>
+    <a href="#hierarchical"><b>09</b><span>위계적 회귀분석</span></a>
+    <a href="#appendix"><b>10</b><span>부록 · R 코드와 출력</span></a>
+    <a href="#wrap"><b>11</b><span>정리</span></a>
   </nav>
   <div class="rail-tags" aria-label="태그">
     <span class="rail-tag">#통계</span>
@@ -197,10 +198,10 @@ main > footer{padding-top:8px;color:var(--muted);font-size:13.5px}
 <section class="panel" id="setup">
   <div class="sec-head"><span class="sec-num">00</span><h2>실습 준비 - 데이터 처리, 분석, 보고서</h2></div>
   <div class="stack">
-    <p>01–08절은 저마다 개념과 그림 뒤에 <strong>프롬프트로 따라 하기</strong>가 붙어 있다. 프롬프트는 <strong>분석 → 검증 → 부가</strong>의 세 단으로 나누고, 끝에 <strong>보고서</strong>를 쓴다. 원자료를 들여와 다듬거나 범주의 순서를 정해야 하는 절(01절의 갈턴 원자료, 05절의 성별 factor, 07절의 임상시험 자료)에만 그 앞에 <strong>데이터 처리</strong> 프롬프트를 하나 더 둔다. 나머지 절은 01절이 정리한 자료를 그대로 읽고, 필요한 자료 고르기(아들만, 쓸 변수만)는 분석 프롬프트 첫머리에 한두 줄로 적었다.</p>
+    <p>01–09절은 저마다 개념과 그림 뒤에 <strong>프롬프트로 따라 하기</strong>가 붙어 있다. 프롬프트는 <strong>분석 → 검증 → 부가</strong>의 세 단으로 나누고, 끝에 <strong>보고서</strong>를 쓴다. 원자료를 들여와 다듬거나 범주의 순서를 정해야 하는 절(01절의 갈턴 원자료, 05절의 성별 factor, 06절의 자동차 자료, 08절의 임상시험 자료)에만 그 앞에 <strong>데이터 처리</strong> 프롬프트를 하나 더 둔다. 나머지 절은 01절이 정리한 자료를 그대로 읽고, 필요한 자료 고르기(아들만, 쓸 변수만)는 분석 프롬프트 첫머리에 한두 줄로 적었다.</p>
     <div class="flow" aria-label="실습의 단계">
       <span class="step">원자료 <code>dataset/raw/</code></span><span class="arr">→</span>
-      <span class="step"><strong>데이터 처리</strong>(01·05·07절) → <code>dataset/working/</code></span><span class="arr">→</span>
+      <span class="step"><strong>데이터 처리</strong>(01·05·06·08절) → <code>dataset/working/</code></span><span class="arr">→</span>
       <span class="step"><strong>분석</strong>: 모형을 세운다</span><span class="arr">→</span>
       <span class="step"><strong>검증</strong>: 잔차검정</span><span class="arr">→</span>
       <span class="step"><strong>부가</strong>: 고려할 것</span><span class="arr">→</span>
@@ -208,8 +209,8 @@ main > footer{padding-top:8px;color:var(--muted);font-size:13.5px}
     </div>
     <table class="reg">
       <tbody>
-        <tr><td><strong>데이터 처리</strong><br>(필요할 때만)</td><td>원자료를 들여와 단위와 범주를 정리하고, 결측과 범위를 점검해 <code>dataset/working/</code>에 저장한다. 이 자료에서는 01절(인치 → cm), 05절(성별을 factor로 바꾸고 기준 범주 정하기), 07절(임상시험 자료, 결측 제외)이 해당한다. 고르기와 기술통계 정도라면 따로 단계를 두지 않고 분석에 합친다.</td></tr>
-        <tr><td><strong>분석</strong></td><td>회귀모형을 세우는 데 필요한 분석이다. 필요한 자료를 골라 모형을 적합하고 결과를 표 파일(CSV)로 저장한다. <strong>먼저 모형의 유의성</strong>(모형 전체의 \(F\) 검정, \(R^2\), 수정 \(R^2\))을 검정하고, <strong>이어서 각 계수의 유의성</strong>(\(t\) 검정, 신뢰구간)을 검정한다. 어떤 변수를 넣을지 정하는 점검(다중공선성, 교호작용, 모형 비교)도 여기에 둔다.</td></tr>
+        <tr><td><strong>데이터 처리</strong><br>(필요할 때만)</td><td>원자료를 들여와 단위와 범주를 정리하고, 결측과 범위를 점검해 <code>dataset/working/</code>에 저장한다. 이 자료에서는 01절(인치 → cm), 05절(성별을 factor로 바꾸고 기준 범주 정하기), 06절(자동차 자료의 단위 바꾸기와 변속기 factor), 08절(임상시험 자료, 결측 제외)이 해당한다. 고르기와 기술통계 정도라면 따로 단계를 두지 않고 분석에 합친다.</td></tr>
+        <tr><td><strong>분석</strong></td><td>회귀모형을 세우는 데 필요한 분석이다. 필요한 자료를 골라 모형을 적합하고 결과를 표 파일(CSV)로 저장한다. <strong>먼저 모형의 유의성</strong>(모형 전체의 \(F\) 검정, \(R^2\), 수정 \(R^2\))을 검정하고, <strong>이어서 각 계수의 유의성</strong>(\(t\) 검정, 신뢰구간)을 검정한다. 어떤 변수를 넣을지 정하는 점검(다중공선성, 변수선택, 교호작용, 모형 비교)도 여기에 둔다.</td></tr>
         <tr><td><strong>검증</strong></td><td>세운 모형을 믿어도 되는지 <strong>잔차검정</strong>으로 점검한다. 선형성, 등분산성, 정규성, 독립성, 영향점을 보고, 로지스틱 회귀는 관측과 예측을 묶어 견준다. 공분산분석은 기울기 동질성도 본다. 무엇을 보는지는 <a href="#residuals">03절</a>에서 다룬다.</td></tr>
         <tr><td><strong>부가</strong></td><td>분석할 때 고려할 것이다. 효과크기, 다른 방법과의 비교, 그림, 깨진 가정에 대한 대안을 필요한 것만 골라 붙인다. 세 단의 스크립트는 따로 실행할 수 있고, 본문에 실제 <strong>결과 화면</strong>(콘솔 출력)을 실었다. 에이전트가 낸 숫자가 이와 같은지 <strong>확인할 것</strong>으로 대조한다.</td></tr>
         <tr><td><strong>보고서 작성</strong></td><td>저장된 표 파일만 읽고 결과 문단과 <strong>표</strong>를 쓴다. 회귀모형이면 첫 표는 언제나 <strong>모형의 유의성 표</strong>(\(F\), 자유도, \(p\), \(R^2\), 수정 \(R^2\))이고, 그다음이 계수표, 잔차검정 표다. 부가에서 만든 표가 있으면 함께 쓴다. 본문의 <strong>결과 화면에서 보고서로</strong> 표가 출력의 어느 값이 보고서의 어느 숫자가 되는지를, <strong>보고서 예시</strong>가 완성된 모습을 보여 준다.</td></tr>
@@ -243,8 +244,8 @@ git sparse-checkout set skeleton/regression</pre></div></li>
       <li><strong>R:</strong> tidyverse로 쓰고, 모형 결과는 broom으로 표로 정리해 콘솔에 보이고 <code>output/</code>에 CSV로 저장한다. 회귀모형이면 모형 전체의 검정과 설명력을 먼저 저장하고, 이어서 계수표를 저장한다.</li>
       <li><strong>범주형 변수:</strong> factor로 만들고 범주의 순서(기준 범주)를 직접 정한다.</li>
       <li><strong>그림과 한글:</strong> ggplot2로만 그리고, 한글은 showtext로 Google Fonts의 Noto Sans KR을 쓴다.</li>
-      <li><strong>파일 이름:</strong> 절 번호로 시작한다(<code>scripts/reg05_prepare.R</code>, 검증 <code>scripts/reg05_check.R</code>, 부가 <code>scripts/reg05_extra.R</code>, <code>output/reg05_coef.csv</code>, <code>output/reg05_report.md</code>). 02–06, 08절은 01절이 만든 <code>dataset/working/galton_cm.rds</code>를 읽으므로 01절부터 차례로 한다.</li>
-      <li><strong>패키지:</strong> tidyverse(ggplot2, broom 포함)와 showtext. 07절만 임상시험 자료가 든 <strong>HSAUR3</strong>가 더 필요하고, 에이전트는 설치하기 전에 먼저 물어본다.</li>
+      <li><strong>파일 이름:</strong> 절 번호로 시작한다(<code>scripts/reg05_prepare.R</code>, 검증 <code>scripts/reg05_check.R</code>, 부가 <code>scripts/reg05_extra.R</code>, <code>output/reg05_coef.csv</code>, <code>output/reg05_report.md</code>). 02–05, 07, 09절은 01절이 만든 <code>dataset/working/galton_cm.rds</code>를 읽으므로 01절부터 차례로 한다.</li>
+      <li><strong>패키지:</strong> tidyverse(ggplot2, broom 포함)와 showtext. 06절의 자동차 자료 mtcars는 R에 기본으로 들어 있다. 08절만 임상시험 자료가 든 <strong>HSAUR3</strong>가 더 필요하고, 에이전트는 설치하기 전에 먼저 물어본다.</li>
       <li><strong>보고서:</strong> 아래의 보고서 규칙을 따른다. 그래서 보고서 프롬프트는 "AGENTS.md 의 보고서 규칙을 따른다" 한 줄로 충분하다.</li>
     </ul>
     <p>Claude Code는 <code>AGENTS.md</code> 대신 <code>CLAUDE.md</code>를 읽기 때문에, <code>AGENTS.md</code>를 불러오는 한 줄짜리 <code>CLAUDE.md</code>도 함께 넣어 두었다.</p>
@@ -269,7 +270,7 @@ git sparse-checkout set skeleton/regression</pre></div></li>
 - 유의하지 않은 결과를 "효과가 없다"로 쓰지 않는다. 상관이나 회귀계수를 원인으로 쓰지 않는다.</pre></div>
 
     <h3 id="practice-data">실습 데이터</h3>
-    <p>01–06절과 08절은 프랜시스 갈턴이 1886년에 발표한 부모와 자녀의 키 자료 <code>dataset/raw/Galton.tsv</code>를 쓴다. 열을 탭으로 구분한 텍스트 파일이다(쉼표로 구분한 <code>.csv</code>가 아니다). 197가족의 자녀 898명이 들어 있고 키의 단위는 인치다. R로 읽어 처음 여섯 행과, 열마다의 자료형과 앞쪽 값을 보면 다음과 같다.</p>
+    <p>01–05절, 07절, 09절은 프랜시스 갈턴이 1886년에 발표한 부모와 자녀의 키 자료 <code>dataset/raw/Galton.tsv</code>를 쓴다. 열을 탭으로 구분한 텍스트 파일이다(쉼표로 구분한 <code>.csv</code>가 아니다). 197가족의 자녀 898명이 들어 있고 키의 단위는 인치다. R로 읽어 처음 여섯 행과, 열마다의 자료형과 앞쪽 값을 보면 다음과 같다.</p>
     <div class="cb"><span class="lang">Galton.tsv의 앞부분과 자료형</span><pre># A tibble: 6 × 6
   Family Father Mother Gender Height  Kids
   &lt;chr&gt;   &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt;
@@ -297,11 +298,11 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
         <tr><td><code>Mother</code></td><td>어머니 키</td><td>숫자</td><td>58~70.5</td></tr>
         <tr><td><code>Height</code></td><td>자녀 키</td><td>숫자</td><td>56~79</td></tr>
         <tr><td><code>Gender</code></td><td>자녀의 성별</td><td>글자</td><td><code>F</code> 433, <code>M</code> 465</td><td>두 가지뿐이고 오타나 빈칸이 없다. 범주이므로 factor로 바꾸고 기준 범주를 정한다(<a href="#correlation">01</a>·<a href="#dummy">05절</a>).</td></tr>
-        <tr><td><code>Kids</code></td><td>그 가족의 자녀 수</td><td>숫자</td><td>1~15</td><td>가족 130은 11명으로 적혀 있는데 행은 10개다. 자녀 한 명의 키가 이 자료에 없는 것으로 보이지만 까닭은 자료만으로 알 수 없으므로, 값을 고치지 않고 적어 둔다. <code>Kids</code>는 08절에서 쓴다.</td></tr>
+        <tr><td><code>Kids</code></td><td>그 가족의 자녀 수</td><td>숫자</td><td>1~15</td><td>가족 130은 11명으로 적혀 있는데 행은 10개다. 자녀 한 명의 키가 이 자료에 없는 것으로 보이지만 까닭은 자료만으로 알 수 없으므로, 값을 고치지 않고 적어 둔다. <code>Kids</code>는 09절에서 쓴다.</td></tr>
       </tbody>
     </table></div>
     <p><strong>한 행은 자녀 한 명이다.</strong> 앞 네 행은 모두 가족 1이고 부모의 키 78.5, 67과 자녀 수 4가 되풀이되며, 자녀의 성별과 키만 다르다. 부모의 키는 자녀 수만큼 같은 값이 반복되므로 898행을 898쌍의 부모로 세면 안 된다. <a href="#p01">01절</a>의 부가와 <a href="#residuals">03절</a>의 독립성이 이 구조에서 나온다. 모든 열에 결측은 없다.</p>
-    <p>07절은 R 패키지 HSAUR3에 들어 있는 Beat the Blues 임상시험 자료를 쓴다. 자료의 내용은 <a href="#ancova">07절</a>에서 다룬다.</p>
+    <p>06절은 R에 기본으로 들어 있는 자동차 32종의 자료(mtcars)를, 08절은 R 패키지 HSAUR3에 들어 있는 Beat the Blues 임상시험 자료를 쓴다. 자료의 내용은 <a href="#selection">06절</a>과 <a href="#ancova">08절</a>에서 다룬다.</p>
     <details class="fold" id="look-data">
       <summary>펼쳐 보기: 실제 데이터를 다음의 프롬프트로 확인해 보자</summary>
       <p>실습 폴더를 열고 코딩 에이전트에게 아래 프롬프트를 준다. 자료를 다듬기 전에 보기만 하는 프롬프트라 남는 자료 파일이 없다. 위의 설명과 에이전트가 보여 주는 값이 같은지 대조한다.</p>
@@ -887,7 +888,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     </table></div>
     <p>그래서 범주형 설명변수가 있는 분석은 <strong>데이터 처리 단계에서 factor의 순서를 직접 정해 저장</strong>하고, 분석 단계는 그 자료를 읽어 쓴다. 아래 실습의 데이터 처리 프롬프트가 이 일을 한다. 원자료의 성별 기록(<code>"F"</code>, <code>"M"</code>)에서 출발해, 순서를 정하지 않았을 때와 정했을 때를 견주고, 회귀가 실제로 만드는 더미 열을 확인한다.</p>
     <h3>교호작용: 기울기가 범주마다 다르다면</h3>
-    <p>더미와 연속변수의 곱 \(x \times D\)를 더 넣으면 범주마다 기울기도 달라질 수 있다. 이 곱의 계수가 <strong>교호작용</strong>(interaction)이다. 그림의 "교호작용" 모형에서 아들의 기울기는 딸보다 0.036 클 뿐이고, 검정하면 \(F(1, 894) = 0.34\), \(p = .560\)이다. 어머니 키까지 넣어 부모 키 둘과 성별의 교호작용을 함께 검정해도 \(F(2, 892) = 0.11\), \(p = .895\)이다. 부모 키가 자녀 키에 주는 효과는 딸과 아들에서 같다고 보아도 된다. 이 "기울기가 같은가"는 07절 공분산분석의 <strong>기울기 동질성</strong>과 같은 검정이다.</p>
+    <p>더미와 연속변수의 곱 \(x \times D\)를 더 넣으면 범주마다 기울기도 달라질 수 있다. 이 곱의 계수가 <strong>교호작용</strong>(interaction)이다. 그림의 "교호작용" 모형에서 아들의 기울기는 딸보다 0.036 클 뿐이고, 검정하면 \(F(1, 894) = 0.34\), \(p = .560\)이다. 어머니 키까지 넣어 부모 키 둘과 성별의 교호작용을 함께 검정해도 \(F(2, 892) = 0.11\), \(p = .895\)이다. 부모 키가 자녀 키에 주는 효과는 딸과 아들에서 같다고 보아도 된다. 교호작용이 실제로 있는 자료에서 그것을 읽는 법은 <a href="#selection">06절</a>에서 본다. 이 "기울기가 같은가"는 08절 공분산분석의 <strong>기울기 동질성</strong>과 같은 검정이다.</p>
   </div>
 
   <div class="practice" id="p05">
@@ -992,8 +993,287 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 </section>
 
 <!-- ======================= 06 ======================= -->
+<section class="panel" id="selection">
+  <div class="sec-head"><span class="sec-num">06</span><h2>변수선택과 교호작용 - 자동차 연비로 모형을 고른다</h2></div>
+  <div class="stack">
+    <p>04·05절에서는 넣을 변수를 질문이 정했다. 아버지 키, 어머니 키, 성별이다. 그런데 후보는 많고, 어느 것이 필요한지 이론이 다 말해 주지 않을 때가 있다. 그때 자료를 보고 변수를 고르는 방법이 <strong>변수선택</strong>(variable selection)이다. 고른 뒤에는 "한 변수의 효과가 다른 변수에 따라 달라지는가", 곧 <strong>교호작용</strong>을 묻는다. 05절의 교호작용이 범주마다 기울기가 다른지 본 것이었다면, 이 절에서는 교호작용이 실제로 있는 자료에서 그것을 어떻게 읽고 어디까지 믿을지를 본다.</p>
+    <p>갈턴 자료는 후보가 넷뿐이고(부모 키 둘, 성별, 자녀 수) 교호작용도 뚜렷하지 않아서(05절), 이 절은 후보 변수가 많은 다른 실측 자료를 쓴다. 1974년 미국 자동차 잡지 <em>Motor Trend</em>가 잰 <strong>자동차 32종</strong>의 연비와 설계·성능 기록으로(Henderson &amp; Velleman, 1981), R에 <code>mtcars</code>라는 이름으로 기본으로 들어 있다. 01절에서 인치를 cm로 바꾼 것처럼 단위를 익숙하게 바꿨다. 연비는 마일/갤런에서 <strong>km/L</strong>로, 무게는 1000파운드에서 <strong>t</strong>으로, 배기량은 세제곱인치에서 <strong>L</strong>로 바꿨다.</p>
+    <div class="tablewrap"><table class="reg">
+      <caption>표 6-1. 연비(km/L)를 설명할 후보 변수 열 개 (자동차 32종)</caption>
+      <thead><tr><th>변수</th><th>뜻</th><th class="n">연비와의 \(r\)</th><th class="n">VIF</th></tr></thead>
+      <tbody>
+        <tr><td><code>cyl</code></td><td>실린더 수 (4, 6, 8개)</td><td class="n">−.85</td><td class="n">15.4</td></tr>
+        <tr><td><code>disp</code></td><td>배기량 (L)</td><td class="n">−.85</td><td class="n">21.6</td></tr>
+        <tr><td><code>hp</code></td><td>최고 출력 (마력)</td><td class="n">−.78</td><td class="n">9.8</td></tr>
+        <tr><td><code>drat</code></td><td>뒤차축 기어비</td><td class="n">.68</td><td class="n">3.4</td></tr>
+        <tr class="hl"><td><code>wt</code></td><td>무게 (t)</td><td class="n">−.87</td><td class="n">15.2</td></tr>
+        <tr><td><code>qsec</code></td><td>정지에서 1/4마일(약 400m)을 달리는 데 걸린 시간 (초). 클수록 느린 차</td><td class="n">.42</td><td class="n">7.5</td></tr>
+        <tr><td><code>vs</code></td><td>엔진 배치 (V형 = 0, 직렬 = 1)</td><td class="n">.66</td><td class="n">5.0</td></tr>
+        <tr><td><code>am</code></td><td>변속기 (자동 = 0, 수동 = 1)</td><td class="n">.60</td><td class="n">4.6</td></tr>
+        <tr><td><code>gear</code></td><td>전진 기어 수</td><td class="n">.48</td><td class="n">5.4</td></tr>
+        <tr><td><code>carb</code></td><td>기화기 수</td><td class="n">−.55</td><td class="n">7.9</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">VIF는 04절의 분산팽창계수로, 그 후보를 나머지 아홉으로 설명한 \(R^2_j\)로 \(1/(1-R_j^2)\)을 계산했다. 변속기와 엔진 배치는 범주라서 05절처럼 0/1 더미로 넣는다. 자동 19대, 수동 13대다.</p>
+
+    <h3>후보를 모두 넣으면</h3>
+    <p>열 개를 모두 넣은 모형은 \(R^2 = .869\)로 연비 변동의 87%를 설명하고, 모형 전체도 유의하다(\(F(10, 21) = 13.93\), \(p &lt; .001\)). 그런데 계수표를 보면 <strong>열 개 가운데 \(p &lt; .05\)인 계수가 하나도 없다</strong>(가장 작은 것이 무게의 \(p = .063\)). 배기량, 실린더 수, 무게, 마력은 "큰 차"라는 같은 것을 여러 번 재고 있어서(VIF 10~22), 04절의 경고대로 하나를 고정하고 다른 하나만 바꾸는 자료가 거의 없기 때문이다. 모형은 함께 쓸모 있지만 어느 변수가 쓸모 있는지는 말하지 못한다.</p>
+    <p>변수가 많으면 생기는 문제가 하나 더 있다. \(R^2\)는 변수를 넣을수록 줄지 않으므로, 32대에 계수 11개를 맞춘 모형은 <strong>이 32대에 지나치게 맞춰진다</strong>(과적합). 차 한 대씩 빼고 적합해 그 차를 예측하는 <strong>하나씩 빼고 예측하기</strong>(leave-one-out cross-validation, LOOCV)로 재 보면, 후보를 모두 넣은 모형의 예측 오차(제곱평균제곱근)는 1.48km/L로, 변수 셋만 고른 모형의 1.14km/L보다 크다. 적합할 때의 오차(0.91km/L)만 보면 알 수 없는 차이다.</p>
+
+    <h3>무엇으로 고르나: 수정 \(R^2\), AIC, BIC</h3>
+    <p>변수를 고르려면 "맞춤이 좋은가"와 "변수를 얼마나 썼나"를 한 숫자로 저울질해야 한다. 04절의 수정 \(R^2\)가 그런 숫자이고, 정보기준이라 부르는 <strong>AIC</strong>와 <strong>BIC</strong>도 많이 쓴다. 둘 다 작을수록 좋다.</p>
+    <div class="readout math">\[ \mathrm{AIC} = n\ln\frac{\mathrm{RSS}}{n} + 2p, \qquad \mathrm{BIC} = n\ln\frac{\mathrm{RSS}}{n} + p\,\ln n \]</div>
+    <p>앞 항은 잔차 제곱합이 작을수록, 곧 잘 맞을수록 작아지고, 뒤 항은 추정한 계수의 수 \(p\)만큼 벌점을 준다(R이 보여 주는 값에는 모형과 상관없는 상수가 더해져 있지만, 모형끼리 견줄 때는 차이만 쓰므로 상관없다). 계수 하나의 벌점이 AIC는 2, BIC는 \(\ln n\)이다. 이 자료는 \(\ln 32 = 3.47\)이라 <strong>BIC가 변수를 더 아낀다</strong>. 아래 그림은 후보 열 개로 만들 수 있는 모형 \(2^{10} - 1 = 1{,}023\)개를 모두 적합해 기준마다 늘어놓은 것이다.</p>
+  </div>
+
+  <div class="fig">
+    <div class="fig-bar">
+      <span class="fig-title">후보 열 개로 만들 수 있는 모형 1,023개 · 자동차 32종</span>
+      <span class="seg" role="group" aria-label="고르는 기준">
+        <button class="btn" type="button" data-crit="r2" aria-pressed="false">\(R^2\)</button>
+        <button class="btn" type="button" data-crit="adj" aria-pressed="false">수정 \(R^2\)</button>
+        <button class="btn" type="button" data-crit="aic" aria-pressed="false">AIC</button>
+        <button class="btn" type="button" data-crit="bic" aria-pressed="true">BIC</button>
+      </span>
+    </div>
+    <div class="fig-plot"><svg class="plot" id="sel-svg" role="img" aria-label="변수 수에 따른 모형 1,023개의 기준값과 변수 수마다 가장 좋은 모형"></svg></div>
+    <dl class="stat-row" id="sel-stats"></dl>
+    <p class="fig-read" id="sel-read"></p>
+    <p class="fig-note">점 하나가 모형 하나다. 가로는 넣은 변수의 수, 세로는 고른 기준의 값이다. 검은 선은 변수 수마다 가장 좋은 모형을 이었고, 주황 점이 그 기준으로 가장 좋은 모형이다. 그림은 쪽의 스크립트가 32종의 자료로 모형 1,023개를 직접 적합해 계산한다.</p>
+  </div>
+
+  <div class="stack">
+    <p>\(R^2\)는 변수를 넣을수록 올라가기만 해서 "모두 넣어라"라고 답한다. 고르는 기준이 될 수 없다. 수정 \(R^2\), AIC, BIC는 벌점 때문에 중간에서 꺾인다. 이 자료에서 AIC와 BIC는 모두 <strong>무게 + 가속 시간 + 변속기</strong>를 가장 좋은 모형으로 꼽는다. 수정 \(R^2\)는 벌점이 가장 약해서 여기에 마력과 배기량을 더한 다섯 개짜리 모형(.838)을 고르지만, 셋짜리(.834)와의 차이는 아주 작다.</p>
+
+    <h3>고르는 방법: 후진제거, 전진선택, 단계적 선택, 모든 부분집합</h3>
+    <p>후보가 열 개면 1,023개를 모두 적합할 수 있지만, 후보가 30개면 10억 개가 넘는다. 그래서 한 번에 변수 하나씩 넣거나 빼며 길을 찾는 방법을 많이 쓴다.</p>
+    <div class="tablewrap"><table class="reg">
+      <caption>표 6-2. 고르는 방법과 이 자료에서 고른 모형</caption>
+      <thead><tr><th>방법</th><th>어떻게 고르나</th><th>고른 변수</th><th class="n">수정 \(R^2\)</th><th class="n">AIC</th><th class="n">BIC</th></tr></thead>
+      <tbody>
+        <tr><td>후보 모두</td><td>고르지 않는다</td><td>열 개</td><td class="n">.807</td><td class="n">108.97</td><td class="n">126.56</td></tr>
+        <tr class="hl"><td><strong>후진제거</strong></td><td>모두 넣고 시작해, 빼면 AIC가 가장 많이 줄어드는 변수를 하나씩 뺀다. 더 줄지 않으면 멈춘다</td><td>무게, 가속 시간, 변속기</td><td class="n">.834</td><td class="n">99.38</td><td class="n">106.71</td></tr>
+        <tr><td><strong>전진선택</strong></td><td>변수 없이 시작해, 넣으면 AIC가 가장 많이 줄어드는 변수를 하나씩 넣는다</td><td>무게, 실린더 수, 마력</td><td class="n">.826</td><td class="n">100.74</td><td class="n">108.06</td></tr>
+        <tr><td><strong>단계적 선택</strong></td><td>전진선택처럼 넣되, 넣을 때마다 이미 든 변수를 뺄지도 다시 본다</td><td>무게, 실린더 수, 마력</td><td class="n">.826</td><td class="n">100.74</td><td class="n">108.06</td></tr>
+        <tr class="hl"><td><strong>모든 부분집합</strong></td><td>1,023개를 모두 적합해 BIC가 가장 작은 것을 고른다</td><td>무게, 가속 시간, 변속기</td><td class="n">.834</td><td class="n">99.38</td><td class="n">106.71</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>방법에 따라 답이 다르다.</strong> 후진제거는 실린더 수 → 엔진 배치 → 기화기 수 → 기어 수 → 기어비 → 배기량 → 마력의 순서로 일곱 개를 빼고 무게, 가속 시간, 변속기를 남겼다. 전진선택은 연비와 상관이 가장 큰 무게(\(r = −.87\))를 먼저 넣고, 그다음 실린더 수와 마력을 넣은 뒤 멈췄다. 가속 시간은 연비와의 상관이 \(.42\)로 약해서 전진선택의 눈에는 들어오지 않는다. 그런데 무게가 같은 차끼리 보면 가속이 느린 차(엔진 힘이 약한 차)일수록 연비가 좋다. 이처럼 <strong>다른 변수와 함께 있을 때만 쓸모가 드러나는 변수</strong>는 하나씩 넣는 방법이 놓치기 쉽다. 두 모형의 AIC 차이는 1.4로 크지 않다. 실린더 수, 마력, 가속 시간은 모두 "엔진이 얼마나 센가"를 다른 방식으로 잰 것이라 어느 쪽을 써도 비슷하게 맞는다.</p>
+    <p>이 절에서는 후진제거와 모든 부분집합이 함께 고르고 AIC와 BIC가 모두 가장 좋다고 본 <strong>무게 + 가속 시간 + 변속기</strong>를 고른 모형으로 삼는다. 이 모형에서 무게가 0.1t 늘면 연비는 평균 0.37km/L 줄고(\(b = −3.67\)/t, \(p &lt; .001\)), 수동은 자동보다 평균 1.25km/L 좋다(\(p = .047\)).</p>
+    <div class="callout caution">
+      <p><strong>변수선택으로 고른 모형을 읽을 때 조심할 것.</strong></p>
+      <ul>
+        <li><strong>\(p\)값이 낙관적이다.</strong> 같은 자료로 변수를 고르고 다시 검정했으므로, 우연히 잘 맞은 변수가 뽑혀 있을 수 있다. 고른 모형의 \(p\)값과 신뢰구간은 미리 정한 모형의 것보다 작고 좁게 나온다.</li>
+        <li><strong>뽑히지 않았다고 쓸모없는 것이 아니다.</strong> 마력이 빠진 것은 마력이 연비와 무관해서가 아니라, 가속 시간과 무게가 그 몫을 이미 가져갔기 때문이다. 상관이 높은 후보끼리는 누가 뽑힐지 자료가 조금만 달라도 바뀐다.</li>
+        <li><strong>원인을 고른 것이 아니다.</strong> 변수선택은 "예측을 잘하는 짧은 모형"을 찾는 도구다. 어떤 변수가 효과를 내는지 묻는 연구라면 <a href="#hierarchical">09절의 위계적 회귀</a>처럼 이론으로 변수와 순서를 미리 정한다.</li>
+      </ul>
+    </div>
+
+    <h3>교호작용: 무게가 연비를 깎는 정도가 변속기마다 다르다</h3>
+    <p>고른 모형은 무게의 기울기가 하나다. 자동이든 수동이든 무게가 1t 늘면 연비가 같은 만큼 준다고 가정한 것이다. 그런데 이 시절 수동 변속기를 단 차는 가벼운 소형차와 스포츠카가 많았다. "무게가 연비를 깎는 정도가 변속기에 따라 다른가"를 물으려면 05절처럼 무게와 변속기 더미의 곱을 넣는다.</p>
+    <div class="readout math">\[ \widehat{\text{연비}} = b_0 + b_1\,\text{무게} + b_2\,D_{\text{수동}} + b_3\,\text{가속 시간} + b_4\,(\text{무게} \times D_{\text{수동}}) \]</div>
+    <p>자동(\(D = 0\))이면 무게의 기울기는 \(b_1\), 수동(\(D = 1\))이면 \(b_1 + b_4\)다. 곱의 계수 \(b_4\)가 두 기울기의 차이이고, 이것이 0인지 검정하는 것이 교호작용의 검정이다. 아래 그림에서 세 모형을 바꿔 보자.</p>
+  </div>
+
+  <div class="fig">
+    <div class="fig-bar">
+      <span class="fig-title">무게와 연비 · 자동 19대, 수동 13대</span>
+      <span class="seg" role="group" aria-label="모형">
+        <button class="btn" type="button" data-xmodel="one" aria-pressed="false">변속기 무시: 직선 하나</button>
+        <button class="btn" type="button" data-xmodel="par" aria-pressed="false">더미: 평행한 두 직선</button>
+        <button class="btn" type="button" data-xmodel="int" aria-pressed="true">교호작용: 기울기도 따로</button>
+      </span>
+    </div>
+    <div class="fig-plot"><svg class="plot" id="x-svg" role="img" aria-label="무게와 연비의 산점도와 변속기에 따른 회귀직선"></svg></div>
+    <dl class="stat-row" id="x-stats"></dl>
+    <p class="fig-read" id="x-read"></p>
+    <p class="fig-note">파란 점은 자동, 주황 점은 수동 변속기 차다. 모형에는 가속 시간도 들어 있으므로, 직선은 가속 시간을 평균(17.85초)에 둔 예측값이다. 회색 띠는 두 변속기의 무게가 겹치는 구간(1.12~1.62t)이다.</p>
+  </div>
+
+  <div class="stack">
+    <div class="tablewrap"><table class="reg">
+      <caption>표 6-3. 교호작용을 넣은 모형의 계수 (자동차 32종)</caption>
+      <thead><tr><th>항</th><th class="n">추정값</th><th class="n">표준오차</th><th class="n">\(t\)</th><th class="n">\(p\)</th><th class="n">95% 신뢰구간</th></tr></thead>
+      <tbody>
+        <tr><td>절편</td><td class="n">4.13</td><td class="n">2.51</td><td class="n">1.65</td><td class="n">.111</td><td class="n">[−1.01, 9.28]</td></tr>
+        <tr><td>무게 (자동의 기울기 \(b_1\))</td><td class="n">−2.75</td><td class="n">0.62</td><td class="n">−4.41</td><td class="n">&lt; .001</td><td class="n">[−4.03, −1.47]</td></tr>
+        <tr><td>변속기 (수동 = 1)</td><td class="n">5.99</td><td class="n">1.46</td><td class="n">4.10</td><td class="n">&lt; .001</td><td class="n">[2.99, 8.98]</td></tr>
+        <tr><td>가속 시간</td><td class="n">0.43</td><td class="n">0.11</td><td class="n">4.04</td><td class="n">&lt; .001</td><td class="n">[0.21, 0.65]</td></tr>
+        <tr class="hl"><td>무게 × 변속기 (\(b_4\))</td><td class="n">−3.88</td><td class="n">1.12</td><td class="n">−3.46</td><td class="n">.002</td><td class="n">[−6.18, −1.58]</td></tr>
+        <tr><td colspan="6"><strong>수동의 기울기</strong> \(b_1 + b_4 = −6.63\), 표준오차 1.03, 95% 신뢰구간 [−8.74, −4.53]</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">\(R^2 = .896\), 수정 \(R^2 = .880\), \(\hat\sigma = 0.89\)km/L, \(F(4, 27) = 58.06\), \(p &lt; .001\). 교호작용이 없는 모형(수정 \(R^2 = .834\))과 견준 교호작용의 검정은 \(F(1, 27) = 11.97\), \(p = .002\)다. 항이 하나라 \(t^2\)과 같다(\(3.46^2 = 11.97\)).</p>
+    <p><strong>기울기로 읽는다.</strong> 가속 시간이 같을 때 무게가 0.1t(100kg) 늘면 자동 변속기 차는 연비가 평균 0.28km/L, 수동 변속기 차는 0.66km/L 준다. 수동 쪽이 두 배 넘게 가파르다.</p>
+    <p><strong>교호작용이 있으면 주효과를 홀로 읽지 않는다.</strong> 변속기의 계수 5.99는 "수동이 자동보다 5.99km/L 좋다"가 아니라 <strong>무게가 0t일 때</strong>의 차이다. 그런 차는 없다. 교호작용이 있으면 한 변수의 효과는 다른 변수의 값마다 다르므로, 변속기의 효과는 "무게가 얼마일 때"를 붙여야 말할 수 있다. 차이는 \(5.99 − 3.88 \times \text{무게}\)이고, 무게 1.54t에서 0이 된다. 그보다 가벼우면 수동이, 무거우면 자동이 연비가 좋다고 예측한다.</p>
+    <p><strong>평균중심화.</strong> 무게에서 평균(1.46t)을 뺀 값을 넣으면 변속기의 계수가 <strong>평균 무게에서의 차이</strong>가 되어 읽기 쉬워진다. 다시 적합하면 0.32km/L(95% CI [−0.86, 1.50], \(p = .581\))다. 평균 무게의 차라면 변속기에 따른 연비 차이가 뚜렷하지 않다는 뜻이다. 교호작용의 계수(−3.88)와 그 검정, 예측값, \(R^2\)는 중심화해도 그대로다. 중심화는 해석을 쉽게 할 뿐 모형을 바꾸지 않는다.</p>
+    <p><strong>교호작용을 넣으면 그 주효과도 남긴다.</strong> 곱 항을 넣었으면 곱을 이루는 무게와 변속기는 유의하지 않더라도 모형에 둔다. 주효과를 빼면 "기울기가 같다"나 "무게 0에서 차이가 없다" 같은 근거 없는 제약을 몰래 거는 셈이 된다. 연속변수끼리의 교호작용(예: 무게 × 마력)도 같은 식으로 곱을 넣고, 이때는 한 변수의 기울기가 다른 변수의 값에 따라 연속적으로 변한다. 두 변수 모두 중심화해 두면 주효과를 "상대 변수가 평균일 때의 기울기"로 읽을 수 있다.</p>
+    <div class="callout warn">
+      <p><strong>이 교호작용을 어디까지 믿나.</strong> 그림에서 보듯 수동 차는 0.69~1.62t, 자동 차는 1.12~2.46t에 몰려 있어 두 직선을 견줄 수 있는 구간이 좁다. 같은 교호작용 검정을 조건을 바꿔 다시 해 보면 결과가 흔들린다.</p>
+      <ul>
+        <li>무게가 겹치는 구간(1.12~1.62t)의 17대만 쓰면 \(F(1, 12) = 0.24\), \(p = .635\)다. 두 기울기의 차이는 주로 겹치지 않는 양 끝, 아주 가벼운 수동 차와 아주 무거운 자동 차가 만든다.</li>
+        <li>무게와 연비의 관계가 조금 휘어 있으면(가벼울수록 가파름), 가벼운 쪽에 몰린 수동 차의 기울기가 가파르게 보일 수 있다. 무게의 제곱항을 넣은 뒤에는 \(F(1, 26) = 3.03\), \(p = .094\)로 약해진다.</li>
+        <li>연비에 로그를 취해 "몇 % 줄었나"로 보면 \(F(1, 27) = 2.56\), \(p = .121\)이다. 교호작용이 있는지는 반응을 어떤 척도로 재느냐에 따라 달라질 수 있다.</li>
+      </ul>
+      <p>그래서 이 자료가 말해 주는 것은 "이 32대에서는 가벼운 수동 차일수록 무게에 따른 연비 하락이 가팔랐다"까지다. 변속기가 무게의 효과를 바꾼다는 일반적인 결론을 내리려면, 무게 범위가 겹치는 차를 더 모은 자료가 필요하다. 교호작용은 자료의 범위와 척도에 특히 민감하므로, 찾았을 때는 늘 이렇게 되짚어 본다.</p>
+    </div>
+  </div>
+
+  <div class="practice" id="p06">
+    <h3>프롬프트로 따라 하기 · 변수선택과 교호작용</h3>
+    <p class="note">데이터 처리 → 분석 → 검증 → 부가 → 보고서 작성의 순서로 프롬프트를 차례로 준다. 부가는 필요한 항목만 골라 붙인다. 이 절은 갈턴 자료가 아니라 R에 들어 있는 mtcars를 쓰므로 01절의 자료 없이 따로 할 수 있다. 작업 폴더와 보고서 규칙은 <a href="#setup">00 실습 준비</a>, 만들어진 R 코드와 전체 출력은 <a href="#code-06" class="code-link">부록 06</a>에 있다.</p>
+    <h4><span class="pstep">① 데이터 처리</span>자료를 들여와 다듬는다</h4>
+    <div class="cb prompt"><span class="lang">프롬프트 · 변수선택 데이터 처리</span><pre>R 에 기본으로 들어 있는 자동차 자료 mtcars 를 분석용으로 정리하는 R 스크립트 scripts/reg06_prepare.R 을 써서 실행해 줘.
+
+1. 차종 이름을 열로 꺼내 자료를 dataset/raw/mtcars.csv 로 저장한 뒤 다시 읽어 쓴다. 행과 열의 수, 열마다 결측 수를 보여 줘.
+2. 연비는 마일/갤런에서 km/L 로, 무게는 1000파운드에서 톤(ton, 줄여서 t) 단위로, 배기량은 세제곱인치에서 리터(liter, 줄여서 L) 단위로 바꾼다. 연비 열의 이름은 kpl 로 한다.
+3. 변속기(am)는 자동, 수동 순서로, 엔진 배치(vs)는 V형, 직렬 순서로 범주형으로 바꾼다. 첫 범주가 기준 범주다. 변속기마다 차종 수와, 연비·배기량·무게의 최솟값과 최댓값을 보여 줘.
+4. 차종, 연비와 후보 설명변수 열 개(실린더 수, 배기량, 마력, 뒤차축 기어비, 무게, 400m 가속 시간, 엔진 배치, 변속기, 기어 수, 기화기 수)를 dataset/working/cars.rds 로 저장해 줘.</pre></div>
+    <p class="ck-title">확인할 것</p><ul class="ck"><li>32행 12열이고 결측이 없는가?</li><li>자동 19대, 수동 13대인가?</li><li>연비가 4.4~14.4km/L, 무게가 0.69~2.46t인가? 10.4~33.9나 1.5~5.4처럼 나오면 단위를 바꾸지 않은 것이다.</li></ul>
+    <h4><span class="pstep">② 분석</span>변수를 고르고, 모형의 유의성을 먼저 검정한 뒤 계수의 유의성을 검정한다</h4>
+    <div class="cb prompt"><span class="lang">분석 프롬프트 · 변수선택과 교호작용</span><pre>dataset/working/cars.rds(데이터 처리에서 정리한 자료)로 연비를 설명할 변수를 고르고, 고른 모형에 교호작용을 더하는 R 스크립트 scripts/reg06_select.R 을 써서 실행해 줘. 후보 설명변수는 데이터 처리에서 저장한 열 개다.
+
+1. 후보마다 연비와의 상관계수와 분산팽창계수를 output/reg06_vif.csv 로 저장해 줘. 후보끼리 얼마나 겹치는지 먼저 보려는 것이다.
+2. 변수를 네 가지 방법으로 골라 줘. AIC 를 기준으로 한 후진제거(후보를 모두 넣고 시작), 전진선택과 단계적 선택(변수 없이 시작), 그리고 후보로 만들 수 있는 모든 모형 가운데 BIC 가 가장 작은 모형이다. 방법마다 고른 변수, 변수 수, 결정계수, 수정 결정계수, AIC, BIC 를 후보를 모두 넣은 모형과 함께 한 표로 만들어 output/reg06_selection.csv 로, 후진제거가 변수를 뺀 순서를 output/reg06_backward.csv 로 저장해 줘.
+3. 후진제거가 고른 모형(무게, 가속 시간, 변속기)에 무게와 변속기의 교호작용을 더해 두 모형을 F 검정으로 비교하고 output/reg06_interaction.csv 로 저장해 줘. 무게가 연비를 깎는 정도가 변속기에 따라 다른지 보려는 것이다.
+4. 먼저 모형의 유의성을 검정한다. 후보를 모두 넣은 모형, 고른 모형, 교호작용을 더한 모형마다 모형 전체의 F 검정(통계량, 두 자유도, p)과 결정계수, 수정 결정계수, 잔차 표준오차를 한 표로 만들어 output/reg06_fit.csv 로 저장해 줘.
+5. 이어서 교호작용을 더한 모형에서 각 계수의 유의성을 검정한다. 계수마다 추정값, 표준오차, t, p, 95% 신뢰구간을 output/reg06_coef.csv 로, 자동과 수동 각각에서 무게의 기울기와 그 표준오차, 95% 신뢰구간을 output/reg06_slopes.csv 로 저장해 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg06_select.R</span><pre># A tibble: 10 × 3
+   term        r_kpl       vif
+   &lt;chr&gt;       &lt;dbl&gt;     &lt;dbl&gt;
+ 1 cyl    -0.8521620 15.37383 
+ 2 disp   -0.8475514 21.62024 
+ 3 hp     -0.7761684  9.832037
+ 4 drat    0.6811719  3.374620
+ 5 wt     -0.8676594 15.16489 
+ 6 qsec    0.4186840  7.527958
+ 7 vs직렬  0.6640389  4.965873
+ 8 am수동  0.5998324  4.648487
+ 9 gear    0.4802848  5.357452
+10 carb   -0.5509251  7.908747
+[1] 1023
+# A tibble: 5 × 7
+  방법                변수                                                           k r.squared adj.r.squared       AIC      BIC
+  &lt;chr&gt;               &lt;chr&gt;                                                      &lt;int&gt;     &lt;dbl&gt;         &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 후보 모두           cyl + disp + hp + drat + wt + qsec + vs + am + gear + carb    10 0.8690158     0.8066423 108.9688  126.5576
+2 후진제거 (AIC)      wt + qsec + am                                                 3 0.8496636     0.8335561  99.37837 106.7071
+3 전진선택 (AIC)      wt + cyl + hp                                                  3 0.8431500     0.8263446 100.7356  108.0643
+4 단계적 선택 (AIC)   wt + cyl + hp                                                  3 0.8431500     0.8263446 100.7356  108.0643
+5 모든 부분집합 (BIC) wt + qsec + am                                                 3 0.8496636     0.8335561  99.37837 106.7071
+# A tibble: 8 × 6
+  Step        Df    Deviance `Resid. Df` `Resid. Dev`       AIC
+  &lt;I&lt;chr&gt;&gt; &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;        &lt;dbl&gt;     &lt;dbl&gt;
+1 ""          NA NA                   21     26.65920 16.15675 
+2 "- cyl"      1  0.01443649          22     26.67363 14.17407 
+3 "- vs"       1  0.04853473          23     26.72217 12.23224 
+4 "- carb"     1  0.1238951           24     26.84606 10.38027 
+5 "- gear"     1  0.2828640           25     27.12893  8.715671
+6 "- drat"     1  0.6045181           26     27.73345  7.420904
+7 "- disp"     1  1.198110            27     28.93156  6.774305
+8 "- hp"       1  1.666393            28     30.59795  6.566307
+# A tibble: 2 × 7
+  term                 df.residual      rss    df     sumsq statistic      p.value
+  &lt;chr&gt;                      &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;        &lt;dbl&gt;
+1 kpl ~ wt + qsec + am          28 30.59795    NA NA         NA       NA          
+2 kpl ~ wt * am + qsec          27 21.19735     1  9.400598  11.97396  0.001808576
+# A tibble: 3 × 8
+  모형          r.squared adj.r.squared     sigma statistic    df df.residual      p.value
+  &lt;chr&gt;             &lt;dbl&gt;         &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt;       &lt;int&gt;        &lt;dbl&gt;
+1 후보 모두     0.8690158     0.8066423 1.126715   13.93246    10          21 3.793152e- 7
+2 선택 모형     0.8496636     0.8335561 1.045363   52.74964     3          28 1.210446e-11
+3 교호작용 모형 0.8958514     0.8804219 0.8860514  58.06122     4          27 7.167953e-13
+# A tibble: 5 × 7
+  term          estimate std.error statistic      p.value   conf.low  conf.high
+  &lt;chr&gt;            &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;        &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 (Intercept)  4.133694  2.507940   1.648243 0.1108925    -1.012173   9.279562 
+2 wt          -2.752356  0.6242531 -4.409038 0.0001488947 -4.033217  -1.471494 
+3 am수동       5.985780  1.460475   4.098515 0.0003408693  2.989132   8.982428 
+4 qsec         0.4323599 0.1071427  4.035366 0.0004030165  0.2125213  0.6521985
+5 wt:am수동   -3.881635  1.121749  -3.460340 0.001808576  -6.183274  -1.579995 
+# A tibble: 2 × 8
+  변속기 term   estimate std.error statistic     p.value  conf.low conf.high
+  &lt;chr&gt;  &lt;chr&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1 자동   wt    -2.752356 0.6242531 -4.409038 1.488947e-4 -4.033217 -1.471494
+2 수동   wt    -6.633990 1.025915  -6.466415 6.250695e-7 -8.738993 -4.528987</pre></div>
+    <p class="ck-title">확인할 것</p><ul class="ck"><li>분산팽창계수가 배기량 21.6, 실린더 수 15.4, 무게 15.2로 10을 넘는가? 후보끼리 많이 겹친다는 뜻이다.</li><li>후진제거와 모든 부분집합(BIC)은 무게 + 가속 시간 + 변속기를, 전진선택과 단계적 선택은 무게 + 실린더 수 + 마력을 고르는가? 후진제거가 뺀 순서의 AIC(16.16 → 6.57)는 모형과 상관없는 상수를 뺀 값이라 표의 AIC(99.38)와 크기가 다르다. 둘의 차이는 언제나 같다.</li><li>교호작용을 더한 비교의 F가 11.97(자유도 1, 27), p = .002인가? 무게의 기울기가 자동 −2.75, 수동 −6.63km/L(1t당)인가?</li></ul>
+    <h4><span class="pstep chk">③ 검증</span>잔차검정으로 모형의 가정을 점검한다</h4>
+    <div class="cb prompt"><span class="lang">검증 프롬프트 · 교호작용 모형의 잔차검정</span><pre>dataset/working/cars.rds 로 무게, 가속 시간, 변속기와 무게 × 변속기 교호작용을 넣은 최종 모형을 다시 적합하고, 그 잔차로 회귀의 가정을 점검하는 R 스크립트 scripts/reg06_check.R 을 써서 실행해 줘.
+
+1. 차종마다 적합값, 잔차, 표준화 잔차, 지렛값, Cook의 거리를 구해 둔다.
+2. 가로축이 적합값, 세로축이 잔차인 그림에 0 기준선과 잔차의 경향을 보여 주는 매끄러운 곡선을 겹쳐 output/reg06_resid_fitted.png 로, 표준화 잔차의 정규 Q-Q 그림을 기준선과 함께 output/reg06_qq.png 로 저장해 줘.
+3. 정규성(Shapiro-Wilk 검정)과 등분산성(Breusch-Pagan 검정, 추가 패키지 없이) 두 검정의 통계량, 자유도, p를 한 표로 만들어 output/reg06_checks.csv 로 저장해 줘. 차종마다 한 행이고 묶음을 나타내는 변수가 없으므로 독립성은 검정하지 않는다.
+4. 표준화 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값, 지렛값 최댓값을 output/reg06_extremes.csv 로, Cook의 거리가 가장 큰 차종 셋을 output/reg06_influence.csv 로 저장해 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg06_check.R</span><pre># A tibble: 2 × 4
+  점검                       통계량 자유도         p
+  &lt;chr&gt;                       &lt;dbl&gt; &lt;chr&gt;      &lt;dbl&gt;
+1 정규성: Shapiro–Wilk    0.9444367 —      0.1000984
+2 등분산성: Breusch–Pagan 5.237869  4      0.2637497
+# A tibble: 1 × 5
+      n over_2 over_3  max_cook   max_hat
+  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1    32      1      0 0.2251060 0.3742640
+# A tibble: 3 × 8
+  model             am           wt       kpl    fitted std_resid       hat      cook
+  &lt;chr&gt;             &lt;fct&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1 Chrysler Imperial 자동  2.424451   6.249612  4.992452 1.678490  0.2854605 0.2251060
+2 Fiat 128          수동  0.9979033 13.77466  11.91744  2.245423  0.1286155 0.1488367
+3 Maserati Bora     수동  1.619325   6.377155  5.689343 0.9813304 0.3742640 0.1151987</pre></div>
+    <p class="ck-title">확인할 것</p><ul class="ck"><li>잔차 대 적합값 그림의 경향선이 0 근처에 있는가? 32대뿐이라 경향선이 조금 출렁이는 것은 흔하다.</li><li>정규성(p = .100)과 등분산성(p = .264)에서 뚜렷한 위반이 없는가?</li><li>Cook의 거리가 가장 큰 차가 Chrysler Imperial(0.23)이고 기준 0.5보다 작은가? 지렛값이 가장 큰 차(0.37)는 무거운 수동 차인 Maserati Bora다. 관측이 적으면 이런 한두 대가 직선을 움직이기 쉽다.</li></ul>
+    <h4><span class="pstep opt">④ 부가</span>분석할 때 고려할 것을 더한다</h4>
+    <div class="cb prompt"><span class="lang">부가 프롬프트 · 변수선택과 교호작용</span><pre>scripts/reg06_extra.R 을 새로 써서, 아래에서 고른 항목을 실행해 줘. 자료는 dataset/working/cars.rds 이다.
+
+- 예측 오차: 차종을 하나씩 빼고 적합해 그 차종을 예측하는 방법(하나씩 빼고 예측하기)으로, 후보를 모두 넣은 모형, 전진선택 모형, 후진제거 모형, 교호작용 모형의 예측 오차(제곱평균제곱근)를 적합할 때의 오차와 나란히 output/reg06_cv.csv 로 저장해 줘.
+- 평균중심화: 무게를 평균에서 뺀 값으로 바꿔 교호작용 모형을 다시 적합하고, 무게의 평균과 변속기 계수, 교호작용 계수를 보여 줘. 변속기 계수가 무엇을 뜻하게 되는지 보려는 것이다.
+- 교호작용의 견고성: 변속기마다 무게의 범위를 output/reg06_wt_range.csv 로 저장하고, 같은 교호작용 F 검정을 두 변속기의 무게가 겹치는 구간의 차종만으로, 무게의 제곱항을 넣은 뒤, 연비에 로그를 취한 뒤 다시 해서 원래 검정과 한 표로 output/reg06_robust.csv 에 저장해 줘.
+- 그림: 변속기마다 색을 달리한 무게–연비 산점도에 변속기마다 회귀직선을 그어 output/reg06_lines.png 로 저장해 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg06_extra.R</span><pre># A tibble: 4 × 5
+  모형          k r.squared  rmse_fit rmse_loocv
+  &lt;chr&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;
+1 후보 모두    10 0.8690158 0.9127431  1.483840 
+2 전진선택      3 0.8431500 0.9988064  1.139980 
+3 후진제거      3 0.8496636 0.9778476  1.143015 
+4 교호작용      4 0.8958514 0.8138902  0.9652589
+[1] 1.45932
+# A tibble: 2 × 7
+  term          estimate std.error  statistic     p.value   conf.low conf.high
+  &lt;chr&gt;            &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;      &lt;dbl&gt;     &lt;dbl&gt;
+1 am수동       0.3212320 0.5746722  0.5589830 0.5807806   -0.8578979  1.500362
+2 wt_c:am수동 -3.881635  1.121749  -3.460340  0.001808576 -6.183274  -1.579995
+# A tibble: 2 × 4
+  am        n       min      max
+  &lt;fct&gt; &lt;int&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 자동     19 1.118105  2.460285
+2 수동     13 0.6862853 1.619325
+# A tibble: 4 × 5
+  조건                         statistic    df df.residual     p.value
+  &lt;chr&gt;                            &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
+1 원래 모형 (32대)            11.97396       1          27 0.001808576
+2 무게가 겹치는 구간만 (17대)  0.2375815     1          12 0.6347413  
+3 무게의 제곱항을 넣은 뒤      3.028821      1          26 0.09362251 
+4 연비에 로그를 취한 뒤        2.559627      1          27 0.1212622  </pre></div>
+    <p class="ck-title">확인할 것</p><ul class="ck"><li>후보를 모두 넣은 모형은 적합 오차가 가장 작은데(0.91) 예측 오차는 가장 큰가(1.48)? 과적합이 이런 모습이다.</li><li>무게를 중심화하면 변속기 계수가 5.99에서 0.32(p = .581)로 바뀌고 교호작용 계수(−3.88)는 그대로인가?</li><li>무게가 겹치는 구간은 17대이고, 거기서는 교호작용이 뚜렷하지 않은가(p = .635)? 제곱항을 넣거나 로그를 취하면 p가 .094, .121로 커지는가?</li></ul>
+    <h4><span class="pstep">⑤ 보고서 작성</span>결과 화면의 숫자를 보고서의 문장과 표로 옮긴다</h4>
+    <div class="cb prompt"><span class="lang">프롬프트 · 변수선택과 교호작용 보고서</span><pre>output/reg06_vif.csv, output/reg06_selection.csv, output/reg06_fit.csv, output/reg06_interaction.csv, output/reg06_coef.csv, output/reg06_slopes.csv, 검증의 output/reg06_checks.csv, output/reg06_extremes.csv, output/reg06_influence.csv 와 그림 output/reg06_resid_fitted.png, output/reg06_qq.png 를 보고(부가의 output/reg06_cv.csv, output/reg06_robust.csv 가 있으면 함께 보고) output/reg06_report.md 에 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
+
+1. 변수선택 문단: 후보 열 개와 그 다중공선성(분산팽창계수)을 밝히고, 방법마다 고른 변수와 수정 결정계수, AIC, BIC 를 견주어 어느 모형을 골랐는지와 그 까닭을 쓴다. 방법에 따라 고른 변수가 달랐다면 그 사실을 숨기지 않는다.
+2. 교호작용 문단: 교호작용을 더한 비교 F 검정과 최종 모형의 F 검정, 결정계수, 수정 결정계수를 쓰고, 무게의 기울기를 자동과 수동으로 나누어 "무게가 100kg 늘 때 연비가 몇 km/L 줄어드는가"로 풀어 쓴다.
+3. 변속기의 계수는 무게가 0일 때의 차이라 그대로 해석하지 않는다고 밝힌다.
+4. 표 6-1 모형의 유의성: 후보 모두, 고른 모형, 교호작용 모형을 행으로, F, 두 자유도, p, 결정계수, 수정 결정계수, 잔차 표준오차를 열로 두고, 교호작용 비교의 F 검정을 마지막 행에 둔다.
+5. 표 6-2 변수선택: 방법, 고른 변수, 변수 수, 수정 결정계수, AIC, BIC. 부가의 예측 오차가 있으면 열로 넣는다.
+6. 표 6-3 회귀계수: 최종 모형의 b, SE, 95% CI, t, p 와 변속기별 무게의 기울기.
+7. 검증 문단과 표 6-4 잔차검정: 선형성(그림), 등분산성, 정규성, 영향점, 독립성을 행으로, 점검 방법, 결과, 판단을 열로 둔다. 독립성은 검정하지 않고 자료가 모인 방식으로 판단했다고 쓴다.
+8. 부가의 견고성 결과가 있으면 표 6-5 로 넣고, 교호작용을 어디까지 믿을 수 있는지 쓴다. 변수선택으로 고른 모형의 p 값이 낙관적이라는 점도 한 문장으로 밝힌다.</pre></div>
+    <div class="tablewrap"><table class="reg map"><caption>결과 화면에서 보고서로</caption>
+      <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
+      <tbody><tr><td><code>disp vif 21.62024</code>, <code>cyl 15.37383</code>, <code>wt 15.16489</code></td><td>VIF 21.62, 15.37, 15.16. 10을 넘는 후보가 셋이라는 사실을 쓰는 까닭이 변수선택의 출발점이다.</td></tr><tr><td><code>후진제거 (AIC) wt + qsec + am</code>, <code>adj.r.squared 0.8335561</code>, <code>AIC 99.37837</code>, <code>BIC 106.7071</code></td><td>수정 \(R^2 = .83\), AIC = 99.38, BIC = 106.71. 정보기준은 견줄 때 차이를 보므로 둘째 자리까지 쓴다.</td></tr><tr><td><code>교호작용 statistic 11.97396</code>, <code>df 1</code>, <code>df.residual 27</code>, <code>p.value 0.001808576</code></td><td>\(F(1, 27) = 11.97\), \(p = .002\). 기울기가 두 변속기에서 같다는 영가설을 기각한다.</td></tr><tr><td><code>교호작용 모형 statistic 58.06122</code>, <code>df 4</code>, <code>df.residual 27</code></td><td>모형 전체 \(F(4, 27) = 58.06\), \(p &lt; .001\)</td></tr><tr><td><code>자동 wt -2.752356</code>, <code>수동 wt -6.633990</code></td><td>1t당 −2.75, −6.63km/L. 100kg당으로 말하면 10으로 나눈 0.28, 0.66km/L이다. 나누었다고 밝힌다.</td></tr><tr><td><code>am수동 5.985780</code></td><td>무게 0t에서의 차이라 해석하지 않는다. 중심화한 값 <code>0.3212320</code>(\(p = .581\))은 평균 무게 1.46t에서의 차이다.</td></tr><tr><td><code>max_cook 0.2251060</code></td><td>Cook의 거리 최댓값 0.23(Chrysler Imperial)</td></tr><tr><td><code>무게가 겹치는 구간만 (17대) 0.2375815</code>, <code>12</code>, <code>0.6347413</code></td><td>\(F(1, 12) = 0.24\), \(p = .635\). 조건과 관측 수를 함께 쓴다.</td></tr></tbody></table></div>
+    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg06_report.md</p><p>자동차 32종의 연비(km/L)를 설명할 변수를 후보 열 개에서 골랐다. 후보 가운데 배기량, 실린더 수, 무게는 분산팽창계수가 각각 21.62, 15.37, 15.16으로 서로 많이 겹쳤고, 후보를 모두 넣은 모형은 유의하였으나, \(F(10, 21) = 13.93\), \(p &lt; .001\), \(R^2 = .87\), 수정 \(R^2 = .81\), 수정 결정계수와 정보기준은 변수가 적은 모형보다 나빴다(표 6-1, 표 6-2). AIC 기준의 후진제거와 BIC 기준의 모든 부분집합 탐색은 무게, 가속 시간, 변속기를 골랐고(수정 \(R^2 = .83\), AIC = 99.38, BIC = 106.71), 전진선택과 단계적 선택은 무게, 실린더 수, 마력을 골랐다(수정 \(R^2 = .83\), AIC = 100.74, BIC = 108.06). 수정 결정계수와 두 정보기준이 모두 전진선택 모형보다 나은 무게, 가속 시간, 변속기 모형을 고른 모형으로 하였다. 차종을 하나씩 빼고 예측한 오차도 후보를 모두 넣은 모형은 1.48km/L, 고른 모형은 1.14km/L였다. 다만 같은 자료로 변수를 고르고 검정했으므로 아래의 \(p\)값은 낙관적일 수 있다.</p><p>고른 모형에 무게와 변속기의 교호작용을 더하자 설명력이 유의하게 늘었고, \(F(1, 27) = 11.97\), \(p = .002\), 최종 모형은 \(F(4, 27) = 58.06\), \(p &lt; .001\), \(R^2 = .90\), 수정 \(R^2 = .88\)이었다(표 6-1). 가속 시간이 같을 때 무게가 1t 늘면 연비는 자동 변속기 차에서 평균 2.75km/L, 95% CI [1.47, 4.03], 수동 변속기 차에서 6.63km/L, 95% CI [4.53, 8.74] 줄었다(표 6-3). 100kg으로 나누어 말하면 각각 0.28km/L, 0.66km/L이다. 변속기의 계수(\(b = 5.99\))는 무게가 0t일 때의 차이라 해석하지 않으며, 무게를 평균(1.46t)에서 뺀 모형에서 평균 무게의 변속기 차이는 뚜렷하지 않았다, \(b = 0.32\), \(p = .581\).</p><p>최종 모형의 잔차 대 적합값 그림에서 뚜렷한 곡선 모양은 없었고, 정규성(\(W = .94\), \(p = .100\))과 등분산성(\(\chi^2(4) = 5.24\), \(p = .264\))에서 뚜렷한 위반의 증거는 찾지 못했다. Cook의 거리 최댓값은 0.23(Chrysler Imperial)이었다. 차종마다 한 행이고 묶음이 없어 독립성은 검정하지 않았으나, 같은 회사의 차종이 여럿 있어 완전히 독립이라고 보기는 어렵다(표 6-4). 교호작용은 조건에 따라 흔들렸다. 두 변속기의 무게가 겹치는 1.12~1.62t의 17대만으로는 \(F(1, 12) = 0.24\), \(p = .635\), 무게의 제곱항을 넣은 뒤에는 \(F(1, 26) = 3.03\), \(p = .094\), 연비에 로그를 취하면 \(F(1, 27) = 2.56\), \(p = .121\)이었다(표 6-5). 따라서 기울기의 차이는 아주 가벼운 수동 차와 아주 무거운 자동 차가 주로 만든 것으로 보이며, 변속기가 무게의 효과를 바꾼다고 일반화하기는 어렵다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-1</em><br>연비를 설명하는 세 모형의 유의성 (\(n = 32\))</caption><thead><tr><th>모형</th><th class="n">\(F\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">잔차 표준오차</th></tr></thead><tbody><tr><td>후보 모두 (10개)</td><td class="n">13.93</td><td class="n">10, 21</td><td class="n">&lt; .001</td><td class="n">.87</td><td class="n">.81</td><td class="n">1.13</td></tr><tr><td>고른 모형: 무게 + 가속 시간 + 변속기</td><td class="n">52.75</td><td class="n">3, 28</td><td class="n">&lt; .001</td><td class="n">.85</td><td class="n">.83</td><td class="n">1.05</td></tr><tr><td>최종: + 무게 × 변속기</td><td class="n">58.06</td><td class="n">4, 27</td><td class="n">&lt; .001</td><td class="n">.90</td><td class="n">.88</td><td class="n">0.89</td></tr><tr><td>교호작용 비교 (고른 모형 대 최종)</td><td class="n">11.97</td><td class="n">1, 27</td><td class="n">.002</td><td class="n"></td><td class="n"></td><td class="n"></td></tr></tbody></table></div><p class="more">주. 잔차 표준오차의 단위는 km/L. 마지막 행은 교호작용 항 하나를 더한 비교 \(F\) 검정이다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-2</em><br>변수선택 방법과 고른 모형</caption><thead><tr><th>방법</th><th>고른 변수</th><th class="n">변수 수</th><th class="n">수정 \(R^2\)</th><th class="n">AIC</th><th class="n">BIC</th><th class="n">예측 오차</th></tr></thead><tbody><tr><td>후보 모두</td><td>열 개</td><td class="n">10</td><td class="n">.81</td><td class="n">108.97</td><td class="n">126.56</td><td class="n">1.48</td></tr><tr><td>후진제거 (AIC)</td><td>무게, 가속 시간, 변속기</td><td class="n">3</td><td class="n">.83</td><td class="n">99.38</td><td class="n">106.71</td><td class="n">1.14</td></tr><tr><td>전진선택 (AIC)</td><td>무게, 실린더 수, 마력</td><td class="n">3</td><td class="n">.83</td><td class="n">100.74</td><td class="n">108.06</td><td class="n">1.14</td></tr><tr><td>단계적 선택 (AIC)</td><td>무게, 실린더 수, 마력</td><td class="n">3</td><td class="n">.83</td><td class="n">100.74</td><td class="n">108.06</td><td class="n">1.14</td></tr><tr><td>모든 부분집합 (BIC)</td><td>무게, 가속 시간, 변속기</td><td class="n">3</td><td class="n">.83</td><td class="n">99.38</td><td class="n">106.71</td><td class="n">1.14</td></tr></tbody></table></div><p class="more">주. 예측 오차는 차종을 하나씩 빼고 적합해 그 차종을 예측한 오차의 제곱평균제곱근(km/L)이다. AIC와 BIC는 작을수록 좋다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-3</em><br>최종 모형의 회귀계수</caption><thead><tr><th>변수</th><th class="n">\(b\)</th><th class="n">\(SE\)</th><th class="n">95% CI</th><th class="n">\(t\)</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>절편</td><td class="n">4.13</td><td class="n">2.51</td><td class="n">[−1.01, 9.28]</td><td class="n">1.65</td><td class="n">.111</td></tr><tr><td>무게 (t)</td><td class="n">−2.75</td><td class="n">0.62</td><td class="n">[−4.03, −1.47]</td><td class="n">−4.41</td><td class="n">&lt; .001</td></tr><tr><td>변속기 (수동 = 1)</td><td class="n">5.99</td><td class="n">1.46</td><td class="n">[2.99, 8.98]</td><td class="n">4.10</td><td class="n">&lt; .001</td></tr><tr><td>가속 시간 (초)</td><td class="n">0.43</td><td class="n">0.11</td><td class="n">[0.21, 0.65]</td><td class="n">4.04</td><td class="n">&lt; .001</td></tr><tr><td>무게 × 변속기</td><td class="n">−3.88</td><td class="n">1.12</td><td class="n">[−6.18, −1.58]</td><td class="n">−3.46</td><td class="n">.002</td></tr><tr><td>무게의 기울기: 자동</td><td class="n">−2.75</td><td class="n">0.62</td><td class="n">[−4.03, −1.47]</td><td class="n">−4.41</td><td class="n">&lt; .001</td></tr><tr><td>무게의 기울기: 수동</td><td class="n">−6.63</td><td class="n">1.03</td><td class="n">[−8.74, −4.53]</td><td class="n">−6.47</td><td class="n">&lt; .001</td></tr></tbody></table></div><p class="more">주. 기준 범주는 자동 변속기. \(t\)의 자유도는 27이다. 변속기의 계수는 무게 0t에서의 차이다. 마지막 두 행은 기준 범주를 바꿔 다시 적합한 무게의 기울기다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-4</em><br>최종 모형의 잔차검정 (\(n = 32\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">뚜렷한 곡선 모양 없음</td><td class="n">뚜렷한 위반 없음</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(4) = 5.24\), \(p = .264\)</td><td class="n">뚜렷한 위반 없음</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .94\), \(p = .100\); |표준화 잔차| &gt; 2: 1대</td><td class="n">뚜렷한 위반 없음</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.23 (Chrysler Imperial)</td><td class="n">없음</td></tr><tr><td>독립성</td><td class="n">자료가 모인 방식</td><td class="n">차종마다 한 행, 같은 회사 차종이 여럿</td><td class="n">검정하지 않음</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-5</em><br>조건을 바꾼 교호작용(무게 × 변속기) 검정</caption><thead><tr><th>조건</th><th class="n">\(F\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>원래 모형 (32대)</td><td class="n">11.97</td><td class="n">1, 27</td><td class="n">.002</td></tr><tr><td>무게가 겹치는 1.12~1.62t만 (17대)</td><td class="n">0.24</td><td class="n">1, 12</td><td class="n">.635</td></tr><tr><td>무게의 제곱항을 넣은 뒤</td><td class="n">3.03</td><td class="n">1, 26</td><td class="n">.094</td></tr><tr><td>연비에 로그를 취한 뒤</td><td class="n">2.56</td><td class="n">1, 27</td><td class="n">.121</td></tr></tbody></table></div><p class="more">주. 각 행은 교호작용 항을 뺀 모형과 넣은 모형을 비교한 \(F\) 검정이다. 겹치는 구간은 수동 차의 최대 무게와 자동 차의 최소 무게 사이다.</p></div>
+    <p class="note">변수선택과 교호작용은 모두 "자료를 보고 모형을 바꾼" 단계라서, 보고서에는 무엇을 보고 어떻게 바꿨는지를 남겨야 읽는 사람이 결과의 무게를 가늠할 수 있다. 방법마다 답이 달랐다는 사실과 교호작용이 흔들린 조건을 표로 남기는 까닭이다.</p>
+  </div>
+</section>
+
+<!-- ======================= 07 ======================= -->
 <section class="panel" id="logistic">
-  <div class="sec-head"><span class="sec-num">06</span><h2>로지스틱 회귀분석 - 키로 아들인지 딸인지 맞혀 보기</h2></div>
+  <div class="sec-head"><span class="sec-num">07</span><h2>로지스틱 회귀분석 - 키로 아들인지 딸인지 맞혀 보기</h2></div>
   <div class="stack">
     <p>05절에서는 성별이 설명변수였다. 이번에는 질문을 뒤집는다. <strong>키만 보고 그 아이가 아들인지 딸인지 맞힐 수 있을까?</strong> 반응변수가 "아들이면 1, 딸이면 0"인 범주가 된다. 이때 구하고 싶은 것은 키가 \(x\)인 아이가 아들일 <strong>확률</strong> \(p\)다.</p>
     <p>그냥 0과 1에 직선을 맞추면(선형확률모형) 어떻게 될까. 아래 그림의 "직선으로 맞추면"을 눌러 보자. 직선은 위아래로 끝없이 뻗으므로 키가 아주 작으면 확률이 0보다 작게, 아주 크면 1보다 크게 나온다. 실제로 이 자료의 898명 가운데 56명의 예측 확률이 0 미만, 83명이 1 초과다. 확률은 0과 1 사이에 있어야 하고, 0이나 1 근처에서는 천천히 변해야 자연스럽다. 그래서 확률을 그대로 쓰지 않고 <strong>로그 오즈</strong>로 바꿔 직선을 맞춘다.</p>
@@ -1015,7 +1295,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 
   <div class="stack">
     <div class="tablewrap"><table class="reg">
-      <caption>표 6-1. 자녀 키로 아들일 확률을 설명하는 로지스틱 회귀 (\(n = 898\))</caption>
+      <caption>표 7-1. 자녀 키로 아들일 확률을 설명하는 로지스틱 회귀 (\(n = 898\))</caption>
       <thead><tr><th>항</th><th class="n">\(b\)</th><th class="n">표준오차</th><th class="n">\(z\)</th><th class="n">\(p\)</th><th class="n">오즈비 \(e^{b}\) [95% CI]</th></tr></thead>
       <tbody>
         <tr><td>절편</td><td class="n">−52.98</td><td class="n">3.40</td><td class="n">−15.57</td><td class="n">&lt; .001</td><td class="n">—</td></tr>
@@ -1037,17 +1317,17 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
     <div class="callout"><p><strong>분할표와의 관계.</strong> 설명변수가 두 범주 하나뿐인 로지스틱 회귀에서 \(e^{b_1}\)은 2 × 2 표의 오즈비와 같다. 그 연결은 <a href="categorical-test-with-r.html#report">범주형 자료의 가설검정</a>의 09절에서 교통사고 자료로 보았다. 로지스틱 회귀는 거기에 연속형 설명변수와 여러 변수의 통제를 더한 것이다. 그리고 이 절의 모형은 "키가 성별을 정한다"는 인과 모형이 아니라 <strong>키로 성별을 가려내는 분류 모형</strong>이다. 회귀식의 왼쪽과 오른쪽은 인과의 방향이 아니라 질문의 방향을 나타낸다.</p></div>
   </div>
 
-  <div class="practice" id="p06">
+  <div class="practice" id="p07">
     <h3>프롬프트로 따라 하기 · 로지스틱 회귀</h3>
-    <p class="note">01절에서 정리한 자료를 그대로 쓰므로 데이터 처리 단계를 따로 두지 않았다. 필요한 자료 고르기와 기술통계는 분석 프롬프트 첫머리에 함께 적었다. 분석 → 검증 → 부가 → 보고서 작성의 순서로 프롬프트를 차례로 준다. 부가는 필요한 항목만 골라 붙인다. 작업 폴더와 보고서 규칙은 <a href="#setup">00 실습 준비</a>, 만들어진 R 코드와 전체 출력은 <a href="#code-06" class="code-link">부록 06</a>에 있다.</p>
+    <p class="note">01절에서 정리한 자료를 그대로 쓰므로 데이터 처리 단계를 따로 두지 않았다. 필요한 자료 고르기와 기술통계는 분석 프롬프트 첫머리에 함께 적었다. 분석 → 검증 → 부가 → 보고서 작성의 순서로 프롬프트를 차례로 준다. 부가는 필요한 항목만 골라 붙인다. 작업 폴더와 보고서 규칙은 <a href="#setup">00 실습 준비</a>, 만들어진 R 코드와 전체 출력은 <a href="#code-07" class="code-link">부록 07</a>에 있다.</p>
     <h4><span class="pstep">① 분석</span>모형의 유의성을 먼저 검정하고, 이어서 계수의 유의성을 검정한다</h4>
-    <div class="cb prompt"><span class="lang">분석 프롬프트 · 로지스틱 회귀</span><pre>dataset/working/galton_cm.rds 의 딸과 아들 898명으로, 자녀 키가 아들일 확률을 설명하는 로지스틱 회귀분석을 하는 R 스크립트 scripts/reg06_logistic.R 을 써서 실행해 줘. 반응은 아들이면 1, 딸이면 0이다.
+    <div class="cb prompt"><span class="lang">분석 프롬프트 · 로지스틱 회귀</span><pre>dataset/working/galton_cm.rds 의 딸과 아들 898명으로, 자녀 키가 아들일 확률을 설명하는 로지스틱 회귀분석을 하는 R 스크립트 scripts/reg07_logistic.R 을 써서 실행해 줘. 반응은 아들이면 1, 딸이면 0이다.
 
 1. 두 모형을 적합한다. 하나는 자녀 키만, 다른 하나는 자녀 키에 아버지 키와 어머니 키를 더한 모형이다.
-2. 먼저 모형의 유의성을 검정한다. 두 모형을 각각 설명변수가 없는 모형과 가능도비 카이제곱 검정으로 비교한 통계량, 자유도, p와 McFadden 의사 결정계수, AIC, 설명변수가 없을 때와 있을 때의 이탈도를 한 표로 만들어 output/reg06_model.csv 로 저장해 줘. 선형회귀의 F 검정과 결정계수 자리에 오는 값이다.
-3. 부모 키를 더해 모형이 나아졌는지 두 모형을 가능도비 검정으로 비교해 output/reg06_lrtest.csv 로 저장해 줘.
-4. 이어서 각 계수의 유의성을 검정한다. 모형마다 오즈비와 95% 신뢰구간, 표준오차, z, p를 표로 만들어 자녀 키만 넣은 모형은 로그 오즈도 함께 output/reg06_or.csv 로, 부모 키를 더한 모형은 output/reg06_or2.csv 로 저장하고, 신뢰구간을 어떤 방법으로 구했는지 알려 줘.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg06_logistic.R</span><pre># A tibble: 2 × 9
+2. 먼저 모형의 유의성을 검정한다. 두 모형을 각각 설명변수가 없는 모형과 가능도비 카이제곱 검정으로 비교한 통계량, 자유도, p와 McFadden 의사 결정계수, AIC, 설명변수가 없을 때와 있을 때의 이탈도를 한 표로 만들어 output/reg07_model.csv 로 저장해 줘. 선형회귀의 F 검정과 결정계수 자리에 오는 값이다.
+3. 부모 키를 더해 모형이 나아졌는지 두 모형을 가능도비 검정으로 비교해 output/reg07_lrtest.csv 로 저장해 줘.
+4. 이어서 각 계수의 유의성을 검정한다. 모형마다 오즈비와 95% 신뢰구간, 표준오차, z, p를 표로 만들어 자녀 키만 넣은 모형은 로그 오즈도 함께 output/reg07_or.csv 로, 부모 키를 더한 모형은 output/reg07_or2.csv 로 저장하고, 신뢰구간을 어떤 방법으로 구했는지 알려 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg07_logistic.R</span><pre># A tibble: 2 × 9
   모형      null.deviance deviance    chisq    df             p mcfadden_r2      AIC  nobs
   &lt;chr&gt;             &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;
 1 키만           1243.752 626.2235 617.5283     1 2.578368e-136   0.4965045 630.2235   898
@@ -1071,12 +1351,12 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 4 mother      8.643980e-1 0.02165769 -6.728415 1.715210e-11 8.274367e- 1 0.9009178</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>두 모형의 가능도비 검정이 χ²(1) = 617.53, χ²(3) = 763.25로 모두 유의한가?</li><li>부모 키를 더한 모형의 AIC가 630.22에서 488.51로 낮아지는가?</li><li>자녀 키의 오즈비가 1.37, 부모 키를 더하면 1.54인가?</li></ul>
     <h4><span class="pstep chk">② 검증</span>잔차검정으로 모형의 가정을 점검한다</h4>
-    <div class="cb prompt"><span class="lang">검증 프롬프트 · 로지스틱 회귀의 잔차검정</span><pre>dataset/working/galton_cm.rds 의 딸과 아들 898명으로, 자녀 키만 넣은 로지스틱 회귀와 아버지 키, 어머니 키를 더한 로지스틱 회귀를 다시 적합하고 그 잔차를 점검하는 R 스크립트 scripts/reg06_check.R 을 써서 실행해 줘. 0과 1의 반응에서는 잔차 하나하나가 정규분포를 따르지 않으므로, 묶어서 관측과 예측을 견준다.
+    <div class="cb prompt"><span class="lang">검증 프롬프트 · 로지스틱 회귀의 잔차검정</span><pre>dataset/working/galton_cm.rds 의 딸과 아들 898명으로, 자녀 키만 넣은 로지스틱 회귀와 아버지 키, 어머니 키를 더한 로지스틱 회귀를 다시 적합하고 그 잔차를 점검하는 R 스크립트 scripts/reg07_check.R 을 써서 실행해 줘. 0과 1의 반응에서는 잔차 하나하나가 정규분포를 따르지 않으므로, 묶어서 관측과 예측을 견준다.
 
-1. 자녀 키를 3cm 구간으로 나누어 구간마다 사람 수, 아들 수, 아들의 비율, 키만 넣은 모형이 예측한 확률의 평균, 그 차이(잔차)를 output/reg06_bins.csv 로 저장하고, 구간별 잔차를 점으로 그려 output/reg06_resid_bins.png 로 저장해 줘.
-2. 예측 확률의 십분위수를 경계로 열 묶음을 만들되 예측 확률이 같은 사람은 같은 묶음에 두고, 관측한 아들 수와 예측한 아들 수를 견주는 Hosmer-Lemeshow 검정을 두 모형에 해서 통계량, 실제로 생긴 묶음 수, 자유도, p를 output/reg06_checks.csv 로 저장해 줘. 추가 패키지는 쓰지 않는다.
-3. 두 모형의 표준화 이탈도 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값을 output/reg06_extremes.csv 로 저장해 줘. Pearson 잔차가 아니라 이탈도 잔차인지 확인해 줘.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg06_check.R</span><pre># A tibble: 19 × 6
+1. 자녀 키를 3cm 구간으로 나누어 구간마다 사람 수, 아들 수, 아들의 비율, 키만 넣은 모형이 예측한 확률의 평균, 그 차이(잔차)를 output/reg07_bins.csv 로 저장하고, 구간별 잔차를 점으로 그려 output/reg07_resid_bins.png 로 저장해 줘.
+2. 예측 확률의 십분위수를 경계로 열 묶음을 만들되 예측 확률이 같은 사람은 같은 묶음에 두고, 관측한 아들 수와 예측한 아들 수를 견주는 Hosmer-Lemeshow 검정을 두 모형에 해서 통계량, 실제로 생긴 묶음 수, 자유도, p를 output/reg07_checks.csv 로 저장해 줘. 추가 패키지는 쓰지 않는다.
+3. 두 모형의 표준화 이탈도 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값을 output/reg07_extremes.csv 로 저장해 줘. Pearson 잔차가 아니라 이탈도 잔차인지 확인해 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg07_check.R</span><pre># A tibble: 19 × 6
    구간          n  아들       비율         예측         잔차
    &lt;fct&gt;     &lt;int&gt; &lt;int&gt;      &lt;dbl&gt;        &lt;dbl&gt;        &lt;dbl&gt;
  1 [141,144)     1     0 0          0.0002335270 -2.335270e-4
@@ -1110,12 +1390,12 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 2 키와_부모   898     21      2 0.06461076</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>구간마다 관측한 아들의 비율과 예측 확률이 비슷한가? 아들 비율이 .5를 넘는 첫 구간이 168~171cm인가?</li><li>Hosmer–Lemeshow 검정이 두 모형 모두 열 묶음으로 p = .990, .213이어서, 관측과 예측이 다르다고 볼 증거가 없는가? 예측 확률이 같은 사람이 여러 묶음으로 갈리면 행 순서만 바꿔도 값이 달라진다(키만 넣은 모형에서 .868과 .904). 같은 값을 같은 묶음에 두었는지 묻는다.</li><li>표준화 이탈도 잔차의 절댓값이 3을 넘는 사람이 1명, 2명인가? 13명, 17명이 나왔다면 Pearson 잔차를 쓴 것이다. 같은 함수도 R의 버전에 따라 기본 잔차가 다르니 어느 잔차인지 묻는다.</li></ul>
     <h4><span class="pstep opt">③ 부가</span>분석할 때 고려할 것을 더한다</h4>
-    <div class="cb prompt"><span class="lang">부가 프롬프트 · 로지스틱 회귀</span><pre>scripts/reg06_extra.R 을 새로 써서, 아래에서 고른 항목을 실행해 줘. 모형은 자녀 키만 넣은 로지스틱 회귀이고 자료는 dataset/working/galton_cm.rds 이다.
+    <div class="cb prompt"><span class="lang">부가 프롬프트 · 로지스틱 회귀</span><pre>scripts/reg07_extra.R 을 새로 써서, 아래에서 고른 항목을 실행해 줘. 모형은 자녀 키만 넣은 로지스틱 회귀이고 자료는 dataset/working/galton_cm.rds 이다.
 
-- 확률로 읽기: 키가 160, 165, 170, 175, 180cm일 때 아들일 확률을 output/reg06_probs.csv 로 저장해 줘.
-- 분류 성능: 확률 0.5를 기준으로 가른 결과와 실제 성별의 교차표를 output/reg06_class.csv 로 저장해 줘.
-- 그림: 자녀 키에 따른 0과 1의 점 위에 로지스틱 곡선을 그어 output/reg06_curve.png 로 저장해 줘.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg06_extra.R</span><pre># A tibble: 5 × 2
+- 확률로 읽기: 키가 160, 165, 170, 175, 180cm일 때 아들일 확률을 output/reg07_probs.csv 로 저장해 줘.
+- 분류 성능: 확률 0.5를 기준으로 가른 결과와 실제 성별의 교차표를 output/reg07_class.csv 로 저장해 줘.
+- 그림: 자녀 키에 따른 0과 1의 점 위에 로지스틱 곡선을 그어 output/reg07_curve.png 로 저장해 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg07_extra.R</span><pre># A tibble: 5 × 2
   height          p
    &lt;dbl&gt;      &lt;dbl&gt;
 1    160 0.05784117
@@ -1132,26 +1412,26 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 4 아들  아들    397</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>165cm와 170cm 사이에서 확률이 .5를 넘는가?</li><li>898명 가운데 758명(84.4%)을 맞혔는가?</li></ul>
     <h4><span class="pstep">④ 보고서 작성</span>결과 화면의 숫자를 보고서의 문장과 표로 옮긴다</h4>
-    <div class="cb prompt"><span class="lang">프롬프트 · 로지스틱 회귀 보고서</span><pre>output/reg06_model.csv, output/reg06_lrtest.csv, output/reg06_or.csv, output/reg06_or2.csv, 검증의 output/reg06_bins.csv, output/reg06_checks.csv, output/reg06_extremes.csv 를 보고(부가의 output/reg06_probs.csv, output/reg06_class.csv, output/reg06_curve.png 가 있으면 함께 보고) output/reg06_report.md 에 로지스틱 회귀의 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
+    <div class="cb prompt"><span class="lang">프롬프트 · 로지스틱 회귀 보고서</span><pre>output/reg07_model.csv, output/reg07_lrtest.csv, output/reg07_or.csv, output/reg07_or2.csv, 검증의 output/reg07_bins.csv, output/reg07_checks.csv, output/reg07_extremes.csv 를 보고(부가의 output/reg07_probs.csv, output/reg07_class.csv, output/reg07_curve.png 가 있으면 함께 보고) output/reg07_report.md 에 로지스틱 회귀의 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
 
 1. 반응을 어떻게 정의했는지(무엇이 1인가)를 먼저 쓴다.
 2. 결과 문단: 모형 전체의 가능도비 검정과 그 유의성, McFadden 의사 결정계수를 먼저 쓴다. 의사 결정계수는 "분산의 몇 %"로 읽지 않는다고 밝힌다. 이어서 키의 효과를 "키가 1cm 클 때 아들일 오즈가 몇 배"처럼 오즈비로 풀어 쓰고, 부가의 확률과 교차표가 있으면 확률의 예를 두세 개 들어 몇 cm 사이에서 .5를 넘는지 쓰고, 정분류율을 계산해 쓴다.
 3. 부모 키를 더한 모형의 전체 검정, 의사 결정계수, AIC, 두 모형의 가능도비 검정을 쓰고, 부모 키의 오즈비가 1보다 작은 까닭을 쓴다.
-4. 표 6-1 모형의 유의성: 두 모형을 행으로, 가능도비 카이제곱, 자유도, p, McFadden 의사 결정계수, AIC를 열로 두고, 마지막 행에 두 모형의 비교(가능도비 검정)를 둔다.
-5. 표 6-2 오즈비: 두 모형의 설명변수별 오즈비와 95% 신뢰구간을 나란히 두고, 표 아래 주에 z 검정의 결과를 적는다.
+4. 표 7-1 모형의 유의성: 두 모형을 행으로, 가능도비 카이제곱, 자유도, p, McFadden 의사 결정계수, AIC를 열로 두고, 마지막 행에 두 모형의 비교(가능도비 검정)를 둔다.
+5. 표 7-2 오즈비: 두 모형의 설명변수별 오즈비와 95% 신뢰구간을 나란히 두고, 표 아래 주에 z 검정의 결과를 적는다.
 6. 이 모형이 키로 성별을 가려내는 분류 모형이며 인과가 아니라는 점을 밝힌다.
-7. 검증 문단과 표 6-3 잔차검정: 구간별 관측과 예측, Hosmer-Lemeshow 검정, 표준화 이탈도 잔차, 영향점을 행으로, 두 모형의 결과를 열로 둔다.</pre></div>
+7. 검증 문단과 표 7-3 잔차검정: 구간별 관측과 예측, Hosmer-Lemeshow 검정, 표준화 이탈도 잔차, 영향점을 행으로, 두 모형의 결과를 열로 둔다.</pre></div>
     <div class="tablewrap"><table class="reg map"><caption>결과 화면에서 보고서로</caption>
       <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
       <tbody><tr><td><code>키만 chisq 617.5283</code>, <code>df 1</code>, <code>p 2.578368e-136</code></td><td>모형 전체 \(\chi^2(1) = 617.53\), \(p &lt; .001\). 설명변수가 없는 모형과의 이탈도 차이(1243.75 − 626.22)로, 선형회귀의 \(F\) 검정 자리다.</td></tr><tr><td><code>mcfadden_r2 0.4965045</code></td><td>McFadden \(R^2 = .50\). 이탈도가 줄어든 비율이라 "분산의 50%"로 읽지 않는다. 같은 자료의 모형끼리 견줄 때 쓴다.</td></tr><tr><td>수정 \(R^2\)는?</td><td>로지스틱 회귀에는 널리 쓰는 수정 \(R^2\)가 없다. 설명변수 수에 벌점을 주는 비교는 AIC로 한다(630.22 → 488.51, 작을수록 좋다).</td></tr><tr><td><code>deviance 145.7182</code>, <code>df 2</code>, <code>p 2.278715e-32</code></td><td>\(\chi^2(2) = 145.72\), \(p &lt; .001\)</td></tr><tr><td><code>height odds_ratio 1.368494</code></td><td>\(\mathrm{OR} = 1.37\). 오즈비는 1을 넘을 수 있어 0을 쓴다(0.83처럼).</td></tr><tr><td><code>conf.low 1.317844</code>, <code>conf.high 1.426315</code></td><td>95% CI [1.32, 1.43]. 1을 포함하지 않는다.</td></tr><tr><td><code>log_odds 0.3137109</code>, <code>statistic 15.57154</code></td><td>\(b = 0.31\), \(z = 15.57\). 로지스틱 회귀의 계수 검정은 \(t\)가 아니라 \(z\)다.</td></tr><tr><td><code>std.error 0.02014643</code></td><td>오즈비 줄에 있어도 로그 오즈의 표준오차다. 오즈비의 표준오차로 쓰지 않는다.</td></tr><tr><td><code>361</code>, <code>397</code> (교차표)</td><td>정분류율 (361 + 397) / 898 = 84.4%</td></tr></tbody></table></div>
-    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg06_report.md</p><p>아들이면 1, 딸이면 0인 반응을 자녀 키로 설명하는 로지스틱 회귀를 적합하였다(\(N = 898\)). 모형은 설명변수가 없는 모형보다 유의하게 좋았다, \(\chi^2(1) = 617.53\), \(p &lt; .001\), McFadden \(R^2 = .50\)(표 6-1). 의사 \(R^2\)는 이탈도가 줄어든 비율로, 분산의 50%를 설명했다는 뜻은 아니다. 키가 1cm 클 때 아들일 오즈는 1.37배였다, \(\mathrm{OR} = 1.37\), 95% CI [1.32, 1.43], \(z = 15.57\), \(p &lt; .001\)(표 6-2). 예측 확률은 160cm에서 .06, 170cm에서 .59, 180cm에서 .97로, 165cm와 170cm 사이에서 .5를 넘었다. 확률 .5를 기준으로 분류하면 모형을 적합한 898명 가운데 758명(84.4%)을 맞혔다. 부모의 키를 더한 모형도 유의하였고(\(\chi^2(3) = 763.25\), \(p &lt; .001\), McFadden \(R^2 = .61\)), 키만 넣은 모형보다 유의하게 좋았으며, \(\chi^2(2) = 145.72\), \(p &lt; .001\), AIC도 630.22에서 488.51로 낮아졌다. 자녀 키가 같을 때 아버지 키와 어머니 키가 클수록 아들일 오즈는 낮았는데, 부모가 크면 같은 키의 자녀라도 키 큰 딸일 가능성이 크기 때문이다. 이 모형은 키로 성별을 가려내는 분류 모형이며 인과 관계를 뜻하지 않는다. 예측 확률로 나눈 열 묶음에서 관측과 예측이 다르다고 볼 증거는 없었다(키 모형 \(\chi^2(8) = 1.67\), \(p = .990\); 키와 부모 키 모형 \(\chi^2(8) = 10.81\), \(p = .213\)). 표준화 이탈도 잔차의 절댓값이 3을 넘은 사람은 각각 1명과 2명이었고 Cook의 거리도 모두 작았다(표 6-3).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-1</em><br>로지스틱 회귀 모형의 유의성 (\(N = 898\))</caption><thead><tr><th>모형</th><th class="n">\(\chi^2\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">McFadden \(R^2\)</th><th class="n">AIC</th></tr></thead><tbody><tr><td>자녀 키</td><td class="n">617.53</td><td class="n">1</td><td class="n">&lt; .001</td><td class="n">.50</td><td class="n">630.22</td></tr><tr><td>자녀 키 + 부모 키</td><td class="n">763.25</td><td class="n">3</td><td class="n">&lt; .001</td><td class="n">.61</td><td class="n">488.51</td></tr><tr><td>두 모형의 비교</td><td class="n">145.72</td><td class="n">2</td><td class="n">&lt; .001</td><td class="n"></td><td class="n"></td></tr></tbody></table></div><p class="more">주. \(\chi^2\)는 설명변수가 없는 모형(이탈도 1243.75)과 비교한 가능도비 검정이고, 마지막 행은 두 모형의 이탈도 차이(626.22 − 480.51)다. AIC는 작을수록 좋다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-2</em><br>아들일 오즈비와 95% 신뢰구간</caption><thead><tr><th>변수</th><th class="n">자녀 키 모형</th><th class="n">자녀 키 + 부모 키 모형</th></tr></thead><tbody><tr><td>자녀 키 (cm)</td><td class="n">1.37 [1.32, 1.43]</td><td class="n">1.54 [1.46, 1.64]</td></tr><tr><td>아버지 키 (cm)</td><td class="n">—</td><td class="n">0.83 [0.80, 0.87]</td></tr><tr><td>어머니 키 (cm)</td><td class="n">—</td><td class="n">0.86 [0.83, 0.90]</td></tr></tbody></table></div><p class="more">주. 신뢰구간은 프로파일 가능도 방법. 모든 오즈비가 \(z\) 검정에서 \(p &lt; .001\)이다(\(z\) = 15.57; 14.92, −8.39, −6.73).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 6-3</em><br>로지스틱 회귀의 잔차검정 (\(N = 898\))</caption><thead><tr><th>점검</th><th class="n">자녀 키 모형</th><th class="n">자녀 키 + 부모 키 모형</th></tr></thead><tbody><tr><td>관측과 예측 (구간별)</td><td class="n">가장 큰 차이 .04 (150~153cm)</td><td class="n">—</td></tr><tr><td>Hosmer–Lemeshow 검정</td><td class="n">\(\chi^2(8) = 1.67\), \(p = .990\)</td><td class="n">\(\chi^2(8) = 10.81\), \(p = .213\)</td></tr><tr><td>|표준화 이탈도 잔차| &gt; 3</td><td class="n">1명</td><td class="n">2명</td></tr><tr><td>Cook의 거리 최댓값</td><td class="n">0.06</td><td class="n">0.06</td></tr></tbody></table></div><p class="more">주. 구간별 비교는 자녀 키 모형으로만 하였다. Hosmer–Lemeshow 검정은 예측 확률의 십분위수로 열 묶음을 나누고 같은 예측 확률은 같은 묶음에 두었다. 영가설은 "관측과 예측이 같다"이다. 형제자매가 섞여 있어 관측의 독립은 이 검정으로 가려지지 않는다.</p></div>
+    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg07_report.md</p><p>아들이면 1, 딸이면 0인 반응을 자녀 키로 설명하는 로지스틱 회귀를 적합하였다(\(N = 898\)). 모형은 설명변수가 없는 모형보다 유의하게 좋았다, \(\chi^2(1) = 617.53\), \(p &lt; .001\), McFadden \(R^2 = .50\)(표 7-1). 의사 \(R^2\)는 이탈도가 줄어든 비율로, 분산의 50%를 설명했다는 뜻은 아니다. 키가 1cm 클 때 아들일 오즈는 1.37배였다, \(\mathrm{OR} = 1.37\), 95% CI [1.32, 1.43], \(z = 15.57\), \(p &lt; .001\)(표 7-2). 예측 확률은 160cm에서 .06, 170cm에서 .59, 180cm에서 .97로, 165cm와 170cm 사이에서 .5를 넘었다. 확률 .5를 기준으로 분류하면 모형을 적합한 898명 가운데 758명(84.4%)을 맞혔다. 부모의 키를 더한 모형도 유의하였고(\(\chi^2(3) = 763.25\), \(p &lt; .001\), McFadden \(R^2 = .61\)), 키만 넣은 모형보다 유의하게 좋았으며, \(\chi^2(2) = 145.72\), \(p &lt; .001\), AIC도 630.22에서 488.51로 낮아졌다. 자녀 키가 같을 때 아버지 키와 어머니 키가 클수록 아들일 오즈는 낮았는데, 부모가 크면 같은 키의 자녀라도 키 큰 딸일 가능성이 크기 때문이다. 이 모형은 키로 성별을 가려내는 분류 모형이며 인과 관계를 뜻하지 않는다. 예측 확률로 나눈 열 묶음에서 관측과 예측이 다르다고 볼 증거는 없었다(키 모형 \(\chi^2(8) = 1.67\), \(p = .990\); 키와 부모 키 모형 \(\chi^2(8) = 10.81\), \(p = .213\)). 표준화 이탈도 잔차의 절댓값이 3을 넘은 사람은 각각 1명과 2명이었고 Cook의 거리도 모두 작았다(표 7-3).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-1</em><br>로지스틱 회귀 모형의 유의성 (\(N = 898\))</caption><thead><tr><th>모형</th><th class="n">\(\chi^2\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">McFadden \(R^2\)</th><th class="n">AIC</th></tr></thead><tbody><tr><td>자녀 키</td><td class="n">617.53</td><td class="n">1</td><td class="n">&lt; .001</td><td class="n">.50</td><td class="n">630.22</td></tr><tr><td>자녀 키 + 부모 키</td><td class="n">763.25</td><td class="n">3</td><td class="n">&lt; .001</td><td class="n">.61</td><td class="n">488.51</td></tr><tr><td>두 모형의 비교</td><td class="n">145.72</td><td class="n">2</td><td class="n">&lt; .001</td><td class="n"></td><td class="n"></td></tr></tbody></table></div><p class="more">주. \(\chi^2\)는 설명변수가 없는 모형(이탈도 1243.75)과 비교한 가능도비 검정이고, 마지막 행은 두 모형의 이탈도 차이(626.22 − 480.51)다. AIC는 작을수록 좋다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-2</em><br>아들일 오즈비와 95% 신뢰구간</caption><thead><tr><th>변수</th><th class="n">자녀 키 모형</th><th class="n">자녀 키 + 부모 키 모형</th></tr></thead><tbody><tr><td>자녀 키 (cm)</td><td class="n">1.37 [1.32, 1.43]</td><td class="n">1.54 [1.46, 1.64]</td></tr><tr><td>아버지 키 (cm)</td><td class="n">—</td><td class="n">0.83 [0.80, 0.87]</td></tr><tr><td>어머니 키 (cm)</td><td class="n">—</td><td class="n">0.86 [0.83, 0.90]</td></tr></tbody></table></div><p class="more">주. 신뢰구간은 프로파일 가능도 방법. 모든 오즈비가 \(z\) 검정에서 \(p &lt; .001\)이다(\(z\) = 15.57; 14.92, −8.39, −6.73).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-3</em><br>로지스틱 회귀의 잔차검정 (\(N = 898\))</caption><thead><tr><th>점검</th><th class="n">자녀 키 모형</th><th class="n">자녀 키 + 부모 키 모형</th></tr></thead><tbody><tr><td>관측과 예측 (구간별)</td><td class="n">가장 큰 차이 .04 (150~153cm)</td><td class="n">—</td></tr><tr><td>Hosmer–Lemeshow 검정</td><td class="n">\(\chi^2(8) = 1.67\), \(p = .990\)</td><td class="n">\(\chi^2(8) = 10.81\), \(p = .213\)</td></tr><tr><td>|표준화 이탈도 잔차| &gt; 3</td><td class="n">1명</td><td class="n">2명</td></tr><tr><td>Cook의 거리 최댓값</td><td class="n">0.06</td><td class="n">0.06</td></tr></tbody></table></div><p class="more">주. 구간별 비교는 자녀 키 모형으로만 하였다. Hosmer–Lemeshow 검정은 예측 확률의 십분위수로 열 묶음을 나누고 같은 예측 확률은 같은 묶음에 두었다. 영가설은 "관측과 예측이 같다"이다. 형제자매가 섞여 있어 관측의 독립은 이 검정으로 가려지지 않는다.</p></div>
     <p class="note">오즈비 1.37을 "아들일 확률이 37% 높아진다"로 쓰는 것이 가장 흔한 실수다. 확률의 변화는 키에 따라 다르다(160cm 근처에서는 몇 %p, 170cm 근처에서는 훨씬 크게). 확률로 말하고 싶으면 2번 표처럼 특정 키에서의 확률을 직접 쓴다.</p>
   </div>
 </section>
 
-<!-- ======================= 07 ======================= -->
+<!-- ======================= 08 ======================= -->
 <section class="panel" id="ancova">
-  <div class="sec-head"><span class="sec-num">07</span><h2>공분산분석은 회귀다 - 더미변수 + 공변량</h2></div>
+  <div class="sec-head"><span class="sec-num">08</span><h2>공분산분석은 회귀다 - 더미변수 + 공변량</h2></div>
   <div class="stack">
     <p><a href="categorical-test-with-r.html#homogeneity">범주형 자료의 가설검정 05절</a>에서 우울증 환자 100명을 일반 치료(TAU)와 컴퓨터 인지행동치료(BtheB)에 무작위배정한 Beat the Blues 임상시험을 보았다. 두 집단의 2개월 뒤 우울 점수(BDI, 높을수록 우울)를 비교하되, 치료 전 점수라는 출발선을 맞춘 뒤에 비교하는 <strong>공분산분석</strong>(ANCOVA)을 했다. 그 절의 펼침 상자에 미뤄 둔 모형식을 이제 읽을 수 있다. 05절의 "더미변수 + 연속변수" 모형 그대로다.</p>
     <div class="readout math">\[ \text{BDI}_{2\text{m},i} = \beta_0 + \beta_1\,\text{BDI}_{\text{pre},i} + \tau\,D_{\text{BtheB},i} + \varepsilon_i, \qquad H_0: \tau = 0 \]</div>
@@ -1174,7 +1454,7 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 
   <div class="stack">
     <div class="tablewrap"><table class="reg">
-      <caption>표 7-1. 공분산분석을 회귀로 (\(n = 97\): TAU 45, BtheB 52)</caption>
+      <caption>표 8-1. 공분산분석을 회귀로 (\(n = 97\): TAU 45, BtheB 52)</caption>
       <thead><tr><th>분석</th><th>모형</th><th class="n">BtheB 더미의 계수 [95% CI]</th><th class="n">검정</th><th class="n">\(p\)</th></tr></thead>
       <tbody>
         <tr><td>평균 비교</td><td>2개월 ~ 집단</td><td class="n">−4.76</td><td class="n">\(t(95) = −2.21\)</td><td class="n">.030</td></tr>
@@ -1193,28 +1473,28 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
         <tr><td><strong>공변량은 처치 전에</strong></td><td>회귀는 넣은 변수를 고정한 뒤의 차이를 말한다. 처치의 영향을 받은 변수(예: 3개월 BDI)를 넣으면 처치 효과의 일부를 지워 버린다.</td></tr>
       </tbody>
     </table>
-    <p>마지막으로, 공분산분석의 \(F\)는 "공변량만 넣은 모형"에 집단 더미를 더했을 때 \(R^2\)가 얼마나 늘었는지의 검정이기도 하다. ANCOVA 2에서 공변량 둘만으로 \(R^2 = .411\), 집단을 더하면 .428로 .017 늘었고, 그 증가의 \(F\)가 2.78이다. 변수를 블록으로 나누어 차례로 넣는 이 방식이 08절의 위계적 회귀다.</p>
+    <p>마지막으로, 공분산분석의 \(F\)는 "공변량만 넣은 모형"에 집단 더미를 더했을 때 \(R^2\)가 얼마나 늘었는지의 검정이기도 하다. ANCOVA 2에서 공변량 둘만으로 \(R^2 = .411\), 집단을 더하면 .428로 .017 늘었고, 그 증가의 \(F\)가 2.78이다. 변수를 블록으로 나누어 차례로 넣는 이 방식이 09절의 위계적 회귀다.</p>
   </div>
 
-  <div class="practice" id="p07">
+  <div class="practice" id="p08">
     <h3>프롬프트로 따라 하기 · 공분산분석</h3>
-    <p class="note">데이터 처리 → 분석 → 검증 → 부가 → 보고서 작성의 순서로 프롬프트를 차례로 준다. 부가는 필요한 항목만 골라 붙인다. 작업 폴더와 보고서 규칙은 <a href="#setup">00 실습 준비</a>, 만들어진 R 코드와 전체 출력은 <a href="#code-07" class="code-link">부록 07</a>에 있다.</p>
+    <p class="note">데이터 처리 → 분석 → 검증 → 부가 → 보고서 작성의 순서로 프롬프트를 차례로 준다. 부가는 필요한 항목만 골라 붙인다. 작업 폴더와 보고서 규칙은 <a href="#setup">00 실습 준비</a>, 만들어진 R 코드와 전체 출력은 <a href="#code-08" class="code-link">부록 08</a>에 있다.</p>
     <h4><span class="pstep">① 데이터 처리</span>자료를 들여와 다듬는다</h4>
-    <div class="cb prompt"><span class="lang">프롬프트 · 공분산분석 데이터 처리</span><pre>R 패키지 HSAUR3 에 들어 있는 Beat the Blues 임상시험 자료(BtheB)를 분석용으로 정리하는 R 스크립트 scripts/reg07_prepare.R 을 써서 실행해 줘. 패키지가 없으면 설치하기 전에 내게 물어봐 줘.
+    <div class="cb prompt"><span class="lang">프롬프트 · 공분산분석 데이터 처리</span><pre>R 패키지 HSAUR3 에 들어 있는 Beat the Blues 임상시험 자료(BtheB)를 분석용으로 정리하는 R 스크립트 scripts/reg08_prepare.R 을 써서 실행해 줘. 패키지가 없으면 설치하기 전에 내게 물어봐 줘.
 
 1. 자료를 dataset/raw/btheb.csv 로 저장한 뒤 다시 읽어 쓴다.
 2. 전체 사람 수와 2개월 우울 점수(bdi.2m)가 없는 사람 수를 보여 줘.
 3. 2개월 점수가 있는 사람만 남기고, 집단(treatment)은 TAU, BtheB 순서로, 항우울제 복용(drug)은 No, Yes 순서로 둔다. dataset/working/btheb_97.rds 로 저장해 줘.
-4. 집단마다 사람 수, 치료 전과 2개월 우울 점수의 평균과 표준편차, 항우울제 복용 비율을 표로 만들어 output/reg07_desc.csv 로 저장해 줘.</pre></div>
+4. 집단마다 사람 수, 치료 전과 2개월 우울 점수의 평균과 표준편차, 항우울제 복용 비율을 표로 만들어 output/reg08_desc.csv 로 저장해 줘.</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>전체 100명 가운데 2개월 점수가 없는 사람이 3명인가?</li><li>TAU 45명, BtheB 52명인가?</li><li>항우울제 복용 비율이 TAU .27, BtheB .58인가? 무작위배정 뒤에 우연히 생긴 차이라, 이 숫자를 보고 공변량을 고르지는 않는다.</li></ul>
     <h4><span class="pstep">② 분석</span>모형의 유의성을 먼저 검정하고, 이어서 계수의 유의성을 검정한다</h4>
-    <div class="cb prompt"><span class="lang">분석 프롬프트 · 공분산분석</span><pre>dataset/working/btheb_97.rds 로 공분산분석을 회귀로 하는 R 스크립트 scripts/reg07_ancova.R 을 써서 실행해 줘.
+    <div class="cb prompt"><span class="lang">분석 프롬프트 · 공분산분석</span><pre>dataset/working/btheb_97.rds 로 공분산분석을 회귀로 하는 R 스크립트 scripts/reg08_ancova.R 을 써서 실행해 줘.
 
 1. 세 회귀모형을 적합한다. 집단만, 치료 전 우울 점수와 집단, 치료 전 우울 점수와 항우울제 복용과 집단.
-2. 먼저 모형의 유의성을 검정한다. 세 모형마다 모형 전체의 F 검정(통계량, 두 자유도, p)과 결정계수, 수정 결정계수, 잔차 표준오차를 한 표로 만들어 output/reg07_models.csv 로 저장해 줘.
-3. 이어서 집단 계수의 유의성을 검정한다. 모형마다 집단 더미의 계수(BtheB − TAU), 표준오차, 95% 신뢰구간, t, p를 한 표로 만들고, 뒤의 두 모형(공분산분석)은 공변량만 넣은 모형과 비교한 F, 두 자유도, p도 같은 표에 붙여 output/reg07_group.csv 로 저장해 줘.
-4. 보정 평균: 치료 전 우울 점수를 전체 평균에 맞추고, 항우울제 복용은 두 수준을 고르게 평균해 집단마다 예측값을 구해 output/reg07_adjmeans.csv 로 저장해 줘.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg07_ancova.R</span><pre># A tibble: 3 × 8
+2. 먼저 모형의 유의성을 검정한다. 세 모형마다 모형 전체의 F 검정(통계량, 두 자유도, p)과 결정계수, 수정 결정계수, 잔차 표준오차를 한 표로 만들어 output/reg08_models.csv 로 저장해 줘.
+3. 이어서 집단 계수의 유의성을 검정한다. 모형마다 집단 더미의 계수(BtheB − TAU), 표준오차, 95% 신뢰구간, t, p를 한 표로 만들고, 뒤의 두 모형(공분산분석)은 공변량만 넣은 모형과 비교한 F, 두 자유도, p도 같은 표에 붙여 output/reg08_group.csv 로 저장해 줘.
+4. 보정 평균: 치료 전 우울 점수를 전체 평균에 맞추고, 항우울제 복용은 두 수준을 고르게 평균해 집단마다 예측값을 구해 output/reg08_adjmeans.csv 로 저장해 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg08_ancova.R</span><pre># A tibble: 3 × 8
   분석      r.squared adj.r.squared     sigma         F   df1   df2            p
   &lt;chr&gt;         &lt;dbl&gt;         &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;        &lt;dbl&gt;
 1 평균비교 0.04883611    0.03882386 10.57498   4.877635     1    95 2.961192e- 2
@@ -1233,14 +1513,14 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 2 BtheB     15.08303 15.33117</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>주 분석(ANCOVA2)의 모형 전체 F가 23.18(p &lt; .001)인가? 모형은 유의하지만 이것이 집단 효과의 검정은 아니다.</li><li>주 분석의 집단 계수가 −2.98, p = .099인가?</li><li>보정 평균이 TAU 18.31, BtheB 15.33인가?</li></ul>
     <h4><span class="pstep chk">③ 검증</span>잔차검정으로 모형의 가정을 점검한다</h4>
-    <div class="cb prompt"><span class="lang">검증 프롬프트 · 공분산분석의 잔차검정과 기울기 동질성</span><pre>dataset/working/btheb_97.rds 로 주 분석(치료 전 우울 점수, 항우울제 복용, 집단을 넣은 회귀)을 다시 적합하고, 그 잔차로 회귀의 가정을 점검하는 R 스크립트 scripts/reg07_check.R 을 써서 실행해 줘.
+    <div class="cb prompt"><span class="lang">검증 프롬프트 · 공분산분석의 잔차검정과 기울기 동질성</span><pre>dataset/working/btheb_97.rds 로 주 분석(치료 전 우울 점수, 항우울제 복용, 집단을 넣은 회귀)을 다시 적합하고, 그 잔차로 회귀의 가정을 점검하는 R 스크립트 scripts/reg08_check.R 을 써서 실행해 줘.
 
 1. 사람마다 적합값, 잔차, 표준화 잔차, 지렛값, Cook의 거리를 구해 둔다.
-2. 가로축이 적합값, 세로축이 잔차인 그림에 0 기준선과 잔차의 경향을 보여 주는 매끄러운 곡선을 겹쳐 output/reg07_resid_fitted.png 로, 표준화 잔차의 정규 Q-Q 그림을 기준선과 함께 output/reg07_qq.png 로 저장해 줘.
-3. 정규성(Shapiro-Wilk 검정), 등분산성(Breusch-Pagan 검정, 추가 패키지 없이) 두 검정의 통계량, 자유도, p를 한 표로 만들어 output/reg07_checks.csv 로 저장해 줘.
-4. 표준화 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값, 지렛값 최댓값을 output/reg07_extremes.csv 로 저장해 줘.
-5. 기울기 동질성: 치료 전 점수와 2개월 점수의 관계가 두 집단에서 같은지, 주 분석 모형에 치료 전 점수와 집단의 교호작용을 더한 모형과 비교해 output/reg07_slope.csv 로 저장해 줘. 공분산분석에만 있는 가정이다.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg07_check.R</span><pre># A tibble: 2 × 4
+2. 가로축이 적합값, 세로축이 잔차인 그림에 0 기준선과 잔차의 경향을 보여 주는 매끄러운 곡선을 겹쳐 output/reg08_resid_fitted.png 로, 표준화 잔차의 정규 Q-Q 그림을 기준선과 함께 output/reg08_qq.png 로 저장해 줘.
+3. 정규성(Shapiro-Wilk 검정), 등분산성(Breusch-Pagan 검정, 추가 패키지 없이) 두 검정의 통계량, 자유도, p를 한 표로 만들어 output/reg08_checks.csv 로 저장해 줘.
+4. 표준화 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값, 지렛값 최댓값을 output/reg08_extremes.csv 로 저장해 줘.
+5. 기울기 동질성: 치료 전 점수와 2개월 점수의 관계가 두 집단에서 같은지, 주 분석 모형에 치료 전 점수와 집단의 교호작용을 더한 모형과 비교해 output/reg08_slope.csv 로 저장해 줘. 공분산분석에만 있는 가정이다.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg08_check.R</span><pre># A tibble: 2 × 4
   점검                       통계량 자유도          p
   &lt;chr&gt;                       &lt;dbl&gt; &lt;chr&gt;       &lt;dbl&gt;
 1 정규성: Shapiro–Wilk    0.9752596 —      0.06355421
@@ -1256,11 +1536,11 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 2 bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment          92 6327.762     1 62.38694  0.9070503  0.3433938</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>정규성은 p = .064, 등분산성은 p = .045로 경계에 있는가? 적합값이 큰 쪽에서 잔차의 폭이 넓어지는지 그림에서 확인한다.</li><li>잔차 대 적합값 그림의 경향선이 오른쪽 끝에서 휘는가? 그 자리의 점이 몇 개인지 함께 본다.</li><li>기울기 동질성 검정이 주 분석 모형에서 F(1, 92) = 0.91, p = .343인가? 자유도가 93이면 항우울제 복용을 뺀 모형에 교호작용을 더한 것이다.</li></ul>
     <h4><span class="pstep opt">④ 부가</span>분석할 때 고려할 것을 더한다</h4>
-    <div class="cb prompt"><span class="lang">부가 프롬프트 · 공분산분석</span><pre>scripts/reg07_extra.R 을 새로 써서, 아래에서 고른 항목을 실행해 줘. 자료는 dataset/working/btheb_97.rds 이다.
+    <div class="cb prompt"><span class="lang">부가 프롬프트 · 공분산분석</span><pre>scripts/reg08_extra.R 을 새로 써서, 아래에서 고른 항목을 실행해 줘. 자료는 dataset/working/btheb_97.rds 이다.
 
-- 효과의 크기: 두 공분산분석에서 집단 효과의 부분 η² 를 구해 output/reg07_effect.csv 로 저장해 줘.
-- 이분산에 강한 표준오차: 검증에서 등분산성이 의심되었으니, 주 분석의 집단 계수를 이분산에 강한 표준오차(HC3)로 다시 검정해 원래 표준오차, p와 나란히 output/reg07_robust.csv 로 저장해 줘. 추가 패키지는 쓰지 않는다.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg07_extra.R</span><pre># A tibble: 2 × 4
+- 효과의 크기: 두 공분산분석에서 집단 효과의 부분 η² 를 구해 output/reg08_effect.csv 로 저장해 줘.
+- 이분산에 강한 표준오차: 검증에서 등분산성이 의심되었으니, 주 분석의 집단 계수를 이분산에 강한 표준오차(HC3)로 다시 검정해 원래 표준오차, p와 나란히 output/reg08_robust.csv 로 저장해 줘. 추가 패키지는 쓰지 않는다.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg08_extra.R</span><pre># A tibble: 2 × 4
   분석            t    df partial_eta2
   &lt;chr&gt;       &lt;dbl&gt; &lt;int&gt;        &lt;dbl&gt;
 1 ANCOVA1 -2.317017    94   0.05402681
@@ -1271,25 +1551,25 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 1 treatmentBtheB -2.982594  1.789257 0.09888953 1.863485 -1.600546 0.1128691</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>집단의 부분 η²가 ANCOVA1 .054, ANCOVA2 .029인가?</li><li>이분산에 강한 표준오차로 바꾸면 1.79가 1.86이 되고 p가 .099에서 .113이 되는가? 결론은 같다.</li></ul>
     <h4><span class="pstep">⑤ 보고서 작성</span>결과 화면의 숫자를 보고서의 문장과 표로 옮긴다</h4>
-    <div class="cb prompt"><span class="lang">프롬프트 · 공분산분석 보고서</span><pre>output/reg07_desc.csv, output/reg07_models.csv, output/reg07_group.csv, output/reg07_adjmeans.csv, 검증의 output/reg07_slope.csv, output/reg07_checks.csv, output/reg07_extremes.csv 와 그림 output/reg07_resid_fitted.png, output/reg07_qq.png 를 보고(부가의 output/reg07_effect.csv, output/reg07_robust.csv 가 있으면 함께 보고) output/reg07_report.md 에 공분산분석의 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
+    <div class="cb prompt"><span class="lang">프롬프트 · 공분산분석 보고서</span><pre>output/reg08_desc.csv, output/reg08_models.csv, output/reg08_group.csv, output/reg08_adjmeans.csv, 검증의 output/reg08_slope.csv, output/reg08_checks.csv, output/reg08_extremes.csv 와 그림 output/reg08_resid_fitted.png, output/reg08_qq.png 를 보고(부가의 output/reg08_effect.csv, output/reg08_robust.csv 가 있으면 함께 보고) output/reg08_report.md 에 공분산분석의 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
 
 1. 공변량을 정한 까닭을 한 문장으로 쓴다. 까닭은 처치 전에 정해지고 2개월 점수와 관련될 만한 변수라는 데서 찾고, 배정 뒤 집단 사이의 복용 비율 차이는 기술통계의 숫자로 따로 적는다.
 2. 결과 문단: 주 분석(치료 전 점수와 항우울제 복용을 함께 맞춘 모형)의 모형 전체 F 검정과 그 유의성, 결정계수, 수정 결정계수를 먼저 쓰고, 이어서 집단 효과(보정 평균, 차이와 신뢰구간, 집단의 F 검정)를 쓴다. 모형 전체가 유의한 것과 집단 효과가 유의한 것을 구별해 쓴다.
-3. 표 7-1 모형의 유의성: 세 분석(평균 비교, ANCOVA 1, ANCOVA 2)을 행으로, F, 두 자유도, p, 결정계수, 수정 결정계수, 잔차 표준오차를 열로 둔다.
-4. 표 7-2 집단 효과: 세 분석을 행으로, 공변량, 집단 계수(BtheB − TAU)와 95% 신뢰구간, 검정(평균 비교는 t, 공분산분석은 집단의 F), p를 열로 두고, 표 아래 주에 주 분석의 보정 평균을 적는다.
-5. 검증 문단과 표 7-3 잔차검정과 기울기 동질성: 선형성(그림), 등분산성, 정규성, 영향점, 기울기 동질성을 행으로, 점검 방법, 결과, 판단을 열로 둔다. 경계에 걸린 값이 있으면 결론에 주는 영향을 쓴다.
+3. 표 8-1 모형의 유의성: 세 분석(평균 비교, ANCOVA 1, ANCOVA 2)을 행으로, F, 두 자유도, p, 결정계수, 수정 결정계수, 잔차 표준오차를 열로 둔다.
+4. 표 8-2 집단 효과: 세 분석을 행으로, 공변량, 집단 계수(BtheB − TAU)와 95% 신뢰구간, 검정(평균 비교는 t, 공분산분석은 집단의 F), p를 열로 두고, 표 아래 주에 주 분석의 보정 평균을 적는다.
+5. 검증 문단과 표 8-3 잔차검정과 기울기 동질성: 선형성(그림), 등분산성, 정규성, 영향점, 기울기 동질성을 행으로, 점검 방법, 결과, 판단을 열로 둔다. 경계에 걸린 값이 있으면 결론에 주는 영향을 쓴다.
 6. 유의하지 않은 결과를 "효과가 없다"로 쓰지 않는다.</pre></div>
     <div class="tablewrap"><table class="reg map"><caption>결과 화면에서 보고서로</caption>
       <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
-      <tbody><tr><td><code>ANCOVA2 F 23.18490</code>, <code>df1 3</code>, <code>df2 93</code>, <code>p 2.718266e-11</code> (reg07_models)</td><td>모형 전체 \(F(3, 93) = 23.18\), \(p &lt; .001\). 공변량과 집단을 합친 모형이 유의하다는 뜻이지, 집단 효과가 유의하다는 뜻이 아니다.</td></tr><tr><td><code>r.squared 0.4278849</code>, <code>adj.r.squared 0.4094295</code></td><td>\(R^2 = .43\), 수정 \(R^2 = .41\). 설명변수가 셋이고 표본이 97명이라 두 값의 차이가 02절보다 크다.</td></tr><tr><td><code>ANCOVA2 estimate -2.982594</code></td><td>BtheB가 2.98점 낮다. 더미가 BtheB = 1이라 계수는 BtheB − TAU다.</td></tr><tr><td><code>conf.low -6.535703</code>, <code>conf.high 0.5705144</code></td><td>95% CI [−6.54, 0.57]. 0을 포함한다.</td></tr><tr><td><code>F 2.778710</code>, <code>df1 1</code>, <code>df2 93</code>, <code>p_F 0.09888953</code> (reg07_group)</td><td>집단 효과 \(F(1, 93) = 2.78\), \(p = .099\). 위의 모형 전체 \(F\)와 다른 검정이다. 계수의 \(t\)를 제곱한 값과 같아 둘 중 하나만 쓴다.</td></tr><tr><td><code>TAU 18.31377</code>, <code>BtheB 15.33117</code> (ANCOVA2)</td><td>보정 평균 18.31점, 15.33점</td></tr><tr><td>기울기 동질성 <code>statistic 0.9070503</code>, <code>df 1</code>, <code>df.residual 92</code>, <code>p.value 0.3433938</code></td><td>\(F(1, 92) = 0.91\), \(p = .343\). 둘째 자유도는 교호작용을 더한 모형의 잔차 자유도(92)다.</td></tr><tr><td><code>drug_yes 0.2666667</code>, <code>0.5769231</code></td><td>항우울제 복용 27%, 58%</td></tr></tbody></table></div>
-    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg07_report.md</p><p>치료 전 BDI와 항우울제 복용은 치료 전에 정해지고 2개월 BDI와 관련될 수 있는 변수라, 둘을 공변량으로 한 공분산분석을 주 분석으로 하였다(\(n = 97\)). 무작위배정 뒤에도 항우울제 복용 비율은 BtheB 집단(58%)이 TAU 집단(27%)보다 높았다. 이 모형은 유의하였고, \(F(3, 93) = 23.18\), \(p &lt; .001\), \(R^2 = .43\), 수정 \(R^2 = .41\), 2개월 BDI 분산의 43%를 설명하였다(표 7-1). 그러나 모형 전체가 유의하다는 것이 집단 효과가 유의하다는 뜻은 아니다. 공변량을 맞춘 2개월 BDI의 보정 평균은 TAU 18.31점, BtheB 15.33점으로 BtheB가 2.98점 낮았으나 유의하지 않았다, \(b = -2.98\), 95% CI [−6.54, 0.57], \(F(1, 93) = 2.78\), \(p = .099\). 치료 전 BDI만 공변량으로 하면 차이가 3.95점으로 유의하였다, 95% CI [−7.34, −0.57], \(F(1, 94) = 5.37\), \(p = .023\). 복용 여부를 더 보정하면 집단 차이의 추정치가 −3.95점에서 −2.98점으로 달라진다(표 7-2). 주 분석 모형에서 치료 전 BDI와 2개월 BDI의 기울기가 집단에 따라 달라진다는 증거는 뚜렷하지 않았다, \(F(1, 92) = 0.91\), \(p = .343\). 보정하는 공변량에 따라 결론이 달라지므로, 이 표본으로는 치료 효과의 크기를 좁히지 못했다고 해석한다. 주 분석의 잔차검정에서 정규성 검정은 유의하지 않았으나(\(W = .98\), \(p = .064\)), 등분산성은 경계에서 깨졌고, \(\chi^2(3) = 8.06\), \(p = .045\), 잔차 대 적합값 그림에서도 적합값이 큰 쪽의 폭이 넓었다(표 7-3). 이분산에 강한 표준오차(HC3)로 다시 검정해도 집단 효과는 유의하지 않아 결론이 같았다, \(b = -2.98\), \(SE = 1.86\), \(p = .113\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-1</em><br>2개월 BDI를 설명하는 세 모형의 유의성 (\(n = 97\))</caption><thead><tr><th>모형</th><th class="n">\(F\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">잔차 표준오차</th></tr></thead><tbody><tr><td>평균 비교 (집단)</td><td class="n">4.88</td><td class="n">1, 95</td><td class="n">.030</td><td class="n">.05</td><td class="n">.04</td><td class="n">10.57</td></tr><tr><td>ANCOVA 1 (치료 전 BDI + 집단)</td><td class="n">32.78</td><td class="n">2, 94</td><td class="n">&lt; .001</td><td class="n">.41</td><td class="n">.40</td><td class="n">8.37</td></tr><tr><td>ANCOVA 2 (치료 전 BDI + 항우울제 + 집단)</td><td class="n">23.18</td><td class="n">3, 93</td><td class="n">&lt; .001</td><td class="n">.43</td><td class="n">.41</td><td class="n">8.29</td></tr></tbody></table></div><p class="more">주. 잔차 표준오차의 단위는 BDI 점수.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-2</em><br>공변량에 따른 집단 효과 (BtheB − TAU)</caption><thead><tr><th>분석</th><th class="n">공변량</th><th class="n">\(b\) [95% CI]</th><th class="n">검정</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>평균 비교</td><td class="n">없음</td><td class="n">−4.76 [−9.03, −0.48]</td><td class="n">\(t(95) = -2.21\)</td><td class="n">.030</td></tr><tr><td>ANCOVA 1</td><td class="n">치료 전 BDI</td><td class="n">−3.95 [−7.34, −0.57]</td><td class="n">\(F(1, 94) = 5.37\)</td><td class="n">.023</td></tr><tr><td>ANCOVA 2</td><td class="n">치료 전 BDI, 항우울제</td><td class="n">−2.98 [−6.54, 0.57]</td><td class="n">\(F(1, 93) = 2.78\)</td><td class="n">.099</td></tr></tbody></table></div><p class="more">주. ANCOVA 2의 보정 평균은 TAU 18.31, BtheB 15.33(치료 전 BDI는 전체 평균, 항우울제 복용은 두 수준을 고르게 평균). 기울기 동질성 \(F(1, 92) = 0.91\), \(p = .343\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 7-3</em><br>주 분석의 잔차검정과 기울기 동질성 (\(n = 97\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">가운데는 평평하나 점이 적은 오른쪽 끝에서 휨</td><td class="n">대체로 만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(3) = 8.06\), \(p = .045\)</td><td class="n">의심</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .98\), \(p = .064\); |표준화 잔차| &gt; 3: 2명(2.1%)</td><td class="n">뚜렷한 위반 없음</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.14</td><td class="n">없음</td></tr><tr><td>기울기 동질성</td><td class="n">치료 전 BDI × 집단</td><td class="n">\(F(1, 92) = 0.91\), \(p = .343\)</td><td class="n">뚜렷한 위반 없음</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 2.1%는 2 / 97로 계산하였다. 사람마다 한 행이고 무작위배정한 자료라 독립성은 설계로 판단하였다. HC3 표준오차 1.86(원래 1.79), \(t = -1.60\), \(p = .113\).</p></div>
+      <tbody><tr><td><code>ANCOVA2 F 23.18490</code>, <code>df1 3</code>, <code>df2 93</code>, <code>p 2.718266e-11</code> (reg08_models)</td><td>모형 전체 \(F(3, 93) = 23.18\), \(p &lt; .001\). 공변량과 집단을 합친 모형이 유의하다는 뜻이지, 집단 효과가 유의하다는 뜻이 아니다.</td></tr><tr><td><code>r.squared 0.4278849</code>, <code>adj.r.squared 0.4094295</code></td><td>\(R^2 = .43\), 수정 \(R^2 = .41\). 설명변수가 셋이고 표본이 97명이라 두 값의 차이가 02절보다 크다.</td></tr><tr><td><code>ANCOVA2 estimate -2.982594</code></td><td>BtheB가 2.98점 낮다. 더미가 BtheB = 1이라 계수는 BtheB − TAU다.</td></tr><tr><td><code>conf.low -6.535703</code>, <code>conf.high 0.5705144</code></td><td>95% CI [−6.54, 0.57]. 0을 포함한다.</td></tr><tr><td><code>F 2.778710</code>, <code>df1 1</code>, <code>df2 93</code>, <code>p_F 0.09888953</code> (reg08_group)</td><td>집단 효과 \(F(1, 93) = 2.78\), \(p = .099\). 위의 모형 전체 \(F\)와 다른 검정이다. 계수의 \(t\)를 제곱한 값과 같아 둘 중 하나만 쓴다.</td></tr><tr><td><code>TAU 18.31377</code>, <code>BtheB 15.33117</code> (ANCOVA2)</td><td>보정 평균 18.31점, 15.33점</td></tr><tr><td>기울기 동질성 <code>statistic 0.9070503</code>, <code>df 1</code>, <code>df.residual 92</code>, <code>p.value 0.3433938</code></td><td>\(F(1, 92) = 0.91\), \(p = .343\). 둘째 자유도는 교호작용을 더한 모형의 잔차 자유도(92)다.</td></tr><tr><td><code>drug_yes 0.2666667</code>, <code>0.5769231</code></td><td>항우울제 복용 27%, 58%</td></tr></tbody></table></div>
+    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg08_report.md</p><p>치료 전 BDI와 항우울제 복용은 치료 전에 정해지고 2개월 BDI와 관련될 수 있는 변수라, 둘을 공변량으로 한 공분산분석을 주 분석으로 하였다(\(n = 97\)). 무작위배정 뒤에도 항우울제 복용 비율은 BtheB 집단(58%)이 TAU 집단(27%)보다 높았다. 이 모형은 유의하였고, \(F(3, 93) = 23.18\), \(p &lt; .001\), \(R^2 = .43\), 수정 \(R^2 = .41\), 2개월 BDI 분산의 43%를 설명하였다(표 8-1). 그러나 모형 전체가 유의하다는 것이 집단 효과가 유의하다는 뜻은 아니다. 공변량을 맞춘 2개월 BDI의 보정 평균은 TAU 18.31점, BtheB 15.33점으로 BtheB가 2.98점 낮았으나 유의하지 않았다, \(b = -2.98\), 95% CI [−6.54, 0.57], \(F(1, 93) = 2.78\), \(p = .099\). 치료 전 BDI만 공변량으로 하면 차이가 3.95점으로 유의하였다, 95% CI [−7.34, −0.57], \(F(1, 94) = 5.37\), \(p = .023\). 복용 여부를 더 보정하면 집단 차이의 추정치가 −3.95점에서 −2.98점으로 달라진다(표 8-2). 주 분석 모형에서 치료 전 BDI와 2개월 BDI의 기울기가 집단에 따라 달라진다는 증거는 뚜렷하지 않았다, \(F(1, 92) = 0.91\), \(p = .343\). 보정하는 공변량에 따라 결론이 달라지므로, 이 표본으로는 치료 효과의 크기를 좁히지 못했다고 해석한다. 주 분석의 잔차검정에서 정규성 검정은 유의하지 않았으나(\(W = .98\), \(p = .064\)), 등분산성은 경계에서 깨졌고, \(\chi^2(3) = 8.06\), \(p = .045\), 잔차 대 적합값 그림에서도 적합값이 큰 쪽의 폭이 넓었다(표 8-3). 이분산에 강한 표준오차(HC3)로 다시 검정해도 집단 효과는 유의하지 않아 결론이 같았다, \(b = -2.98\), \(SE = 1.86\), \(p = .113\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 8-1</em><br>2개월 BDI를 설명하는 세 모형의 유의성 (\(n = 97\))</caption><thead><tr><th>모형</th><th class="n">\(F\)</th><th class="n">\(df\)</th><th class="n">\(p\)</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">잔차 표준오차</th></tr></thead><tbody><tr><td>평균 비교 (집단)</td><td class="n">4.88</td><td class="n">1, 95</td><td class="n">.030</td><td class="n">.05</td><td class="n">.04</td><td class="n">10.57</td></tr><tr><td>ANCOVA 1 (치료 전 BDI + 집단)</td><td class="n">32.78</td><td class="n">2, 94</td><td class="n">&lt; .001</td><td class="n">.41</td><td class="n">.40</td><td class="n">8.37</td></tr><tr><td>ANCOVA 2 (치료 전 BDI + 항우울제 + 집단)</td><td class="n">23.18</td><td class="n">3, 93</td><td class="n">&lt; .001</td><td class="n">.43</td><td class="n">.41</td><td class="n">8.29</td></tr></tbody></table></div><p class="more">주. 잔차 표준오차의 단위는 BDI 점수.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 8-2</em><br>공변량에 따른 집단 효과 (BtheB − TAU)</caption><thead><tr><th>분석</th><th class="n">공변량</th><th class="n">\(b\) [95% CI]</th><th class="n">검정</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>평균 비교</td><td class="n">없음</td><td class="n">−4.76 [−9.03, −0.48]</td><td class="n">\(t(95) = -2.21\)</td><td class="n">.030</td></tr><tr><td>ANCOVA 1</td><td class="n">치료 전 BDI</td><td class="n">−3.95 [−7.34, −0.57]</td><td class="n">\(F(1, 94) = 5.37\)</td><td class="n">.023</td></tr><tr><td>ANCOVA 2</td><td class="n">치료 전 BDI, 항우울제</td><td class="n">−2.98 [−6.54, 0.57]</td><td class="n">\(F(1, 93) = 2.78\)</td><td class="n">.099</td></tr></tbody></table></div><p class="more">주. ANCOVA 2의 보정 평균은 TAU 18.31, BtheB 15.33(치료 전 BDI는 전체 평균, 항우울제 복용은 두 수준을 고르게 평균). 기울기 동질성 \(F(1, 92) = 0.91\), \(p = .343\).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 8-3</em><br>주 분석의 잔차검정과 기울기 동질성 (\(n = 97\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">가운데는 평평하나 점이 적은 오른쪽 끝에서 휨</td><td class="n">대체로 만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(3) = 8.06\), \(p = .045\)</td><td class="n">의심</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .98\), \(p = .064\); |표준화 잔차| &gt; 3: 2명(2.1%)</td><td class="n">뚜렷한 위반 없음</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.14</td><td class="n">없음</td></tr><tr><td>기울기 동질성</td><td class="n">치료 전 BDI × 집단</td><td class="n">\(F(1, 92) = 0.91\), \(p = .343\)</td><td class="n">뚜렷한 위반 없음</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 2.1%는 2 / 97로 계산하였다. 사람마다 한 행이고 무작위배정한 자료라 독립성은 설계로 판단하였다. HC3 표준오차 1.86(원래 1.79), \(t = -1.60\), \(p = .113\).</p></div>
     <p class="note">같은 자료를 사전 동질성 표에서 출발해 보고하는 방법은 <a href="categorical-test-with-r.html#homogeneity">범주형 자료의 가설검정 05절</a>에 있다. 무작위배정 시험에서 그 표가 공변량을 고르는 근거가 되지 않는다는 주의도 함께 있다.</p>
   </div>
 </section>
 
-<!-- ======================= 08 ======================= -->
+<!-- ======================= 09 ======================= -->
 <section class="panel" id="hierarchical">
-  <div class="sec-head"><span class="sec-num">08</span><h2>위계적 회귀분석 - 변수를 블록으로 차례로 넣는다</h2></div>
+  <div class="sec-head"><span class="sec-num">09</span><h2>위계적 회귀분석 - 변수를 블록으로 차례로 넣는다</h2></div>
   <div class="stack">
     <p>위계적 회귀분석(hierarchical regression)은 설명변수를 몇 개의 <strong>블록</strong>으로 묶고, 연구자가 정한 순서대로 하나씩 더하며 모형을 여러 번 적합하는 방법이다. 묻는 것은 하나다. <strong>앞 블록을 통제한 뒤에도 이 블록이 설명력을 더하는가.</strong> 답은 \(R^2\)의 증가량 \(\Delta R^2\)와 그 \(F\) 검정으로 한다.</p>
     <div class="readout math">\[ F_{\text{변화}} = \frac{(R^2_{\text{큰 모형}} - R^2_{\text{작은 모형}})\,/\,q}{(1 - R^2_{\text{큰 모형}})\,/\,(n - k - 1)} \]</div>
@@ -1316,20 +1596,20 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
   <div class="stack">
     <p>성별을 먼저 넣으면 \(R^2 = .510\)이다. 부모 키 블록이 \(\Delta R^2 = .130\)을 더하고(\(F(2, 894) = 160.7\), \(p &lt; .001\)), 자녀 수는 \(\Delta R^2 = .001\)로 거의 보태지 못한다(\(F(1, 893) = 2.60\), \(p = .107\)). <strong>성별과 부모 키를 알면 형제가 몇인지는 키를 설명하는 데 더 쓸모가 없다.</strong></p>
     <p>순서를 바꿔 부모 키를 먼저 넣으면 부모 키의 몫은 .109, 그다음 성별의 몫은 .531이 된다. 마지막 \(R^2\)(.640)는 순서와 상관없이 같지만, <strong>각 블록에 돌아가는 몫은 넣는 순서에 따라 달라진다</strong>. 이 자료는 성별과 부모 키가 거의 무관해서(상관 −0.03) 차이가 작은 편이다. 서로 상관이 높은 블록이라면 겹치는 몫을 먼저 들어간 블록이 모두 가져가므로 차이가 훨씬 커진다. 그래서 순서는 자료를 보고 정하지 않고, <strong>연구 질문과 이론으로 미리 정한다</strong>. 통제해야 할 변수(인구학적 특성, 사전 점수)를 앞에, 관심 있는 변수를 뒤에 두는 것이 흔한 설계다.</p>
-    <div class="callout"><p><strong>07절의 공분산분석이 바로 이 설계다.</strong> 1블록에 공변량(치료 전 BDI, 항우울제 복용), 2블록에 집단을 넣으면 2블록의 \(\Delta R^2 = .017\), \(F_{\text{변화}}(1, 93) = 2.78\), \(p = .099\)가 ANCOVA 2의 집단 검정과 같다. 분산분석, \(t\) 검정, 공분산분석, 위계적 회귀는 서로 다른 도구처럼 배우지만 모두 <strong>"어떤 변수를 넣은 모형과 뺀 모형을 비교한다"</strong>는 같은 일을 한다.</p></div>
-    <div class="callout caution"><p><strong>단계적 선택(stepwise)과는 다르다.</strong> 단계적 선택은 \(p\)값이나 정보기준을 보고 컴퓨터가 변수를 넣고 뺄 순서를 정한다. 위계적 회귀는 사람이 미리 정한 순서를 따른다. 자료가 순서를 정하면 우연히 잘 맞은 변수가 뽑히기 쉽고, 그 \(p\)값은 액면대로 믿기 어렵다.</p></div>
+    <div class="callout"><p><strong>08절의 공분산분석이 바로 이 설계다.</strong> 1블록에 공변량(치료 전 BDI, 항우울제 복용), 2블록에 집단을 넣으면 2블록의 \(\Delta R^2 = .017\), \(F_{\text{변화}}(1, 93) = 2.78\), \(p = .099\)가 ANCOVA 2의 집단 검정과 같다. 분산분석, \(t\) 검정, 공분산분석, 위계적 회귀는 서로 다른 도구처럼 배우지만 모두 <strong>"어떤 변수를 넣은 모형과 뺀 모형을 비교한다"</strong>는 같은 일을 한다.</p></div>
+    <div class="callout caution"><p><strong>단계적 선택(stepwise)과는 다르다.</strong> 단계적 선택은 \(p\)값이나 정보기준을 보고 컴퓨터가 변수를 넣고 뺄 순서를 정한다. 위계적 회귀는 사람이 미리 정한 순서를 따른다. 자료가 순서를 정하면 우연히 잘 맞은 변수가 뽑히기 쉽고, 그 \(p\)값은 액면대로 믿기 어렵다. 단계적 선택이 실제로 어떻게 움직이고 방법마다 답이 어떻게 달라지는지는 <a href="#selection">06절</a>에서 보았다.</p></div>
   </div>
 
-  <div class="practice" id="p08">
+  <div class="practice" id="p09">
     <h3>프롬프트로 따라 하기 · 위계적 회귀</h3>
-    <p class="note">01절에서 정리한 자료를 그대로 쓰므로 데이터 처리 단계를 따로 두지 않았다. 필요한 자료 고르기와 기술통계는 분석 프롬프트 첫머리에 함께 적었다. 분석 → 검증 → 부가 → 보고서 작성의 순서로 프롬프트를 차례로 준다. 부가는 필요한 항목만 골라 붙인다. 작업 폴더와 보고서 규칙은 <a href="#setup">00 실습 준비</a>, 만들어진 R 코드와 전체 출력은 <a href="#code-08" class="code-link">부록 08</a>에 있다.</p>
+    <p class="note">01절에서 정리한 자료를 그대로 쓰므로 데이터 처리 단계를 따로 두지 않았다. 필요한 자료 고르기와 기술통계는 분석 프롬프트 첫머리에 함께 적었다. 분석 → 검증 → 부가 → 보고서 작성의 순서로 프롬프트를 차례로 준다. 부가는 필요한 항목만 골라 붙인다. 작업 폴더와 보고서 규칙은 <a href="#setup">00 실습 준비</a>, 만들어진 R 코드와 전체 출력은 <a href="#code-09" class="code-link">부록 09</a>에 있다.</p>
     <h4><span class="pstep">① 분석</span>모형의 유의성을 먼저 검정하고, 이어서 계수의 유의성을 검정한다</h4>
-    <div class="cb prompt"><span class="lang">분석 프롬프트 · 위계적 회귀</span><pre>dataset/working/galton_cm.rds 의 딸과 아들 898명으로 위계적 회귀분석을 하는 R 스크립트 scripts/reg08_hierarchical.R 을 써서 실행해 줘. 1블록은 성별, 2블록은 아버지 키와 어머니 키, 3블록은 그 집의 자녀 수(Kids)다.
+    <div class="cb prompt"><span class="lang">분석 프롬프트 · 위계적 회귀</span><pre>dataset/working/galton_cm.rds 의 딸과 아들 898명으로 위계적 회귀분석을 하는 R 스크립트 scripts/reg09_hierarchical.R 을 써서 실행해 줘. 1블록은 성별, 2블록은 아버지 키와 어머니 키, 3블록은 그 집의 자녀 수(Kids)다.
 
-1. 설명변수(아들이면 1인 변수, 아버지 키, 어머니 키, 자녀 수)끼리의 상관행렬을 output/reg08_predcor.csv 로 저장해 줘. 블록 사이의 상관이 크면 넣는 순서가 결과를 크게 바꾼다.
-2. 블록마다 앞 블록의 변수를 모두 포함한 모형을 적합한다. 먼저 단계마다 모형의 유의성을 검정한다. 모형 전체의 F 검정(F, 두 자유도, p)과 결정계수, 수정 결정계수를 구하고, 그다음 열에 결정계수의 증가량과 바로 앞 단계와 비교한 F 검정(F, 두 자유도, p)을 붙여 한 표로 output/reg08_steps.csv 에 저장해 줘.
-3. 이어서 마지막 단계 모형에서 각 계수의 유의성을 검정한다. 계수마다 추정값, 표준오차, t, p, 95% 신뢰구간을 표로 만들어 output/reg08_coef.csv 로 저장해 줘.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg08_hierarchical.R</span><pre># A tibble: 4 × 5
+1. 설명변수(아들이면 1인 변수, 아버지 키, 어머니 키, 자녀 수)끼리의 상관행렬을 output/reg09_predcor.csv 로 저장해 줘. 블록 사이의 상관이 크면 넣는 순서가 결과를 크게 바꾼다.
+2. 블록마다 앞 블록의 변수를 모두 포함한 모형을 적합한다. 먼저 단계마다 모형의 유의성을 검정한다. 모형 전체의 F 검정(F, 두 자유도, p)과 결정계수, 수정 결정계수를 구하고, 그다음 열에 결정계수의 증가량과 바로 앞 단계와 비교한 F 검정(F, 두 자유도, p)을 붙여 한 표로 output/reg09_steps.csv 에 저장해 줘.
+3. 이어서 마지막 단계 모형에서 각 계수의 유의성을 검정한다. 계수마다 추정값, 표준오차, t, p, 95% 신뢰구간을 표로 만들어 output/reg09_coef.csv 로 저장해 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg09_hierarchical.R</span><pre># A tibble: 4 × 5
   변수           son      father      mother        Kids
   &lt;chr&gt;        &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
 1 son     1          -0.02714839 -0.03561748 -0.06325680
@@ -1352,13 +1632,13 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 5 Kids        -0.1112986 0.06903524 -1.612200 1.072717e-  1 -0.2467889  0.02419159</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>설명변수끼리의 상관이 모두 작은가(절댓값이 가장 큰 것이 아버지 키–자녀 수 −.16)?</li><li>세 단계의 모형 전체 F가 933.18, 529.03, 398.13으로 모두 유의한가?</li><li>결정계수가 .51, .64, .64로 늘고 2단계의 F 변화가 160.66, 3단계가 2.60인가?</li><li>마지막 모형에서 자녀 수의 계수가 −0.11(p = .107)인가? 모형이 유의해도 모든 계수가 유의한 것은 아니다.</li></ul>
     <h4><span class="pstep chk">② 검증</span>잔차검정으로 모형의 가정을 점검한다</h4>
-    <div class="cb prompt"><span class="lang">검증 프롬프트 · 마지막 단계 모형의 잔차검정</span><pre>dataset/working/galton_cm.rds 로 성별, 아버지 키, 어머니 키, 자녀 수를 모두 넣은 마지막 단계 모형을 다시 적합하고, 그 잔차로 회귀의 가정을 점검하는 R 스크립트 scripts/reg08_check.R 을 써서 실행해 줘.
+    <div class="cb prompt"><span class="lang">검증 프롬프트 · 마지막 단계 모형의 잔차검정</span><pre>dataset/working/galton_cm.rds 로 성별, 아버지 키, 어머니 키, 자녀 수를 모두 넣은 마지막 단계 모형을 다시 적합하고, 그 잔차로 회귀의 가정을 점검하는 R 스크립트 scripts/reg09_check.R 을 써서 실행해 줘.
 
 1. 자녀마다 적합값, 잔차, 표준화 잔차, 지렛값, Cook의 거리를 구해 둔다.
-2. 가로축이 적합값, 세로축이 잔차인 그림에 0 기준선과 잔차의 경향을 보여 주는 매끄러운 곡선을 겹쳐 output/reg08_resid_fitted.png 로, 표준화 잔차의 정규 Q-Q 그림을 기준선과 함께 output/reg08_qq.png 로 저장해 줘.
-3. 정규성(Shapiro-Wilk 검정), 등분산성(Breusch-Pagan 검정, 추가 패키지 없이), 독립성(자녀가 둘 이상인 가족만으로 잔차가 가족에 따라 다른지 보는 일원분산분석) 세 검정의 통계량, 자유도, p를 한 표로 만들어 output/reg08_checks.csv 로 저장해 줘.
-4. 표준화 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값, 지렛값 최댓값을 output/reg08_extremes.csv 로 저장해 줘.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg08_check.R</span><pre># A tibble: 3 × 4
+2. 가로축이 적합값, 세로축이 잔차인 그림에 0 기준선과 잔차의 경향을 보여 주는 매끄러운 곡선을 겹쳐 output/reg09_resid_fitted.png 로, 표준화 잔차의 정규 Q-Q 그림을 기준선과 함께 output/reg09_qq.png 로 저장해 줘.
+3. 정규성(Shapiro-Wilk 검정), 등분산성(Breusch-Pagan 검정, 추가 패키지 없이), 독립성(자녀가 둘 이상인 가족만으로 잔차가 가족에 따라 다른지 보는 일원분산분석) 세 검정의 통계량, 자유도, p를 한 표로 만들어 output/reg09_checks.csv 로 저장해 줘.
+4. 표준화 잔차의 절댓값이 2를 넘는 수와 3을 넘는 수, Cook의 거리 최댓값, 지렛값 최댓값을 output/reg09_extremes.csv 로 저장해 줘.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg09_check.R</span><pre># A tibble: 3 × 4
   점검                             통계량 자유도              p
   &lt;chr&gt;                             &lt;dbl&gt; &lt;chr&gt;           &lt;dbl&gt;
 1 정규성: Shapiro–Wilk          0.9956210 —        1.181431e- 2
@@ -1370,10 +1650,10 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 1   898     37      3 0.01601726 0.02010485</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>경향선이 0 근처에서 평평하고, 등분산성 검정이 p = .119인가?</li><li>형제자매의 잔차가 닮아 독립성이 깨져 있는가(F(164, 701) = 2.12, p &lt; .001)? 자녀 수는 가족마다 같은 값이라 이 위반의 영향을 특히 받는다.</li></ul>
     <h4><span class="pstep opt">③ 부가</span>분석할 때 고려할 것을 더한다</h4>
-    <div class="cb prompt"><span class="lang">부가 프롬프트 · 위계적 회귀</span><pre>scripts/reg08_extra.R 을 새로 써서 실행해 줘. 자료는 dataset/working/galton_cm.rds 의 898명이다.
+    <div class="cb prompt"><span class="lang">부가 프롬프트 · 위계적 회귀</span><pre>scripts/reg09_extra.R 을 새로 써서 실행해 줘. 자료는 dataset/working/galton_cm.rds 의 898명이다.
 
-- 블록의 순서: 자녀 수, 부모 키, 성별의 순서로 뒤집어 넣고 단계마다 결정계수, 결정계수의 증가량, 바로 앞 단계와 비교한 F 검정(F, 두 자유도, p)을 output/reg08_reversed.csv 로 저장해 줘. 원래 순서와 몫이 어떻게 달라지는지 견준다.</pre></div>
-    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg08_extra.R</span><pre># A tibble: 3 × 8
+- 블록의 순서: 자녀 수, 부모 키, 성별의 순서로 뒤집어 넣고 단계마다 결정계수, 결정계수의 증가량, 바로 앞 단계와 비교한 F 검정(F, 두 자유도, p)을 output/reg09_reversed.csv 로 저장해 줘. 원래 순서와 몫이 어떻게 달라지는지 견준다.</pre></div>
+    <div class="cb screen"><span class="lang">결과 화면 · Rscript scripts/reg09_extra.R</span><pre># A tibble: 3 × 8
    단계 블록            r2   delta_r2   F_change   df1   df2      p_change
   &lt;int&gt; &lt;chr&gt;        &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;         &lt;dbl&gt;
 1     1 자녀 수 0.01610618 0.01610618   14.66737     1   896 1.371780e-  4
@@ -1381,27 +1661,27 @@ $ Kids   &lt;dbl&gt; 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6,
 3     3 성별    0.6407210  0.5250345  1304.991       1   893 7.583858e-177</pre></div>
     <p class="ck-title">확인할 것</p><ul class="ck"><li>순서를 뒤집으면 부모 키의 몫이 .13에서 .10으로, 자녀 수의 몫이 .001에서 .016으로 바뀌는가? 마지막 결정계수는 .64로 같아야 한다.</li><li>자녀 수가 먼저 들어가면 유의하고(p &lt; .001) 마지막에 들어가면 유의하지 않은(p = .107) 까닭을 설명할 수 있는가?</li></ul>
     <h4><span class="pstep">④ 보고서 작성</span>결과 화면의 숫자를 보고서의 문장과 표로 옮긴다</h4>
-    <div class="cb prompt"><span class="lang">프롬프트 · 위계적 회귀 보고서</span><pre>output/reg08_predcor.csv, output/reg08_steps.csv, output/reg08_coef.csv, 검증의 output/reg08_checks.csv, output/reg08_extremes.csv 와 그림 output/reg08_resid_fitted.png, output/reg08_qq.png 를 보고(부가의 output/reg08_reversed.csv 가 있으면 함께 보고) output/reg08_report.md 에 위계적 회귀의 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
+    <div class="cb prompt"><span class="lang">프롬프트 · 위계적 회귀 보고서</span><pre>output/reg09_predcor.csv, output/reg09_steps.csv, output/reg09_coef.csv, 검증의 output/reg09_checks.csv, output/reg09_extremes.csv 와 그림 output/reg09_resid_fitted.png, output/reg09_qq.png 를 보고(부가의 output/reg09_reversed.csv 가 있으면 함께 보고) output/reg09_report.md 에 위계적 회귀의 결과 보고를 써 줘. AGENTS.md 의 보고서 규칙을 따른다.
 
 1. 블록의 순서와 그렇게 정한 까닭(먼저 통제할 것, 뒤에 더해 보고 싶은 것)을 먼저 쓴다.
 2. 결과 문단: 단계마다 모형 전체의 F 검정과 그 유의성, 결정계수, 수정 결정계수를 쓰고, 이어서 결정계수의 증가와 그 F 검정을 쓴다. 모형 전체의 검정과 증가량의 검정을 구별한다.
-3. 표 8-1 모형의 유의성과 설명력의 변화: 단계를 행으로, 결정계수, 수정 결정계수, 결정계수의 증가량, F 변화와 자유도, 그 p, 모형 전체의 F와 자유도, 그 p를 열로 둔다.
-4. 표 8-2 회귀계수: 마지막 단계 모형의 b, SE, 95% CI, t, p.
+3. 표 9-1 모형의 유의성과 설명력의 변화: 단계를 행으로, 결정계수, 수정 결정계수, 결정계수의 증가량, F 변화와 자유도, 그 p, 모형 전체의 F와 자유도, 그 p를 열로 둔다.
+4. 표 9-2 회귀계수: 마지막 단계 모형의 b, SE, 95% CI, t, p.
 5. 설명변수끼리의 상관을 들어, 블록의 순서를 바꾸면 몫이 달라질 수 있는지 한 문장으로 쓴다. 순서를 뒤집은 결과가 있으면 그 숫자로 쓴다.
-6. 검증 문단과 표 8-3 잔차검정: 선형성(그림), 등분산성, 정규성, 영향점, 독립성을 행으로, 점검 방법, 결과, 판단을 열로 둔다. 깨진 가정이 있으면 결과에 주는 영향을 한 문장으로 쓴다.</pre></div>
+6. 검증 문단과 표 9-3 잔차검정: 선형성(그림), 등분산성, 정규성, 영향점, 독립성을 행으로, 점검 방법, 결과, 판단을 열로 둔다. 깨진 가정이 있으면 결과에 주는 영향을 한 문장으로 쓴다.</pre></div>
     <div class="tablewrap"><table class="reg map"><caption>결과 화면에서 보고서로</caption>
       <thead><tr><th>결과 화면에서 읽은 값</th><th>보고서에 쓰는 꼴</th></tr></thead>
       <tbody><tr><td><code>단계 1 r2 0.5101643</code>, <code>model_F 933.1846</code></td><td>\(R^2 = .51\), \(F(1, 896) = 933.18\). 첫 단계는 비교할 앞 단계가 없어 F 변화가 비어 있고(<code>NA</code>), 모형 전체의 \(F\)가 곧 첫 블록의 검정이다.</td></tr><tr><td><code>model_F 529.0317</code>, <code>model_df1 3</code>, <code>model_df2 894</code>, <code>model_p 1.328888e-197</code></td><td>2단계 모형 전체 \(F(3, 894) = 529.03\), \(p &lt; .001\). "모형이 유의한가"와 "더한 블록이 유의하게 보탰나"는 다른 검정이다.</td></tr><tr><td><code>단계 2 delta_r2 0.1295110</code></td><td>\(\Delta R^2 = .13\)</td></tr><tr><td><code>F_change 160.6645</code>, <code>df1 2</code>, <code>df2 894</code>, <code>p_change 2.453024e-60</code></td><td>증가량의 검정 \(F(2, 894) = 160.66\), \(p &lt; .001\)</td></tr><tr><td><code>단계 3 delta_r2 0.001045727</code></td><td>\(\Delta R^2 = .001\). 둘째 자리에서 0이 되는 값은 셋째 자리까지 쓴다.</td></tr><tr><td><code>F_change 2.599190</code>, <code>df1 1</code>, <code>df2 893</code>, <code>p_change 1.072717e- 1</code></td><td>\(F(1, 893) = 2.60\), \(p = .107\). 3단계 모형 전체는 \(F(4, 893) = 398.13\), \(p &lt; .001\)로 유의하지만, 앞 단계의 변수 덕분이다.</td></tr><tr><td><code>adj_r2 0.6384661</code> → <code>0.6391117</code></td><td>수정 \(R^2\)는 2단계 .638에서 3단계 .639로 거의 그대로다. 자녀 수를 더해 얻은 설명력이 변수 하나의 벌점과 비슷하다는 뜻이다.</td></tr><tr><td><code>Kids -0.1112986</code>, <code>conf.low -0.2467889</code>, <code>conf.high 0.02419159</code></td><td>\(b = -0.11\), 95% CI [−0.25, 0.02]</td></tr></tbody></table></div>
-    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg08_report.md</p><p>자녀 키를 설명하는 변수를 세 블록으로 나누어 위계적 회귀분석을 하였다(\(N = 898\)). 키의 가장 뚜렷한 차이인 성별을 1단계에, 성별을 통제한 뒤 보고자 한 부모의 키를 2단계에, 그 집의 자녀 수를 3단계에 넣었다. 1단계 모형은 유의하였고 성별은 자녀 키 분산의 51%를 설명하였다, \(F(1, 896) = 933.18\), \(p &lt; .001\), \(R^2 = .51\), 수정 \(R^2 = .51\). 부모의 키를 더한 2단계 모형도 유의하였고, \(F(3, 894) = 529.03\), \(p &lt; .001\), \(R^2 = .64\), 수정 \(R^2 = .64\), 성별을 통제한 뒤 부모의 키는 설명력을 유의하게 높였다, \(\Delta R^2 = .13\), \(F(2, 894) = 160.66\), \(p &lt; .001\). 자녀 수를 더한 3단계 모형은 전체로는 유의하였으나, \(F(4, 893) = 398.13\), \(p &lt; .001\), 설명력은 거의 늘지 않았고, \(\Delta R^2 = .001\), \(F(1, 893) = 2.60\), \(p = .107\), 수정 \(R^2\)도 .64로 그대로였다(표 8-1, 표 8-2). 성별과 부모 키를 알면 형제의 수는 자녀 키를 더 설명하지 못하였다. 블록의 순서를 뒤집으면 부모 키의 몫은 .13에서 .10으로, 자녀 수의 몫은 .001에서 .016으로 달라졌고, 자녀 수는 먼저 들어가면 유의하였다, \(F(1, 896) = 14.67\), \(p &lt; .001\). 자녀 수와 아버지 키의 상관(−.16)처럼 겹치는 몫이 있으면 순서가 결과를 바꾸므로, 순서는 연구 질문으로 미리 정했음을 밝힌다. 3단계 모형의 잔차검정에서 등분산성은 만족하였고, \(\chi^2(4) = 7.34\), \(p = .119\), 정규성 검정은 유의하였으나(\(W = .996\), \(p = .012\)) 벗어난 점은 몇 개였다. 형제자매의 잔차가 닮아 독립성은 깨졌으므로, \(F(164, 701) = 2.12\), \(p &lt; .001\), 특히 가족마다 같은 값인 자녀 수의 검정은 조심해서 읽는다(표 8-3).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 8-1</em><br>단계별 모형의 유의성과 설명력의 변화 (\(N = 898\))</caption><thead><tr><th>단계</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">\(\Delta R^2\)</th><th class="n">\(F_{\text{변화}}\) (\(df\))</th><th class="n">\(p\)</th><th class="n">모형 \(F\) (\(df\))</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>1. 성별</td><td class="n">.51</td><td class="n">.51</td><td class="n">.51</td><td class="n">—</td><td class="n">—</td><td class="n">933.18 (1, 896)</td><td class="n">&lt; .001</td></tr><tr><td>2. + 부모 키</td><td class="n">.64</td><td class="n">.64</td><td class="n">.13</td><td class="n">160.66 (2, 894)</td><td class="n">&lt; .001</td><td class="n">529.03 (3, 894)</td><td class="n">&lt; .001</td></tr><tr><td>3. + 자녀 수</td><td class="n">.64</td><td class="n">.64</td><td class="n">.001</td><td class="n">2.60 (1, 893)</td><td class="n">.107</td><td class="n">398.13 (4, 893)</td><td class="n">&lt; .001</td></tr></tbody></table></div><p class="more">주. \(F_{\text{변화}}\)는 바로 앞 단계와 비교한 \(R^2\) 증가의 검정이다. 1단계는 비교할 앞 단계가 없어 모형 \(F\)가 곧 그 블록의 검정이다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 8-2</em><br>3단계 모형의 회귀계수</caption><thead><tr><th>변수</th><th class="n">\(b\)</th><th class="n">\(SE\)</th><th class="n">95% CI</th><th class="n">\(t\)</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>절편</td><td class="n">41.12</td><td class="n">7.10</td><td class="n">[27.19, 55.04]</td><td class="n">5.79</td><td class="n">&lt; .001</td></tr><tr><td>성별 (아들 = 1)</td><td class="n">13.23</td><td class="n">0.37</td><td class="n">[12.51, 13.95]</td><td class="n">36.12</td><td class="n">&lt; .001</td></tr><tr><td>아버지 키</td><td class="n">0.40</td><td class="n">0.03</td><td class="n">[0.34, 0.46]</td><td class="n">13.47</td><td class="n">&lt; .001</td></tr><tr><td>어머니 키</td><td class="n">0.32</td><td class="n">0.03</td><td class="n">[0.26, 0.38]</td><td class="n">10.27</td><td class="n">&lt; .001</td></tr><tr><td>자녀 수</td><td class="n">−0.11</td><td class="n">0.07</td><td class="n">[−0.25, 0.02]</td><td class="n">−1.61</td><td class="n">.107</td></tr></tbody></table></div><p class="more">주. \(t\)의 자유도는 893이다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 8-3</em><br>3단계 모형의 잔차검정 (\(N = 898\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">경향선이 0 근처에서 평평함</td><td class="n">만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(4) = 7.34\), \(p = .119\)</td><td class="n">만족</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .996\), \(p = .012\); |표준화 잔차| &gt; 3: 3명(0.3%)</td><td class="n">대체로 만족</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.02</td><td class="n">없음</td></tr><tr><td>독립성</td><td class="n">가족별 잔차의 일원분산분석(자녀 2명 이상 165가족)</td><td class="n">\(F(164, 701) = 2.12\), \(p &lt; .001\)</td><td class="n">위반</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 0.3%는 3 / 898로, 165가족은 자유도 164 + 1로 계산하였다. 블록을 자녀 수, 부모 키, 성별의 순서로 넣었을 때 \(\Delta R^2\)는 .016, .10, .53이다.</p></div>
+    <div class="report-ex"><p class="rx-title">보고서 예시 · output/reg09_report.md</p><p>자녀 키를 설명하는 변수를 세 블록으로 나누어 위계적 회귀분석을 하였다(\(N = 898\)). 키의 가장 뚜렷한 차이인 성별을 1단계에, 성별을 통제한 뒤 보고자 한 부모의 키를 2단계에, 그 집의 자녀 수를 3단계에 넣었다. 1단계 모형은 유의하였고 성별은 자녀 키 분산의 51%를 설명하였다, \(F(1, 896) = 933.18\), \(p &lt; .001\), \(R^2 = .51\), 수정 \(R^2 = .51\). 부모의 키를 더한 2단계 모형도 유의하였고, \(F(3, 894) = 529.03\), \(p &lt; .001\), \(R^2 = .64\), 수정 \(R^2 = .64\), 성별을 통제한 뒤 부모의 키는 설명력을 유의하게 높였다, \(\Delta R^2 = .13\), \(F(2, 894) = 160.66\), \(p &lt; .001\). 자녀 수를 더한 3단계 모형은 전체로는 유의하였으나, \(F(4, 893) = 398.13\), \(p &lt; .001\), 설명력은 거의 늘지 않았고, \(\Delta R^2 = .001\), \(F(1, 893) = 2.60\), \(p = .107\), 수정 \(R^2\)도 .64로 그대로였다(표 9-1, 표 9-2). 성별과 부모 키를 알면 형제의 수는 자녀 키를 더 설명하지 못하였다. 블록의 순서를 뒤집으면 부모 키의 몫은 .13에서 .10으로, 자녀 수의 몫은 .001에서 .016으로 달라졌고, 자녀 수는 먼저 들어가면 유의하였다, \(F(1, 896) = 14.67\), \(p &lt; .001\). 자녀 수와 아버지 키의 상관(−.16)처럼 겹치는 몫이 있으면 순서가 결과를 바꾸므로, 순서는 연구 질문으로 미리 정했음을 밝힌다. 3단계 모형의 잔차검정에서 등분산성은 만족하였고, \(\chi^2(4) = 7.34\), \(p = .119\), 정규성 검정은 유의하였으나(\(W = .996\), \(p = .012\)) 벗어난 점은 몇 개였다. 형제자매의 잔차가 닮아 독립성은 깨졌으므로, \(F(164, 701) = 2.12\), \(p &lt; .001\), 특히 가족마다 같은 값인 자녀 수의 검정은 조심해서 읽는다(표 9-3).</p><div class="tablewrap"><table class="reg apa"><caption><em>표 9-1</em><br>단계별 모형의 유의성과 설명력의 변화 (\(N = 898\))</caption><thead><tr><th>단계</th><th class="n">\(R^2\)</th><th class="n">수정 \(R^2\)</th><th class="n">\(\Delta R^2\)</th><th class="n">\(F_{\text{변화}}\) (\(df\))</th><th class="n">\(p\)</th><th class="n">모형 \(F\) (\(df\))</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>1. 성별</td><td class="n">.51</td><td class="n">.51</td><td class="n">.51</td><td class="n">—</td><td class="n">—</td><td class="n">933.18 (1, 896)</td><td class="n">&lt; .001</td></tr><tr><td>2. + 부모 키</td><td class="n">.64</td><td class="n">.64</td><td class="n">.13</td><td class="n">160.66 (2, 894)</td><td class="n">&lt; .001</td><td class="n">529.03 (3, 894)</td><td class="n">&lt; .001</td></tr><tr><td>3. + 자녀 수</td><td class="n">.64</td><td class="n">.64</td><td class="n">.001</td><td class="n">2.60 (1, 893)</td><td class="n">.107</td><td class="n">398.13 (4, 893)</td><td class="n">&lt; .001</td></tr></tbody></table></div><p class="more">주. \(F_{\text{변화}}\)는 바로 앞 단계와 비교한 \(R^2\) 증가의 검정이다. 1단계는 비교할 앞 단계가 없어 모형 \(F\)가 곧 그 블록의 검정이다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 9-2</em><br>3단계 모형의 회귀계수</caption><thead><tr><th>변수</th><th class="n">\(b\)</th><th class="n">\(SE\)</th><th class="n">95% CI</th><th class="n">\(t\)</th><th class="n">\(p\)</th></tr></thead><tbody><tr><td>절편</td><td class="n">41.12</td><td class="n">7.10</td><td class="n">[27.19, 55.04]</td><td class="n">5.79</td><td class="n">&lt; .001</td></tr><tr><td>성별 (아들 = 1)</td><td class="n">13.23</td><td class="n">0.37</td><td class="n">[12.51, 13.95]</td><td class="n">36.12</td><td class="n">&lt; .001</td></tr><tr><td>아버지 키</td><td class="n">0.40</td><td class="n">0.03</td><td class="n">[0.34, 0.46]</td><td class="n">13.47</td><td class="n">&lt; .001</td></tr><tr><td>어머니 키</td><td class="n">0.32</td><td class="n">0.03</td><td class="n">[0.26, 0.38]</td><td class="n">10.27</td><td class="n">&lt; .001</td></tr><tr><td>자녀 수</td><td class="n">−0.11</td><td class="n">0.07</td><td class="n">[−0.25, 0.02]</td><td class="n">−1.61</td><td class="n">.107</td></tr></tbody></table></div><p class="more">주. \(t\)의 자유도는 893이다.</p><div class="tablewrap"><table class="reg apa"><caption><em>표 9-3</em><br>3단계 모형의 잔차검정 (\(N = 898\))</caption><thead><tr><th>가정</th><th class="n">점검 방법</th><th class="n">결과</th><th class="n">판단</th></tr></thead><tbody><tr><td>선형성</td><td class="n">잔차 대 적합값 그림</td><td class="n">경향선이 0 근처에서 평평함</td><td class="n">만족</td></tr><tr><td>등분산성</td><td class="n">Breusch–Pagan 검정</td><td class="n">\(\chi^2(4) = 7.34\), \(p = .119\)</td><td class="n">만족</td></tr><tr><td>정규성</td><td class="n">Shapiro–Wilk 검정, Q-Q 그림</td><td class="n">\(W = .996\), \(p = .012\); |표준화 잔차| &gt; 3: 3명(0.3%)</td><td class="n">대체로 만족</td></tr><tr><td>영향점</td><td class="n">Cook의 거리</td><td class="n">최댓값 0.02</td><td class="n">없음</td></tr><tr><td>독립성</td><td class="n">가족별 잔차의 일원분산분석(자녀 2명 이상 165가족)</td><td class="n">\(F(164, 701) = 2.12\), \(p &lt; .001\)</td><td class="n">위반</td></tr></tbody></table></div><p class="more">주. 선형성은 그림으로 판단하였다. 0.3%는 3 / 898로, 165가족은 자유도 164 + 1로 계산하였다. 블록을 자녀 수, 부모 키, 성별의 순서로 넣었을 때 \(\Delta R^2\)는 .016, .10, .53이다.</p></div>
     <p class="note">위계적 회귀 보고의 중심은 마지막 모형의 계수가 아니라 단계마다의 \(\Delta R^2\)다. 계수표는 표의 아래쪽에 두고, 문장은 "무엇을 통제한 뒤 무엇이 얼마나 더 설명했나"로 쓴다.</p>
   </div>
 </section>
 
-<!-- ======================= 09 ======================= -->
+<!-- ======================= 10 ======================= -->
 <section class="panel" id="appendix">
-  <div class="sec-head"><span class="sec-num">09</span><h2>부록 · R 코드와 출력</h2></div>
+  <div class="sec-head"><span class="sec-num">10</span><h2>부록 · R 코드와 출력</h2></div>
   <div class="stack">
-    <p>00–08절의 프롬프트로 코딩 에이전트가 만들 법한 R 코드와, 그 코드를 <code>regression</code> 실습 폴더에서 실제로 실행한 출력이다. 에이전트가 만든 코드와 견주어 보거나, 직접 코드를 써 볼 때 쓴다. 스크립트는 분석, 검증(<code>_check</code>, 03절은 <code>_diagnostics</code>), 부가(<code>_extra</code>)로 나뉘고, 01·05·07절은 그 앞에 데이터 처리(<code>_prepare</code>)가 하나 더 있다. 맨 앞의 00은 <a href="#practice-data">실습 데이터</a>를 보기만 하는 스크립트(<code>_look</code>)다. 상관(01절)에는 검증이 없고 단순회귀(02절)의 검증은 03절이다. 02–06, 08절은 01절이 만든 <code>dataset/working/galton_cm.rds</code>를 읽으므로 01절부터 실행한다.</p>
+    <p>00–09절의 프롬프트로 코딩 에이전트가 만들 법한 R 코드와, 그 코드를 <code>regression</code> 실습 폴더에서 실제로 실행한 출력이다. 에이전트가 만든 코드와 견주어 보거나, 직접 코드를 써 볼 때 쓴다. 스크립트는 분석, 검증(<code>_check</code>, 03절은 <code>_diagnostics</code>), 부가(<code>_extra</code>)로 나뉘고, 01·05·06·08절은 그 앞에 데이터 처리(<code>_prepare</code>)가 하나 더 있다. 맨 앞의 00은 <a href="#practice-data">실습 데이터</a>를 보기만 하는 스크립트(<code>_look</code>)다. 상관(01절)에는 검증이 없고 단순회귀(02절)의 검증은 03절이다. 02–05, 07, 09절은 01절이 만든 <code>dataset/working/galton_cm.rds</code>를 읽으므로 01절부터 실행한다.</p>
   </div>
 
   <details class="fold" id="code-00">
@@ -2122,8 +2402,332 @@ ggsave("output/reg05_lines.png", width = 6, height = 4.5)</pre></div>
   </details>
 
   <details class="fold" id="code-06">
-    <summary>06 로지스틱 회귀 · scripts/reg06_logistic.R, scripts/reg06_check.R, scripts/reg06_extra.R</summary>
-    <div class="cb r"><span class="lang">R · scripts/reg06_logistic.R (분석)</span><pre># 06 분석: 키로 아들일 확률을 설명하는 로지스틱 회귀
+    <summary>06 변수선택과 교호작용 · scripts/reg06_prepare.R, scripts/reg06_select.R, scripts/reg06_check.R, scripts/reg06_extra.R</summary>
+    <div class="cb r"><span class="lang">R · scripts/reg06_prepare.R (데이터 처리)</span><pre># 06 데이터 처리: R 에 들어 있는 mtcars 자료를 받아 단위를 바꾸고 범주의 순서를 정한다
+library(tidyverse)
+options(pillar.sigfig = 7, width = 150)
+
+# 1) 원자료 사본: 차종 이름(행 이름)을 열로 꺼내 저장한 뒤 다시 읽는다
+mtcars %&gt;%
+  rownames_to_column("model") %&gt;%
+  write_csv("dataset/raw/mtcars.csv")
+raw &lt;- read_csv("dataset/raw/mtcars.csv", show_col_types = FALSE)
+dim(raw)
+colSums(is.na(raw))
+
+# 2) 단위 바꾸기(mpg → km/L, 1000 lb → t, 세제곱인치 → L)와 범주의 순서 정하기
+cars &lt;- raw %&gt;%
+  mutate(kpl  = mpg * 1.609344 / 3.785412,   # 1마일 = 1.609344 km, 1갤런 = 3.785412 L
+         wt   = wt * 0.4535924,              # 1000 lb = 0.4535924 t
+         disp = disp * 0.016387064,          # 1 세제곱인치 = 0.016387064 L
+         am   = factor(am, levels = c(0, 1), labels = c("자동", "수동")),
+         vs   = factor(vs, levels = c(0, 1), labels = c("V형", "직렬"))) %&gt;%
+  select(model, kpl, cyl, disp, hp, drat, wt, qsec, vs, am, gear, carb)
+cars %&gt;% count(am)
+cars %&gt;% summarise(across(c(kpl, disp, wt), list(min = min, max = max)))
+
+write_rds(cars, "dataset/working/cars.rds")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg06_prepare.R</span><pre>[1] 32 12
+model   mpg   cyl  disp    hp  drat    wt  qsec    vs    am  gear  carb 
+    0     0     0     0     0     0     0     0     0     0     0     0 
+# A tibble: 2 × 2
+  am        n
+  &lt;fct&gt; &lt;int&gt;
+1 자동     19
+2 수동     13
+# A tibble: 1 × 6
+   kpl_min  kpl_max disp_min disp_max    wt_min   wt_max
+     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 4.421494 14.41237 1.165120 7.734694 0.6862853 2.460285</pre></div>
+    <div class="cb r"><span class="lang">R · scripts/reg06_select.R (분석)</span><pre># 06 분석: 후보 변수 열 개에서 변수를 고르고, 고른 모형에 교호작용을 더한다
+library(tidyverse)
+options(pillar.sigfig = 7, width = 150)
+library(broom)
+
+cars &lt;- read_rds("dataset/working/cars.rds")    # 데이터 처리에서 단위를 바꾸고 범주의 순서를 정한 자료
+cand &lt;- c("cyl", "disp", "hp", "drat", "wt", "qsec", "vs", "am", "gear", "carb")
+
+# 1) 후보끼리의 다중공선성: 후보마다 나머지 아홉으로 설명한 R² 와 분산팽창계수
+X &lt;- model.matrix(~ ., data = cars[cand])[, -1]
+vif &lt;- tibble(term = colnames(X),
+              r_kpl = cor(X, cars$kpl)[, 1],
+              vif = map_dbl(seq_len(ncol(X)), \(j) 1 / (1 - summary(lm(X[, j] ~ X[, -j]))$r.squared)))
+vif
+write_csv(vif, "output/reg06_vif.csv")
+
+# 2) 변수선택: 후진제거, 전진선택, 단계적 선택(AIC 기준), 모든 부분집합(BIC 기준)
+f_full &lt;- lm(reformulate(cand, "kpl"), data = cars)
+f_null &lt;- lm(kpl ~ 1, data = cars)
+back &lt;- step(f_full, direction = "backward", trace = 0)
+fwd  &lt;- step(f_null, scope = formula(f_full), direction = "forward", trace = 0)
+both &lt;- step(f_null, scope = formula(f_full), direction = "both", trace = 0)
+
+subsets &lt;- map(1:10, \(k) combn(cand, k, simplify = FALSE)) %&gt;% list_flatten()
+allfit &lt;- map(subsets, \(v) lm(reformulate(v, "kpl"), data = cars))
+best_bic &lt;- allfit[[which.min(map_dbl(allfit, BIC))]]
+
+summ &lt;- function(fit, method) {
+  tibble(방법 = method,
+         변수 = paste(attr(terms(fit), "term.labels"), collapse = " + "),
+         k = length(attr(terms(fit), "term.labels"))) %&gt;%
+    bind_cols(glance(fit) %&gt;% select(r.squared, adj.r.squared, AIC, BIC))
+}
+selection &lt;- bind_rows(summ(f_full, "후보 모두"), summ(back, "후진제거 (AIC)"), summ(fwd, "전진선택 (AIC)"),
+                       summ(both, "단계적 선택 (AIC)"), summ(best_bic, "모든 부분집합 (BIC)"))
+length(subsets)
+selection
+write_csv(selection, "output/reg06_selection.csv")
+
+# 후진제거가 변수를 하나씩 뺀 순서. 이 AIC 는 상수를 뺀 값이라 위 표의 AIC 와 크기는 다르고 차이는 같다
+back_path &lt;- as_tibble(back$anova)
+back_path
+write_csv(back_path, "output/reg06_backward.csv")
+
+# 3) 고른 모형(무게, 가속 시간, 변속기)에 무게 × 변속기 교호작용을 더해 F 검정으로 비교한다
+fit_sel &lt;- lm(kpl ~ wt + qsec + am, data = cars)
+fit_int &lt;- lm(kpl ~ wt * am + qsec, data = cars)
+inter &lt;- tidy(anova(fit_sel, fit_int))
+inter
+write_csv(inter, "output/reg06_interaction.csv")
+
+# 4) 모형의 유의성(후보 모두, 고른 모형, 교호작용 모형)과 최종 모형(교호작용 포함)의 계수
+fitstat &lt;- bind_rows(glance(f_full), glance(fit_sel), glance(fit_int)) %&gt;%
+  mutate(모형 = c("후보 모두", "선택 모형", "교호작용 모형"), .before = 1) %&gt;%
+  select(모형, r.squared, adj.r.squared, sigma, statistic, df, df.residual, p.value)
+fitstat
+write_csv(fitstat, "output/reg06_fit.csv")
+
+coefs &lt;- tidy(fit_int, conf.int = TRUE)
+coefs
+write_csv(coefs, "output/reg06_coef.csv")
+
+# 5) 변속기마다 무게의 기울기(단순 기울기): 기준 범주를 바꿔 다시 적합하면 wt 의 계수가 그 범주의 기울기다
+slope_in &lt;- function(ref) {
+  lm(kpl ~ wt * am + qsec, data = cars %&gt;% mutate(am = relevel(am, ref = ref))) %&gt;%
+    tidy(conf.int = TRUE) %&gt;% filter(term == "wt") %&gt;% mutate(변속기 = ref, .before = 1)
+}
+slopes &lt;- bind_rows(slope_in("자동"), slope_in("수동"))
+slopes
+write_csv(slopes, "output/reg06_slopes.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg06_select.R</span><pre># A tibble: 10 × 3
+   term        r_kpl       vif
+   &lt;chr&gt;       &lt;dbl&gt;     &lt;dbl&gt;
+ 1 cyl    -0.8521620 15.37383 
+ 2 disp   -0.8475514 21.62024 
+ 3 hp     -0.7761684  9.832037
+ 4 drat    0.6811719  3.374620
+ 5 wt     -0.8676594 15.16489 
+ 6 qsec    0.4186840  7.527958
+ 7 vs직렬  0.6640389  4.965873
+ 8 am수동  0.5998324  4.648487
+ 9 gear    0.4802848  5.357452
+10 carb   -0.5509251  7.908747
+[1] 1023
+# A tibble: 5 × 7
+  방법                변수                                                           k r.squared adj.r.squared       AIC      BIC
+  &lt;chr&gt;               &lt;chr&gt;                                                      &lt;int&gt;     &lt;dbl&gt;         &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 후보 모두           cyl + disp + hp + drat + wt + qsec + vs + am + gear + carb    10 0.8690158     0.8066423 108.9688  126.5576
+2 후진제거 (AIC)      wt + qsec + am                                                 3 0.8496636     0.8335561  99.37837 106.7071
+3 전진선택 (AIC)      wt + cyl + hp                                                  3 0.8431500     0.8263446 100.7356  108.0643
+4 단계적 선택 (AIC)   wt + cyl + hp                                                  3 0.8431500     0.8263446 100.7356  108.0643
+5 모든 부분집합 (BIC) wt + qsec + am                                                 3 0.8496636     0.8335561  99.37837 106.7071
+# A tibble: 8 × 6
+  Step        Df    Deviance `Resid. Df` `Resid. Dev`       AIC
+  &lt;I&lt;chr&gt;&gt; &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;        &lt;dbl&gt;     &lt;dbl&gt;
+1 ""          NA NA                   21     26.65920 16.15675 
+2 "- cyl"      1  0.01443649          22     26.67363 14.17407 
+3 "- vs"       1  0.04853473          23     26.72217 12.23224 
+4 "- carb"     1  0.1238951           24     26.84606 10.38027 
+5 "- gear"     1  0.2828640           25     27.12893  8.715671
+6 "- drat"     1  0.6045181           26     27.73345  7.420904
+7 "- disp"     1  1.198110            27     28.93156  6.774305
+8 "- hp"       1  1.666393            28     30.59795  6.566307
+# A tibble: 2 × 7
+  term                 df.residual      rss    df     sumsq statistic      p.value
+  &lt;chr&gt;                      &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;        &lt;dbl&gt;
+1 kpl ~ wt + qsec + am          28 30.59795    NA NA         NA       NA          
+2 kpl ~ wt * am + qsec          27 21.19735     1  9.400598  11.97396  0.001808576
+# A tibble: 3 × 8
+  모형          r.squared adj.r.squared     sigma statistic    df df.residual      p.value
+  &lt;chr&gt;             &lt;dbl&gt;         &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt;       &lt;int&gt;        &lt;dbl&gt;
+1 후보 모두     0.8690158     0.8066423 1.126715   13.93246    10          21 3.793152e- 7
+2 선택 모형     0.8496636     0.8335561 1.045363   52.74964     3          28 1.210446e-11
+3 교호작용 모형 0.8958514     0.8804219 0.8860514  58.06122     4          27 7.167953e-13
+# A tibble: 5 × 7
+  term          estimate std.error statistic      p.value   conf.low  conf.high
+  &lt;chr&gt;            &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;        &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 (Intercept)  4.133694  2.507940   1.648243 0.1108925    -1.012173   9.279562 
+2 wt          -2.752356  0.6242531 -4.409038 0.0001488947 -4.033217  -1.471494 
+3 am수동       5.985780  1.460475   4.098515 0.0003408693  2.989132   8.982428 
+4 qsec         0.4323599 0.1071427  4.035366 0.0004030165  0.2125213  0.6521985
+5 wt:am수동   -3.881635  1.121749  -3.460340 0.001808576  -6.183274  -1.579995 
+# A tibble: 2 × 8
+  변속기 term   estimate std.error statistic     p.value  conf.low conf.high
+  &lt;chr&gt;  &lt;chr&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1 자동   wt    -2.752356 0.6242531 -4.409038 1.488947e-4 -4.033217 -1.471494
+2 수동   wt    -6.633990 1.025915  -6.466415 6.250695e-7 -8.738993 -4.528987</pre></div>
+    <div class="cb r"><span class="lang">R · scripts/reg06_check.R (검증)</span><pre># 06 검증: 교호작용을 넣은 최종 모형의 잔차를 점검한다
+library(tidyverse)
+options(pillar.sigfig = 7, width = 150)
+library(broom)
+library(showtext)
+font_add_google("Noto Sans KR", "notosanskr")
+showtext_auto()
+showtext_opts(dpi = 300)
+
+cars &lt;- read_rds("dataset/working/cars.rds")    # 데이터 처리에서 단위를 바꾸고 범주의 순서를 정한 자료
+
+fit &lt;- lm(kpl ~ wt * am + qsec, data = cars)
+
+# 관측마다 적합값, 잔차, 표준화 잔차, 지렛값, Cook의 거리
+r &lt;- augment(fit, data = cars) %&gt;%
+  rename(fitted = .fitted, resid = .resid, std_resid = .std.resid, hat = .hat, cook = .cooksd)
+
+# 그림 6-1: 잔차 대 적합값 (선형성, 등분산성)
+ggplot(r, aes(fitted, resid)) +
+  geom_point(colour = "#2f6fed") +
+  geom_hline(yintercept = 0, colour = "#0b1220") +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "#e2662a") +
+  labs(x = "적합값 (km/L)", y = "잔차 (km/L)", title = "잔차 대 적합값") +
+  theme_minimal(base_family = "notosanskr")
+ggsave("output/reg06_resid_fitted.png", width = 6, height = 4)
+
+# 그림 6-2: 표준화 잔차의 정규 Q-Q 그림 (정규성)
+ggplot(r, aes(sample = std_resid)) +
+  geom_qq(colour = "#2f6fed") +
+  geom_qq_line(colour = "#e2662a", linewidth = 1) +
+  labs(x = "표준정규분포에서 기대하는 값", y = "표준화 잔차", title = "잔차의 정규 Q-Q 그림") +
+  theme_minimal(base_family = "notosanskr")
+ggsave("output/reg06_qq.png", width = 5, height = 5)
+
+# 잔차검정: 정규성, 등분산성. 차종마다 한 줄이고 묶음이 없어 독립성은 자료가 모인 방식으로 판단한다
+sw &lt;- shapiro.test(r$resid)
+X  &lt;- model.matrix(fit)[, -1]
+bp &lt;- nrow(r) * summary(lm(r$resid^2 ~ X))$r.squared
+checks &lt;- tibble(
+  점검   = c("정규성: Shapiro–Wilk", "등분산성: Breusch–Pagan"),
+  통계량 = c(unname(sw$statistic), bp),
+  자유도 = c("—", as.character(ncol(X))),
+  p      = c(sw$p.value, pchisq(bp, df = ncol(X), lower.tail = FALSE)))
+checks
+write_csv(checks, "output/reg06_checks.csv")
+
+# 크게 벗어난 점과 영향점: 요약과, Cook의 거리가 큰 차종 셋
+extremes &lt;- r %&gt;%
+  summarise(n = n(), over_2 = sum(abs(std_resid) &gt; 2), over_3 = sum(abs(std_resid) &gt; 3),
+            max_cook = max(cook), max_hat = max(hat))
+extremes
+write_csv(extremes, "output/reg06_extremes.csv")
+top_cook &lt;- r %&gt;% arrange(desc(cook)) %&gt;% slice_head(n = 3) %&gt;%
+  select(model, am, wt, kpl, fitted, std_resid, hat, cook)
+top_cook
+write_csv(top_cook, "output/reg06_influence.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg06_check.R</span><pre># A tibble: 2 × 4
+  점검                       통계량 자유도         p
+  &lt;chr&gt;                       &lt;dbl&gt; &lt;chr&gt;      &lt;dbl&gt;
+1 정규성: Shapiro–Wilk    0.9444367 —      0.1000984
+2 등분산성: Breusch–Pagan 5.237869  4      0.2637497
+# A tibble: 1 × 5
+      n over_2 over_3  max_cook   max_hat
+  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1    32      1      0 0.2251060 0.3742640
+# A tibble: 3 × 8
+  model             am           wt       kpl    fitted std_resid       hat      cook
+  &lt;chr&gt;             &lt;fct&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1 Chrysler Imperial 자동  2.424451   6.249612  4.992452 1.678490  0.2854605 0.2251060
+2 Fiat 128          수동  0.9979033 13.77466  11.91744  2.245423  0.1286155 0.1488367
+3 Maserati Bora     수동  1.619325   6.377155  5.689343 0.9813304 0.3742640 0.1151987</pre></div>
+    <div class="cb r"><span class="lang">R · scripts/reg06_extra.R (부가)</span><pre># 06 부가: 하나씩 빼고 예측한 오차, 무게를 중심화한 계수, 교호작용의 견고성, 그림
+library(tidyverse)
+options(pillar.sigfig = 7, width = 150)
+library(broom)
+library(showtext)
+font_add_google("Noto Sans KR", "notosanskr")
+showtext_auto()
+showtext_opts(dpi = 300)
+
+cars &lt;- read_rds("dataset/working/cars.rds")    # 데이터 처리에서 단위를 바꾸고 범주의 순서를 정한 자료
+cand &lt;- c("cyl", "disp", "hp", "drat", "wt", "qsec", "vs", "am", "gear", "carb")
+
+# 1) 하나씩 빼고 예측하기(LOOCV): 차종 하나를 빼고 적합해 그 차종을 예측한 오차. 잔차 / (1 − 지렛값)과 같다
+loocv &lt;- function(fit, name) {
+  e &lt;- residuals(fit) / (1 - hatvalues(fit))
+  tibble(모형 = name, k = length(coef(fit)) - 1,
+         r.squared = summary(fit)$r.squared, rmse_fit = sqrt(mean(residuals(fit)^2)), rmse_loocv = sqrt(mean(e^2)))
+}
+cv &lt;- bind_rows(
+  loocv(lm(reformulate(cand, "kpl"), data = cars), "후보 모두"),
+  loocv(lm(kpl ~ wt + cyl + hp, data = cars), "전진선택"),
+  loocv(lm(kpl ~ wt + qsec + am, data = cars), "후진제거"),
+  loocv(lm(kpl ~ wt * am + qsec, data = cars), "교호작용"))
+cv
+write_csv(cv, "output/reg06_cv.csv")
+
+# 2) 무게를 평균에서 뺀 값으로 바꾸면 변속기 계수가 "평균 무게에서의 차이"가 된다
+wt_mean &lt;- mean(cars$wt)
+wt_mean
+fit_c &lt;- lm(kpl ~ wt_c * am + qsec, data = cars %&gt;% mutate(wt_c = wt - wt_mean))
+tidy(fit_c, conf.int = TRUE) %&gt;% filter(term %in% c("am수동", "wt_c:am수동"))
+
+# 3) 교호작용을 어디까지 믿나
+# 변속기마다 무게의 범위: 두 직선을 견줄 수 있는 구간은 두 범위가 겹치는 곳이다
+wt_range &lt;- cars %&gt;% group_by(am) %&gt;% summarise(n = n(), min = min(wt), max = max(wt))
+wt_range
+write_csv(wt_range, "output/reg06_wt_range.csv")
+
+# 같은 교호작용 F 검정을 세 가지 조건에서 다시 한다
+int_test &lt;- function(small, big, data, 조건) {
+  tidy(anova(lm(small, data = data), lm(big, data = data)))[2, ] %&gt;%
+    transmute(조건 = 조건, statistic, df, df.residual, p.value)
+}
+overlap &lt;- cars %&gt;% filter(wt &gt;= max(wt_range$min), wt &lt;= min(wt_range$max))
+robust &lt;- bind_rows(
+  int_test(kpl ~ wt + am + qsec, kpl ~ wt * am + qsec, cars, "원래 모형 (32대)"),
+  int_test(kpl ~ wt + am + qsec, kpl ~ wt * am + qsec, overlap, paste0("무게가 겹치는 구간만 (", nrow(overlap), "대)")),
+  int_test(kpl ~ wt + I(wt^2) + am + qsec, kpl ~ wt * am + I(wt^2) + qsec, cars, "무게의 제곱항을 넣은 뒤"),
+  int_test(log(kpl) ~ wt + am + qsec, log(kpl) ~ wt * am + qsec, cars, "연비에 로그를 취한 뒤"))
+robust
+write_csv(robust, "output/reg06_robust.csv")
+
+# 그림 6: 변속기마다 무게와 연비의 직선
+ggplot(cars, aes(wt, kpl, colour = am)) +
+  geom_point(size = 2) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  scale_colour_manual(values = c(자동 = "#2f6fed", 수동 = "#e2662a")) +
+  labs(x = "무게 (t)", y = "연비 (km/L)", colour = "변속기", title = "변속기에 따른 무게와 연비") +
+  theme_minimal(base_family = "notosanskr")
+ggsave("output/reg06_lines.png", width = 6, height = 4.5)</pre></div>
+    <div class="cb"><span class="lang">출력 · reg06_extra.R</span><pre># A tibble: 4 × 5
+  모형          k r.squared  rmse_fit rmse_loocv
+  &lt;chr&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;
+1 후보 모두    10 0.8690158 0.9127431  1.483840 
+2 전진선택      3 0.8431500 0.9988064  1.139980 
+3 후진제거      3 0.8496636 0.9778476  1.143015 
+4 교호작용      4 0.8958514 0.8138902  0.9652589
+[1] 1.45932
+# A tibble: 2 × 7
+  term          estimate std.error  statistic     p.value   conf.low conf.high
+  &lt;chr&gt;            &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;      &lt;dbl&gt;     &lt;dbl&gt;
+1 am수동       0.3212320 0.5746722  0.5589830 0.5807806   -0.8578979  1.500362
+2 wt_c:am수동 -3.881635  1.121749  -3.460340  0.001808576 -6.183274  -1.579995
+# A tibble: 2 × 4
+  am        n       min      max
+  &lt;fct&gt; &lt;int&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 자동     19 1.118105  2.460285
+2 수동     13 0.6862853 1.619325
+# A tibble: 4 × 5
+  조건                         statistic    df df.residual     p.value
+  &lt;chr&gt;                            &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
+1 원래 모형 (32대)            11.97396       1          27 0.001808576
+2 무게가 겹치는 구간만 (17대)  0.2375815     1          12 0.6347413  
+3 무게의 제곱항을 넣은 뒤      3.028821      1          26 0.09362251 
+4 연비에 로그를 취한 뒤        2.559627      1          27 0.1212622  </pre></div>
+    <p class="note">본문으로 돌아가기: <a href="#p06">06 프롬프트로 따라 하기</a></p>
+  </details>
+
+  <details class="fold" id="code-07">
+    <summary>07 로지스틱 회귀 · scripts/reg07_logistic.R, scripts/reg07_check.R, scripts/reg07_extra.R</summary>
+    <div class="cb r"><span class="lang">R · scripts/reg07_logistic.R (분석)</span><pre># 07 분석: 키로 아들일 확률을 설명하는 로지스틱 회귀
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
 library(broom)
@@ -2144,24 +2748,24 @@ model_fit &lt;- bind_rows(키만 = glance(fit1), 키와_부모 = glance(fit2), .
          mcfadden_r2 = 1 - deviance / null.deviance) %&gt;%
   select(모형, null.deviance, deviance, chisq, df, p, mcfadden_r2, AIC, nobs)
 model_fit
-write_csv(model_fit, "output/reg06_model.csv")
+write_csv(model_fit, "output/reg07_model.csv")
 
 # 2) 두 모형의 비교: 부모 키를 더해 나아졌는가
 lr &lt;- tidy(anova(fit1, fit2, test = "Chisq"))
 lr
-write_csv(lr, "output/reg06_lrtest.csv")
+write_csv(lr, "output/reg07_lrtest.csv")
 
 # 3) 계수의 유의성: z 검정, 오즈비와 95% 신뢰구간(프로파일 가능도)
 or1 &lt;- tidy(fit1, conf.int = TRUE, exponentiate = TRUE) %&gt;%
   rename(odds_ratio = estimate) %&gt;%
   mutate(log_odds = coef(fit1))
 or1
-write_csv(or1, "output/reg06_or.csv")
+write_csv(or1, "output/reg07_or.csv")
 
 or2 &lt;- tidy(fit2, conf.int = TRUE, exponentiate = TRUE)
 or2
-write_csv(or2, "output/reg06_or2.csv")</pre></div>
-    <div class="cb"><span class="lang">출력 · reg06_logistic.R</span><pre># A tibble: 2 × 9
+write_csv(or2, "output/reg07_or2.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg07_logistic.R</span><pre># A tibble: 2 × 9
   모형      null.deviance deviance    chisq    df             p mcfadden_r2      AIC  nobs
   &lt;chr&gt;             &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;
 1 키만           1243.752 626.2235 617.5283     1 2.578368e-136   0.4965045 630.2235   898
@@ -2183,7 +2787,7 @@ write_csv(or2, "output/reg06_or2.csv")</pre></div>
 2 height      1.544683e+0 0.02914159 14.92091  2.409733e-50 1.463489e+ 0 1.641015    
 3 father      8.334854e-1 0.02169728 -8.394558 4.676487e-17 7.975841e- 1 0.8685137   
 4 mother      8.643980e-1 0.02165769 -6.728415 1.715210e-11 8.274367e- 1 0.9009178</pre></div>
-    <div class="cb r"><span class="lang">R · scripts/reg06_check.R (검증)</span><pre># 06 검증: 로지스틱 회귀의 잔차와 적합도를 점검한다
+    <div class="cb r"><span class="lang">R · scripts/reg07_check.R (검증)</span><pre># 07 검증: 로지스틱 회귀의 잔차와 적합도를 점검한다
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
 library(broom)
@@ -2205,7 +2809,7 @@ bins &lt;- kids %&gt;%
   group_by(구간) %&gt;%
   summarise(n = n(), 아들 = sum(son), 비율 = mean(son), 예측 = mean(예측), 잔차 = 비율 - 예측)
 bins
-write_csv(bins, "output/reg06_bins.csv")
+write_csv(bins, "output/reg07_bins.csv")
 
 # 예측 확률로 나눈 열 묶음의 잔차검정: Hosmer–Lemeshow (자유도 = 묶음 수 − 2)
 # 예측 확률의 십분위수를 경계로 삼아, 예측 확률이 같은 사람은 같은 묶음에 둔다
@@ -2221,7 +2825,7 @@ hl_test &lt;- function(fit) {
 }
 checks &lt;- bind_rows(키만 = hl_test(fit1), 키와_부모 = hl_test(fit2), .id = "모형")
 checks
-write_csv(checks, "output/reg06_checks.csv")
+write_csv(checks, "output/reg07_checks.csv")
 
 # 크게 벗어난 점(표준화 이탈도 잔차)과 영향점(Cook의 거리)
 extremes &lt;- map(list(키만 = fit1, 키와_부모 = fit2), \(f) tibble(
@@ -2229,17 +2833,17 @@ extremes &lt;- map(list(키만 = fit1, 키와_부모 = fit2), \(f) tibble(
   over_3 = sum(abs(rstandard(f, type = "deviance")) &gt; 3), max_cook = max(cooks.distance(f)))) %&gt;%
   list_rbind(names_to = "모형")
 extremes
-write_csv(extremes, "output/reg06_extremes.csv")
+write_csv(extremes, "output/reg07_extremes.csv")
 
-# 그림 6-1: 구간마다 관측 비율과 예측 확률의 차이
+# 그림 7-1: 구간마다 관측 비율과 예측 확률의 차이
 ggplot(bins, aes(구간, 잔차, size = n)) +
   geom_hline(yintercept = 0, colour = "#0b1220") +
   geom_point(colour = "#2f6fed", alpha = 0.7) +
   labs(x = "자녀 키 구간 (cm)", y = "아들의 비율 − 예측 확률", size = "사람 수", title = "키 구간별 잔차") +
   theme_minimal(base_family = "notosanskr") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
-ggsave("output/reg06_resid_bins.png", width = 7, height = 4)</pre></div>
-    <div class="cb"><span class="lang">출력 · reg06_check.R</span><pre># A tibble: 19 × 6
+ggsave("output/reg07_resid_bins.png", width = 7, height = 4)</pre></div>
+    <div class="cb"><span class="lang">출력 · reg07_check.R</span><pre># A tibble: 19 × 6
    구간          n  아들       비율         예측         잔차
    &lt;fct&gt;     &lt;int&gt; &lt;int&gt;      &lt;dbl&gt;        &lt;dbl&gt;        &lt;dbl&gt;
  1 [141,144)     1     0 0          0.0002335270 -2.335270e-4
@@ -2271,7 +2875,7 @@ ggsave("output/reg06_resid_bins.png", width = 7, height = 4)</pre></div>
   &lt;chr&gt;     &lt;int&gt;  &lt;int&gt;  &lt;int&gt;      &lt;dbl&gt;
 1 키만        898     29      1 0.05913975
 2 키와_부모   898     21      2 0.06461076</pre></div>
-    <div class="cb r"><span class="lang">R · scripts/reg06_extra.R (부가)</span><pre># 06 부가: 키에 따른 확률, 분류 결과, 곡선 그림
+    <div class="cb r"><span class="lang">R · scripts/reg07_extra.R (부가)</span><pre># 07 부가: 키에 따른 확률, 분류 결과, 곡선 그림
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
 library(showtext)
@@ -2289,7 +2893,7 @@ fit1 &lt;- glm(son ~ height, family = binomial, data = kids)
 probs &lt;- tibble(height = c(160, 165, 170, 175, 180)) %&gt;%
   mutate(p = predict(fit1, newdata = ., type = "response"))
 probs
-write_csv(probs, "output/reg06_probs.csv")
+write_csv(probs, "output/reg07_probs.csv")
 
 # 확률 0.5로 가른 결과
 class_tab &lt;- kids %&gt;%
@@ -2297,7 +2901,7 @@ class_tab &lt;- kids %&gt;%
          실제 = if_else(son == 1, "아들", "딸")) %&gt;%
   count(실제, 예측)
 class_tab
-write_csv(class_tab, "output/reg06_class.csv")
+write_csv(class_tab, "output/reg07_class.csv")
 
 # 그림 6: 구간별 아들 비율과 로지스틱 곡선
 ggplot(kids, aes(height, son)) +
@@ -2306,8 +2910,8 @@ ggplot(kids, aes(height, son)) +
               se = FALSE, colour = "#0b1220") +
   labs(x = "자녀 키 (cm)", y = "아들일 확률", title = "키에 따른 아들일 확률") +
   theme_minimal(base_family = "notosanskr")
-ggsave("output/reg06_curve.png", width = 6, height = 4.5)</pre></div>
-    <div class="cb"><span class="lang">출력 · reg06_extra.R</span><pre># A tibble: 5 × 2
+ggsave("output/reg07_curve.png", width = 6, height = 4.5)</pre></div>
+    <div class="cb"><span class="lang">출력 · reg07_extra.R</span><pre># A tibble: 5 × 2
   height          p
    &lt;dbl&gt;      &lt;dbl&gt;
 1    160 0.05784117
@@ -2322,12 +2926,12 @@ ggsave("output/reg06_curve.png", width = 6, height = 4.5)</pre></div>
 2 딸    아들     72
 3 아들  딸       68
 4 아들  아들    397</pre></div>
-    <p class="note">본문으로 돌아가기: <a href="#p06">06 프롬프트로 따라 하기</a></p>
+    <p class="note">본문으로 돌아가기: <a href="#p07">07 프롬프트로 따라 하기</a></p>
   </details>
 
-  <details class="fold" id="code-07">
-    <summary>07 공분산분석 · scripts/reg07_prepare.R, scripts/reg07_ancova.R, scripts/reg07_check.R, scripts/reg07_extra.R</summary>
-    <div class="cb r"><span class="lang">R · scripts/reg07_prepare.R (데이터 처리)</span><pre># 07 데이터 처리: Beat the Blues 임상시험 자료를 받아 분석용으로 정리한다
+  <details class="fold" id="code-08">
+    <summary>08 공분산분석 · scripts/reg08_prepare.R, scripts/reg08_ancova.R, scripts/reg08_check.R, scripts/reg08_extra.R</summary>
+    <div class="cb r"><span class="lang">R · scripts/reg08_prepare.R (데이터 처리)</span><pre># 08 데이터 처리: Beat the Blues 임상시험 자료를 받아 분석용으로 정리한다
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
 
@@ -2348,8 +2952,8 @@ desc &lt;- bt %&gt;%
   summarise(n = n(), pre_M = mean(bdi.pre), pre_SD = sd(bdi.pre),
             post_M = mean(bdi.2m), post_SD = sd(bdi.2m), drug_yes = mean(drug == "Yes"))
 desc
-write_csv(desc, "output/reg07_desc.csv")</pre></div>
-    <div class="cb"><span class="lang">출력 · reg07_prepare.R</span><pre># A tibble: 1 × 2
+write_csv(desc, "output/reg08_desc.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg08_prepare.R</span><pre># A tibble: 1 × 2
       n na_bdi_2m
   &lt;int&gt;     &lt;int&gt;
 1   100         3
@@ -2358,7 +2962,7 @@ write_csv(desc, "output/reg07_desc.csv")</pre></div>
   &lt;fct&gt;     &lt;int&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
 1 TAU          45 23.86667  9.645065 19.46667 11.07536 0.2666667
 2 BtheB        52 22.53846 11.74310  14.71154 10.12343 0.5769231</pre></div>
-    <div class="cb r"><span class="lang">R · scripts/reg07_ancova.R (분석)</span><pre># 07 분석: 평균 비교, 공분산분석 두 가지를 회귀로 하고 보정 평균을 구한다
+    <div class="cb r"><span class="lang">R · scripts/reg08_ancova.R (분석)</span><pre># 08 분석: 평균 비교, 공분산분석 두 가지를 회귀로 하고 보정 평균을 구한다
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
 library(broom)
@@ -2371,13 +2975,13 @@ m2 &lt;- lm(bdi.2m ~ bdi.pre + drug + treatment, data = bt)   # ANCOVA 2
 c1 &lt;- lm(bdi.2m ~ bdi.pre, data = bt)                      # 공변량만
 c2 &lt;- lm(bdi.2m ~ bdi.pre + drug, data = bt)
 
-# 표 7-1 모형의 유의성: 세 모형의 F 검정과 설명력
+# 표 8-1 모형의 유의성: 세 모형의 F 검정과 설명력
 models &lt;- bind_rows(평균비교 = glance(m0), ANCOVA1 = glance(m1), ANCOVA2 = glance(m2), .id = "분석") %&gt;%
   select(분석, r.squared, adj.r.squared, sigma, F = statistic, df1 = df, df2 = df.residual, p = p.value)
 models
-write_csv(models, "output/reg07_models.csv")
+write_csv(models, "output/reg08_models.csv")
 
-# 표 7-2 계수의 유의성: 집단 더미의 계수(BtheB − TAU)의 t 검정, 공변량만 넣은 모형과의 F 검정
+# 표 8-2 계수의 유의성: 집단 더미의 계수(BtheB − TAU)의 t 검정, 공변량만 넣은 모형과의 F 검정
 group_eff &lt;- bind_rows(평균비교 = tidy(m0, conf.int = TRUE), ANCOVA1 = tidy(m1, conf.int = TRUE),
                        ANCOVA2 = tidy(m2, conf.int = TRUE), .id = "분석") %&gt;%
   filter(term == "treatmentBtheB") %&gt;%
@@ -2387,7 +2991,7 @@ f_tests &lt;- bind_rows(ANCOVA1 = tidy(anova(c1, m1)), ANCOVA2 = tidy(anova(c2, 
   select(분석, F = statistic, df1 = df, df2 = df.residual, p_F = p.value)
 table7 &lt;- group_eff %&gt;% left_join(f_tests, by = "분석")
 table7
-write_csv(table7, "output/reg07_group.csv")
+write_csv(table7, "output/reg08_group.csv")
 
 # 보정 평균: 치료 전 BDI를 전체 평균에 맞춘 예측값 (ANCOVA 2는 복용 여부 두 수준을 고르게 평균)
 pre_mean &lt;- mean(bt$bdi.pre)
@@ -2398,8 +3002,8 @@ adj &lt;- expand_grid(bdi.pre = pre_mean,
   group_by(treatment) %&gt;%
   summarise(ANCOVA1 = mean(ANCOVA1), ANCOVA2 = mean(ANCOVA2))
 adj
-write_csv(adj, "output/reg07_adjmeans.csv")</pre></div>
-    <div class="cb"><span class="lang">출력 · reg07_ancova.R</span><pre># A tibble: 3 × 8
+write_csv(adj, "output/reg08_adjmeans.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg08_ancova.R</span><pre># A tibble: 3 × 8
   분석      r.squared adj.r.squared     sigma         F   df1   df2            p
   &lt;chr&gt;         &lt;dbl&gt;         &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;        &lt;dbl&gt;
 1 평균비교 0.04883611    0.03882386 10.57498   4.877635     1    95 2.961192e- 2
@@ -2416,7 +3020,7 @@ write_csv(adj, "output/reg07_adjmeans.csv")</pre></div>
   &lt;fct&gt;        &lt;dbl&gt;    &lt;dbl&gt;
 1 TAU       19.03739 18.31377
 2 BtheB     15.08303 15.33117</pre></div>
-    <div class="cb r"><span class="lang">R · scripts/reg07_check.R (검증)</span><pre># 07 검증: 주 분석(치료 전 BDI + 항우울제 + 집단)의 잔차와 기울기 동질성을 점검한다
+    <div class="cb r"><span class="lang">R · scripts/reg08_check.R (검증)</span><pre># 08 검증: 주 분석(치료 전 BDI + 항우울제 + 집단)의 잔차와 기울기 동질성을 점검한다
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
 library(broom)
@@ -2431,183 +3035,6 @@ fit &lt;- lm(bdi.2m ~ bdi.pre + drug + treatment, data = bt)   # ANCOVA 2
 
 # 관측마다 적합값, 잔차, 표준화 잔차, 지렛값, Cook의 거리
 r &lt;- augment(fit, data = bt) %&gt;%
-  rename(fitted = .fitted, resid = .resid, std_resid = .std.resid, hat = .hat, cook = .cooksd)
-
-# 그림 7-1: 잔차 대 적합값 (선형성, 등분산성)
-ggplot(r, aes(fitted, resid)) +
-  geom_point(alpha = 0.4, colour = "#2f6fed") +
-  geom_hline(yintercept = 0, colour = "#0b1220") +
-  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "#e2662a") +
-  labs(x = "적합값", y = "잔차", title = "잔차 대 적합값") +
-  theme_minimal(base_family = "notosanskr")
-ggsave("output/reg07_resid_fitted.png", width = 6, height = 4)
-
-# 그림 7-2: 표준화 잔차의 정규 Q-Q 그림 (정규성)
-ggplot(r, aes(sample = std_resid)) +
-  geom_qq(colour = "#2f6fed", alpha = 0.6) +
-  geom_qq_line(colour = "#e2662a", linewidth = 1) +
-  labs(x = "표준정규분포에서 기대하는 값", y = "표준화 잔차", title = "잔차의 정규 Q-Q 그림") +
-  theme_minimal(base_family = "notosanskr")
-ggsave("output/reg07_qq.png", width = 5, height = 5)
-
-# 잔차검정
-sw &lt;- shapiro.test(r$resid)                                  # 정규성
-X  &lt;- model.matrix(fit)[, -1]                                # 설명변수
-bp &lt;- nrow(r) * summary(lm(r$resid^2 ~ X))$r.squared         # 등분산: Breusch–Pagan (n × R²)
-checks &lt;- tibble(
-  점검   = c("정규성: Shapiro–Wilk", "등분산성: Breusch–Pagan"),
-  통계량 = c(unname(sw$statistic), bp),
-  자유도 = c("—", as.character(ncol(X))),
-  p      = c(sw$p.value, pchisq(bp, df = ncol(X), lower.tail = FALSE)))
-checks
-write_csv(checks, "output/reg07_checks.csv")
-
-# 크게 벗어난 점과 영향점
-extremes &lt;- r %&gt;%
-  summarise(n = n(), over_2 = sum(abs(std_resid) &gt; 2), over_3 = sum(abs(std_resid) &gt; 3),
-            max_cook = max(cook), max_hat = max(hat))
-extremes
-write_csv(extremes, "output/reg07_extremes.csv")
-
-# 기울기 동질성: 주 분석 모형에 치료 전 BDI × 집단의 교호작용을 더해 비교한다
-slope &lt;- tidy(anova(lm(bdi.2m ~ bdi.pre + drug + treatment, data = bt),
-                    lm(bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment, data = bt)))
-slope
-write_csv(slope, "output/reg07_slope.csv")</pre></div>
-    <div class="cb"><span class="lang">출력 · reg07_check.R</span><pre># A tibble: 2 × 4
-  점검                       통계량 자유도          p
-  &lt;chr&gt;                       &lt;dbl&gt; &lt;chr&gt;       &lt;dbl&gt;
-1 정규성: Shapiro–Wilk    0.9752596 —      0.06355421
-2 등분산성: Breusch–Pagan 8.058540  3      0.04481724
-# A tibble: 1 × 5
-      n over_2 over_3  max_cook    max_hat
-  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;     &lt;dbl&gt;      &lt;dbl&gt;
-1    97      4      2 0.1405570 0.08444979
-# A tibble: 2 × 7
-  term                                                    df.residual      rss    df    sumsq  statistic    p.value
-  &lt;chr&gt;                                                         &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
-1 bdi.2m ~ bdi.pre + drug + treatment                              93 6390.148    NA NA       NA         NA        
-2 bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment          92 6327.762     1 62.38694  0.9070503  0.3433938</pre></div>
-    <div class="cb r"><span class="lang">R · scripts/reg07_extra.R (부가)</span><pre># 07 부가: 집단 효과의 크기(부분 η²)와 이분산에 강한 표준오차
-library(tidyverse)
-options(pillar.sigfig = 7, width = 150)
-library(broom)
-
-bt &lt;- read_rds("dataset/working/btheb_97.rds")
-
-m1 &lt;- lm(bdi.2m ~ bdi.pre + treatment, data = bt)          # ANCOVA 1
-m2 &lt;- lm(bdi.2m ~ bdi.pre + drug + treatment, data = bt)   # ANCOVA 2
-
-# 부분 η² = t² / (t² + 잔차 자유도)
-effect &lt;- bind_rows(ANCOVA1 = tidy(m1), ANCOVA2 = tidy(m2), .id = "분석") %&gt;%
-  filter(term == "treatmentBtheB") %&gt;%
-  mutate(df = c(df.residual(m1), df.residual(m2)),
-         partial_eta2 = statistic^2 / (statistic^2 + df)) %&gt;%
-  select(분석, t = statistic, df, partial_eta2)
-effect
-write_csv(effect, "output/reg07_effect.csv")
-
-# 이분산에 강한 표준오차(HC3)로 ANCOVA 2의 집단 효과를 다시 검정한다
-X  &lt;- model.matrix(m2)
-e  &lt;- resid(m2) / (1 - hatvalues(m2))
-V  &lt;- solve(crossprod(X)) %*% crossprod(X * e) %*% solve(crossprod(X))
-robust &lt;- tidy(m2) %&gt;%
-  mutate(se_hc3 = sqrt(diag(V)), t_hc3 = estimate / se_hc3,
-         p_hc3 = 2 * pt(-abs(t_hc3), df.residual(m2))) %&gt;%
-  filter(term == "treatmentBtheB") %&gt;%
-  select(term, estimate, std.error, p.value, se_hc3, t_hc3, p_hc3)
-robust
-write_csv(robust, "output/reg07_robust.csv")</pre></div>
-    <div class="cb"><span class="lang">출력 · reg07_extra.R</span><pre># A tibble: 2 × 4
-  분석            t    df partial_eta2
-  &lt;chr&gt;       &lt;dbl&gt; &lt;int&gt;        &lt;dbl&gt;
-1 ANCOVA1 -2.317017    94   0.05402681
-2 ANCOVA2 -1.666946    93   0.02901177
-# A tibble: 1 × 7
-  term            estimate std.error    p.value   se_hc3     t_hc3     p_hc3
-  &lt;chr&gt;              &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
-1 treatmentBtheB -2.982594  1.789257 0.09888953 1.863485 -1.600546 0.1128691</pre></div>
-    <p class="note">본문으로 돌아가기: <a href="#p07">07 프롬프트로 따라 하기</a></p>
-  </details>
-
-  <details class="fold" id="code-08">
-    <summary>08 위계적 회귀 · scripts/reg08_hierarchical.R, scripts/reg08_check.R, scripts/reg08_extra.R</summary>
-    <div class="cb r"><span class="lang">R · scripts/reg08_hierarchical.R (분석)</span><pre># 08 분석: 블록을 차례로 넣으며 R² 의 증가와 그 F 검정을 구한다
-library(tidyverse)
-options(pillar.sigfig = 7, width = 150)
-library(broom)
-
-kids &lt;- read_rds("dataset/working/galton_cm.rds") %&gt;%   # 01절이 정리한 자료
-  mutate(son = as.integer(sex == "아들")) %&gt;%
-  select(Family, sex, son, father, mother, Kids, height)
-
-# 블록 사이 설명변수의 상관: 높을수록 넣는 순서가 몫을 크게 바꾼다
-pred_cor &lt;- cor(select(kids, son, father, mother, Kids)) %&gt;% as_tibble(rownames = "변수")
-pred_cor
-write_csv(pred_cor, "output/reg08_predcor.csv")
-
-step1 &lt;- lm(height ~ sex, data = kids)                             # 1블록: 성별
-step2 &lt;- lm(height ~ sex + father + mother, data = kids)           # 2블록: + 부모 키
-step3 &lt;- lm(height ~ sex + father + mother + Kids, data = kids)    # 3블록: + 자녀 수
-
-# 표 8-1 모형의 유의성: 단계마다 모형 전체의 F 검정과 R², 이어서 ΔR² 와 F 변화(바로 앞 단계와 비교)
-change &lt;- bind_rows(tibble(df = NA, df.residual = NA, statistic = NA, p.value = NA),
-                    tidy(anova(step1, step2))[2, ], tidy(anova(step2, step3))[2, ])
-models &lt;- list(step1, step2, step3)
-steps &lt;- tibble(단계 = 1:3, 블록 = c("성별", "부모 키", "자녀 수")) %&gt;%
-  mutate(model_F   = map_dbl(models, ~ glance(.x)$statistic),
-         model_df1 = map_dbl(models, ~ glance(.x)$df),
-         model_df2 = map_dbl(models, ~ glance(.x)$df.residual),
-         model_p   = map_dbl(models, ~ glance(.x)$p.value),
-         r2        = map_dbl(models, ~ glance(.x)$r.squared),
-         adj_r2    = map_dbl(models, ~ glance(.x)$adj.r.squared),
-         delta_r2  = r2 - lag(r2, default = 0),
-         F_change = change$statistic, df1 = change$df, df2 = change$df.residual, p_change = change$p.value)
-steps
-write_csv(steps, "output/reg08_steps.csv")
-
-# 표 8-2 계수의 유의성: 마지막 모형의 계수마다 t 검정과 95% 신뢰구간
-coefs &lt;- tidy(step3, conf.int = TRUE)
-coefs
-write_csv(coefs, "output/reg08_coef.csv")</pre></div>
-    <div class="cb"><span class="lang">출력 · reg08_hierarchical.R</span><pre># A tibble: 4 × 5
-  변수           son      father      mother        Kids
-  &lt;chr&gt;        &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
-1 son     1          -0.02714839 -0.03561748 -0.06325680
-2 father -0.02714839  1           0.07366461 -0.1600229 
-3 mother -0.03561748  0.07366461  1          -0.02002964
-4 Kids   -0.06325680 -0.1600229  -0.02002964  1         
-# A tibble: 3 × 13
-   단계 블록     model_F model_df1 model_df2       model_p        r2    adj_r2    delta_r2   F_change   df1   df2      p_change
-  &lt;int&gt; &lt;chr&gt;      &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;         &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;       &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;         &lt;dbl&gt;
-1     1 성별    933.1846         1       896 5.175573e-141 0.5101643 0.5096176 0.5101643    NA           NA    NA NA           
-2     2 부모 키 529.0317         3       894 1.328888e-197 0.6396752 0.6384661 0.1295110   160.6645       2   894  2.453024e-60
-3     3 자녀 수 398.1333         4       893 9.085207e-197 0.6407210 0.6391117 0.001045727   2.599190     1   893  1.072717e- 1
-# A tibble: 5 × 7
-  term          estimate  std.error statistic       p.value   conf.low   conf.high
-  &lt;chr&gt;            &lt;dbl&gt;      &lt;dbl&gt;     &lt;dbl&gt;         &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
-1 (Intercept) 41.11679   7.096427    5.794013 9.521525e-  9 27.18917   55.04441   
-2 sex아들     13.23326   0.3663222  36.12466  7.583858e-177 12.51431   13.95222   
-3 father       0.3983053 0.02956642 13.47154  8.607806e- 38  0.3402775  0.4563330 
-4 mother       0.3209553 0.03125564 10.26872  1.849975e- 23  0.2596122  0.3822983 
-5 Kids        -0.1112986 0.06903524 -1.612200 1.072717e-  1 -0.2467889  0.02419159</pre></div>
-    <div class="cb r"><span class="lang">R · scripts/reg08_check.R (검증)</span><pre># 08 검증: 마지막 단계 모형의 잔차를 점검한다
-library(tidyverse)
-options(pillar.sigfig = 7, width = 150)
-library(broom)
-library(showtext)
-font_add_google("Noto Sans KR", "notosanskr")
-showtext_auto()
-showtext_opts(dpi = 300)
-
-kids &lt;- read_rds("dataset/working/galton_cm.rds") %&gt;%   # 01절이 정리한 자료
-  mutate(son = as.integer(sex == "아들")) %&gt;%
-  select(Family, sex, son, father, mother, Kids, height)
-
-fit &lt;- lm(height ~ sex + father + mother + Kids, data = kids)   # 3단계 모형
-
-# 관측마다 적합값, 잔차, 표준화 잔차, 지렛값, Cook의 거리
-r &lt;- augment(fit, data = kids) %&gt;%
   rename(fitted = .fitted, resid = .resid, std_resid = .std.resid, hat = .hat, cook = .cooksd)
 
 # 그림 8-1: 잔차 대 적합값 (선형성, 등분산성)
@@ -2636,13 +3063,6 @@ checks &lt;- tibble(
   통계량 = c(unname(sw$statistic), bp),
   자유도 = c("—", as.character(ncol(X))),
   p      = c(sw$p.value, pchisq(bp, df = ncol(X), lower.tail = FALSE)))
-
-# 독립성: 자녀가 둘 이상인 가족에서, 잔차가 가족마다 다른가
-fam &lt;- r %&gt;% group_by(Family) %&gt;% filter(n() &gt;= 2) %&gt;% ungroup()
-fa  &lt;- anova(lm(resid ~ factor(Family), data = fam))
-checks &lt;- checks %&gt;%
-  add_row(점검 = "독립성: 가족에 따른 잔차 차이", 통계량 = fa$`F value`[1],
-          자유도 = paste(fa$Df[1], fa$Df[2], sep = ", "), p = fa$`Pr(&gt;F)`[1])
 checks
 write_csv(checks, "output/reg08_checks.csv")
 
@@ -2651,8 +3071,192 @@ extremes &lt;- r %&gt;%
   summarise(n = n(), over_2 = sum(abs(std_resid) &gt; 2), over_3 = sum(abs(std_resid) &gt; 3),
             max_cook = max(cook), max_hat = max(hat))
 extremes
-write_csv(extremes, "output/reg08_extremes.csv")</pre></div>
-    <div class="cb"><span class="lang">출력 · reg08_check.R</span><pre># A tibble: 3 × 4
+write_csv(extremes, "output/reg08_extremes.csv")
+
+# 기울기 동질성: 주 분석 모형에 치료 전 BDI × 집단의 교호작용을 더해 비교한다
+slope &lt;- tidy(anova(lm(bdi.2m ~ bdi.pre + drug + treatment, data = bt),
+                    lm(bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment, data = bt)))
+slope
+write_csv(slope, "output/reg08_slope.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg08_check.R</span><pre># A tibble: 2 × 4
+  점검                       통계량 자유도          p
+  &lt;chr&gt;                       &lt;dbl&gt; &lt;chr&gt;       &lt;dbl&gt;
+1 정규성: Shapiro–Wilk    0.9752596 —      0.06355421
+2 등분산성: Breusch–Pagan 8.058540  3      0.04481724
+# A tibble: 1 × 5
+      n over_2 over_3  max_cook    max_hat
+  &lt;int&gt;  &lt;int&gt;  &lt;int&gt;     &lt;dbl&gt;      &lt;dbl&gt;
+1    97      4      2 0.1405570 0.08444979
+# A tibble: 2 × 7
+  term                                                    df.residual      rss    df    sumsq  statistic    p.value
+  &lt;chr&gt;                                                         &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 bdi.2m ~ bdi.pre + drug + treatment                              93 6390.148    NA NA       NA         NA        
+2 bdi.2m ~ bdi.pre + drug + treatment + bdi.pre:treatment          92 6327.762     1 62.38694  0.9070503  0.3433938</pre></div>
+    <div class="cb r"><span class="lang">R · scripts/reg08_extra.R (부가)</span><pre># 08 부가: 집단 효과의 크기(부분 η²)와 이분산에 강한 표준오차
+library(tidyverse)
+options(pillar.sigfig = 7, width = 150)
+library(broom)
+
+bt &lt;- read_rds("dataset/working/btheb_97.rds")
+
+m1 &lt;- lm(bdi.2m ~ bdi.pre + treatment, data = bt)          # ANCOVA 1
+m2 &lt;- lm(bdi.2m ~ bdi.pre + drug + treatment, data = bt)   # ANCOVA 2
+
+# 부분 η² = t² / (t² + 잔차 자유도)
+effect &lt;- bind_rows(ANCOVA1 = tidy(m1), ANCOVA2 = tidy(m2), .id = "분석") %&gt;%
+  filter(term == "treatmentBtheB") %&gt;%
+  mutate(df = c(df.residual(m1), df.residual(m2)),
+         partial_eta2 = statistic^2 / (statistic^2 + df)) %&gt;%
+  select(분석, t = statistic, df, partial_eta2)
+effect
+write_csv(effect, "output/reg08_effect.csv")
+
+# 이분산에 강한 표준오차(HC3)로 ANCOVA 2의 집단 효과를 다시 검정한다
+X  &lt;- model.matrix(m2)
+e  &lt;- resid(m2) / (1 - hatvalues(m2))
+V  &lt;- solve(crossprod(X)) %*% crossprod(X * e) %*% solve(crossprod(X))
+robust &lt;- tidy(m2) %&gt;%
+  mutate(se_hc3 = sqrt(diag(V)), t_hc3 = estimate / se_hc3,
+         p_hc3 = 2 * pt(-abs(t_hc3), df.residual(m2))) %&gt;%
+  filter(term == "treatmentBtheB") %&gt;%
+  select(term, estimate, std.error, p.value, se_hc3, t_hc3, p_hc3)
+robust
+write_csv(robust, "output/reg08_robust.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg08_extra.R</span><pre># A tibble: 2 × 4
+  분석            t    df partial_eta2
+  &lt;chr&gt;       &lt;dbl&gt; &lt;int&gt;        &lt;dbl&gt;
+1 ANCOVA1 -2.317017    94   0.05402681
+2 ANCOVA2 -1.666946    93   0.02901177
+# A tibble: 1 × 7
+  term            estimate std.error    p.value   se_hc3     t_hc3     p_hc3
+  &lt;chr&gt;              &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1 treatmentBtheB -2.982594  1.789257 0.09888953 1.863485 -1.600546 0.1128691</pre></div>
+    <p class="note">본문으로 돌아가기: <a href="#p08">08 프롬프트로 따라 하기</a></p>
+  </details>
+
+  <details class="fold" id="code-09">
+    <summary>09 위계적 회귀 · scripts/reg09_hierarchical.R, scripts/reg09_check.R, scripts/reg09_extra.R</summary>
+    <div class="cb r"><span class="lang">R · scripts/reg09_hierarchical.R (분석)</span><pre># 09 분석: 블록을 차례로 넣으며 R² 의 증가와 그 F 검정을 구한다
+library(tidyverse)
+options(pillar.sigfig = 7, width = 150)
+library(broom)
+
+kids &lt;- read_rds("dataset/working/galton_cm.rds") %&gt;%   # 01절이 정리한 자료
+  mutate(son = as.integer(sex == "아들")) %&gt;%
+  select(Family, sex, son, father, mother, Kids, height)
+
+# 블록 사이 설명변수의 상관: 높을수록 넣는 순서가 몫을 크게 바꾼다
+pred_cor &lt;- cor(select(kids, son, father, mother, Kids)) %&gt;% as_tibble(rownames = "변수")
+pred_cor
+write_csv(pred_cor, "output/reg09_predcor.csv")
+
+step1 &lt;- lm(height ~ sex, data = kids)                             # 1블록: 성별
+step2 &lt;- lm(height ~ sex + father + mother, data = kids)           # 2블록: + 부모 키
+step3 &lt;- lm(height ~ sex + father + mother + Kids, data = kids)    # 3블록: + 자녀 수
+
+# 표 9-1 모형의 유의성: 단계마다 모형 전체의 F 검정과 R², 이어서 ΔR² 와 F 변화(바로 앞 단계와 비교)
+change &lt;- bind_rows(tibble(df = NA, df.residual = NA, statistic = NA, p.value = NA),
+                    tidy(anova(step1, step2))[2, ], tidy(anova(step2, step3))[2, ])
+models &lt;- list(step1, step2, step3)
+steps &lt;- tibble(단계 = 1:3, 블록 = c("성별", "부모 키", "자녀 수")) %&gt;%
+  mutate(model_F   = map_dbl(models, ~ glance(.x)$statistic),
+         model_df1 = map_dbl(models, ~ glance(.x)$df),
+         model_df2 = map_dbl(models, ~ glance(.x)$df.residual),
+         model_p   = map_dbl(models, ~ glance(.x)$p.value),
+         r2        = map_dbl(models, ~ glance(.x)$r.squared),
+         adj_r2    = map_dbl(models, ~ glance(.x)$adj.r.squared),
+         delta_r2  = r2 - lag(r2, default = 0),
+         F_change = change$statistic, df1 = change$df, df2 = change$df.residual, p_change = change$p.value)
+steps
+write_csv(steps, "output/reg09_steps.csv")
+
+# 표 9-2 계수의 유의성: 마지막 모형의 계수마다 t 검정과 95% 신뢰구간
+coefs &lt;- tidy(step3, conf.int = TRUE)
+coefs
+write_csv(coefs, "output/reg09_coef.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg09_hierarchical.R</span><pre># A tibble: 4 × 5
+  변수           son      father      mother        Kids
+  &lt;chr&gt;        &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
+1 son     1          -0.02714839 -0.03561748 -0.06325680
+2 father -0.02714839  1           0.07366461 -0.1600229 
+3 mother -0.03561748  0.07366461  1          -0.02002964
+4 Kids   -0.06325680 -0.1600229  -0.02002964  1         
+# A tibble: 3 × 13
+   단계 블록     model_F model_df1 model_df2       model_p        r2    adj_r2    delta_r2   F_change   df1   df2      p_change
+  &lt;int&gt; &lt;chr&gt;      &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;         &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;       &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;         &lt;dbl&gt;
+1     1 성별    933.1846         1       896 5.175573e-141 0.5101643 0.5096176 0.5101643    NA           NA    NA NA           
+2     2 부모 키 529.0317         3       894 1.328888e-197 0.6396752 0.6384661 0.1295110   160.6645       2   894  2.453024e-60
+3     3 자녀 수 398.1333         4       893 9.085207e-197 0.6407210 0.6391117 0.001045727   2.599190     1   893  1.072717e- 1
+# A tibble: 5 × 7
+  term          estimate  std.error statistic       p.value   conf.low   conf.high
+  &lt;chr&gt;            &lt;dbl&gt;      &lt;dbl&gt;     &lt;dbl&gt;         &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+1 (Intercept) 41.11679   7.096427    5.794013 9.521525e-  9 27.18917   55.04441   
+2 sex아들     13.23326   0.3663222  36.12466  7.583858e-177 12.51431   13.95222   
+3 father       0.3983053 0.02956642 13.47154  8.607806e- 38  0.3402775  0.4563330 
+4 mother       0.3209553 0.03125564 10.26872  1.849975e- 23  0.2596122  0.3822983 
+5 Kids        -0.1112986 0.06903524 -1.612200 1.072717e-  1 -0.2467889  0.02419159</pre></div>
+    <div class="cb r"><span class="lang">R · scripts/reg09_check.R (검증)</span><pre># 09 검증: 마지막 단계 모형의 잔차를 점검한다
+library(tidyverse)
+options(pillar.sigfig = 7, width = 150)
+library(broom)
+library(showtext)
+font_add_google("Noto Sans KR", "notosanskr")
+showtext_auto()
+showtext_opts(dpi = 300)
+
+kids &lt;- read_rds("dataset/working/galton_cm.rds") %&gt;%   # 01절이 정리한 자료
+  mutate(son = as.integer(sex == "아들")) %&gt;%
+  select(Family, sex, son, father, mother, Kids, height)
+
+fit &lt;- lm(height ~ sex + father + mother + Kids, data = kids)   # 3단계 모형
+
+# 관측마다 적합값, 잔차, 표준화 잔차, 지렛값, Cook의 거리
+r &lt;- augment(fit, data = kids) %&gt;%
+  rename(fitted = .fitted, resid = .resid, std_resid = .std.resid, hat = .hat, cook = .cooksd)
+
+# 그림 9-1: 잔차 대 적합값 (선형성, 등분산성)
+ggplot(r, aes(fitted, resid)) +
+  geom_point(alpha = 0.4, colour = "#2f6fed") +
+  geom_hline(yintercept = 0, colour = "#0b1220") +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "#e2662a") +
+  labs(x = "적합값", y = "잔차", title = "잔차 대 적합값") +
+  theme_minimal(base_family = "notosanskr")
+ggsave("output/reg09_resid_fitted.png", width = 6, height = 4)
+
+# 그림 9-2: 표준화 잔차의 정규 Q-Q 그림 (정규성)
+ggplot(r, aes(sample = std_resid)) +
+  geom_qq(colour = "#2f6fed", alpha = 0.6) +
+  geom_qq_line(colour = "#e2662a", linewidth = 1) +
+  labs(x = "표준정규분포에서 기대하는 값", y = "표준화 잔차", title = "잔차의 정규 Q-Q 그림") +
+  theme_minimal(base_family = "notosanskr")
+ggsave("output/reg09_qq.png", width = 5, height = 5)
+
+# 잔차검정
+sw &lt;- shapiro.test(r$resid)                                  # 정규성
+X  &lt;- model.matrix(fit)[, -1]                                # 설명변수
+bp &lt;- nrow(r) * summary(lm(r$resid^2 ~ X))$r.squared         # 등분산: Breusch–Pagan (n × R²)
+checks &lt;- tibble(
+  점검   = c("정규성: Shapiro–Wilk", "등분산성: Breusch–Pagan"),
+  통계량 = c(unname(sw$statistic), bp),
+  자유도 = c("—", as.character(ncol(X))),
+  p      = c(sw$p.value, pchisq(bp, df = ncol(X), lower.tail = FALSE)))
+
+# 독립성: 자녀가 둘 이상인 가족에서, 잔차가 가족마다 다른가
+fam &lt;- r %&gt;% group_by(Family) %&gt;% filter(n() &gt;= 2) %&gt;% ungroup()
+fa  &lt;- anova(lm(resid ~ factor(Family), data = fam))
+checks &lt;- checks %&gt;%
+  add_row(점검 = "독립성: 가족에 따른 잔차 차이", 통계량 = fa$`F value`[1],
+          자유도 = paste(fa$Df[1], fa$Df[2], sep = ", "), p = fa$`Pr(&gt;F)`[1])
+checks
+write_csv(checks, "output/reg09_checks.csv")
+
+# 크게 벗어난 점과 영향점
+extremes &lt;- r %&gt;%
+  summarise(n = n(), over_2 = sum(abs(std_resid) &gt; 2), over_3 = sum(abs(std_resid) &gt; 3),
+            max_cook = max(cook), max_hat = max(hat))
+extremes
+write_csv(extremes, "output/reg09_extremes.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg09_check.R</span><pre># A tibble: 3 × 4
   점검                             통계량 자유도              p
   &lt;chr&gt;                             &lt;dbl&gt; &lt;chr&gt;           &lt;dbl&gt;
 1 정규성: Shapiro–Wilk          0.9956210 —        1.181431e- 2
@@ -2662,7 +3266,7 @@ write_csv(extremes, "output/reg08_extremes.csv")</pre></div>
       n over_2 over_3   max_cook    max_hat
   &lt;int&gt;  &lt;int&gt;  &lt;int&gt;      &lt;dbl&gt;      &lt;dbl&gt;
 1   898     37      3 0.01601726 0.02010485</pre></div>
-    <div class="cb r"><span class="lang">R · scripts/reg08_extra.R (부가)</span><pre># 08 부가: 블록의 순서를 뒤집어 각 블록의 몫이 달라지는지 본다
+    <div class="cb r"><span class="lang">R · scripts/reg09_extra.R (부가)</span><pre># 09 부가: 블록의 순서를 뒤집어 각 블록의 몫이 달라지는지 본다
 library(tidyverse)
 options(pillar.sigfig = 7, width = 150)
 library(broom)
@@ -2682,32 +3286,33 @@ reversed &lt;- tibble(단계 = 1:3, 블록 = c("자녀 수", "부모 키", "성�
          df1 = c(1, 2, 1), df2 = c(896, 894, 893),
          p_change = pf(F_change, df1, df2, lower.tail = FALSE))
 reversed
-write_csv(reversed, "output/reg08_reversed.csv")</pre></div>
-    <div class="cb"><span class="lang">출력 · reg08_extra.R</span><pre># A tibble: 3 × 8
+write_csv(reversed, "output/reg09_reversed.csv")</pre></div>
+    <div class="cb"><span class="lang">출력 · reg09_extra.R</span><pre># A tibble: 3 × 8
    단계 블록            r2   delta_r2   F_change   df1   df2      p_change
   &lt;int&gt; &lt;chr&gt;        &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;         &lt;dbl&gt;
 1     1 자녀 수 0.01610618 0.01610618   14.66737     1   896 1.371780e-  4
 2     2 부모 키 0.1156864  0.09958025   50.33550     2   894 1.928200e- 21
 3     3 성별    0.6407210  0.5250345  1304.991       1   893 7.583858e-177</pre></div>
-    <p class="note">본문으로 돌아가기: <a href="#p08">08 프롬프트로 따라 하기</a></p>
+    <p class="note">본문으로 돌아가기: <a href="#p09">09 프롬프트로 따라 하기</a></p>
   </details>
 </section>
 
-<!-- ======================= 10 ======================= -->
+<!-- ======================= 11 ======================= -->
 <section class="panel" id="wrap">
-  <div class="sec-head"><span class="sec-num">10</span><h2>정리</h2></div>
+  <div class="sec-head"><span class="sec-num">11</span><h2>정리</h2></div>
   <div class="recap">
     <p><strong>상관계수</strong> — 두 변수가 평균에서 같은 방향으로 벗어나는 정도. 단위가 없고 대칭이며 직선 관계만 잰다. 아버지–아들 \(r = 0.391\).</p>
     <p><strong>단순회귀</strong> — \(x\)가 정해졌을 때 \(Y\)의 평균을 잇는 직선. 기울기와 절편은 잔차 제곱합을 가장 작게 하는 값(최소제곱법)이고, 기울기는 \(r \cdot s_y/s_x\)와 같다. \(R^2 = r^2\).</p>
     <p><strong>잔차 분석</strong> — 선형성, 독립성, 정규성, 등분산성을 잔차로 점검한다. 형제가 섞인 자료처럼 묶음이 있으면 독립성이 깨지고 표준오차가 작게 나온다.</p>
     <p><strong>다중회귀</strong> — 다른 설명변수를 고정했을 때의 기울기(편회귀계수). 함께 움직이는 변수의 몫을 떼어 낸다. 수정 \(R^2\)와 다중공선성을 함께 본다.</p>
     <p><strong>더미변수</strong> — 범주 \(k\)개를 0/1 변수 \(k-1\)개로. 계수는 기준 범주와의 평균 차이이고, 연속변수와 함께 넣으면 평행한 직선, 곱을 넣으면 기울기도 다른 직선이 된다.</p>
+    <p><strong>변수선택과 교호작용</strong> — 후보가 많으면 수정 \(R^2\), AIC, BIC로 맞춤과 변수 수를 저울질해 고르지만, 방법마다 답이 다를 수 있고 고른 모형의 \(p\)값은 낙관적이다. 교호작용은 곱 항으로 넣어 "한 변수의 기울기가 다른 변수에 따라 다른가"를 묻고, 자료의 범위와 척도에 민감하다.</p>
     <p><strong>로지스틱 회귀</strong> — 반응이 두 범주일 때 로그 오즈에 직선을 맞춘다. 계수는 \(e^{b}\)로 바꿔 오즈비로 읽는다.</p>
     <p><strong>공분산분석</strong> — 집단 더미 + 공변량의 회귀. 집단의 계수가 보정 평균의 차이이고, 기울기 동질성은 교호작용 검정이다.</p>
     <p><strong>위계적 회귀</strong> — 미리 정한 순서로 블록을 넣으며 \(\Delta R^2\)를 검정한다. 몫은 순서에 따라 달라진다.</p>
   </div>
   <div class="stack" style="margin-top:14px">
-    <p>여덟 가지가 모두 한 문장으로 모인다. <strong>반응 = 설명변수의 직선 결합 + 흔들림.</strong> 설명변수 자리에 무엇을(연속변수, 더미, 그 곱) 넣고, 반응을 어떻게 바꾸고(그대로, 로그 오즈), 어떤 모형끼리 비교하느냐가 달라질 뿐이다.</p>
+    <p>아홉 가지가 모두 한 문장으로 모인다. <strong>반응 = 설명변수의 직선 결합 + 흔들림.</strong> 설명변수 자리에 무엇을(연속변수, 더미, 그 곱) 넣고, 반응을 어떻게 바꾸고(그대로, 로그 오즈), 어떤 모형끼리 비교하느냐가 달라질 뿐이다.</p>
     <ul>
       <li><a href="../data-science/normal-error-regression-intro.html">측정의 흔들림에서 회귀직선까지</a> — 회귀모형의 "흔들림"이 왜 정규분포인지.</li>
       <li><a href="least-squares-residuals.html">회귀분석 조금 깊이 보기 - 최소제곱과 잔차</a> — 왜 하필 제곱인가, \(R^2\)의 정체, 잔차 그림의 네 가지 모양.</li>
@@ -3207,7 +3812,103 @@ function pF(F,d1,d2){return ibeta(d2/(d2+d1*F),d2/2,d1/2);}
   draw();
 })();
 
-/* ================= 06 로지스틱 ================= */
+/* ================= 06 변수선택과 교호작용 ================= */
+(function(){
+  /* 원래 단위의 mtcars 를 06절 실습과 같은 계수로 km/L, t, L 로 바꾼다 */
+  var CARS=window.MTCARS.rows.map(function(r){return {model:r[0],kpl:r[1]*1.609344/3.785412,cyl:r[2],disp:r[3]*0.016387064,hp:r[4],drat:r[5],wt:r[6]*0.4535924,qsec:r[7],vs:r[8],am:r[9],gear:r[10],carb:r[11]};});
+  var y=CARS.map(function(d){return d.kpl;}),n=y.length;
+  var CAND=["cyl","disp","hp","drat","wt","qsec","vs","am","gear","carb"];
+  var NAME={cyl:"실린더 수",disp:"배기량",hp:"마력",drat:"기어비",wt:"무게",qsec:"가속 시간",vs:"엔진 배치",am:"변속기",gear:"기어 수",carb:"기화기 수"};
+  var CRIT={r2:{lab:"R²",big:true,d:3},adj:{lab:"수정 R²",big:true,d:3},aic:{lab:"AIC",big:false,d:2},bic:{lab:"BIC",big:false,d:2}};
+
+  /* 후보 열 개의 부분집합 1,023개를 모두 적합한다. AIC, BIC 는 R 의 AIC(), BIC() 와 같은 정의(오차분산도 모수로 센다) */
+  var MODELS=[];
+  for(var mask=1;mask<1024;mask++){
+    var vars=CAND.filter(function(v,j){return mask&(1<<j);});
+    var f=ols(CARS.map(function(d){return [1].concat(vars.map(function(v){return d[v];}));}),y);
+    var k=vars.length,ll=n*Math.log(2*Math.PI*f.rss/n)+n;
+    MODELS.push({vars:vars,k:k,r2:f.r2,adj:1-(1-f.r2)*(n-1)/(n-k-1),aic:ll+2*(k+2),bic:ll+Math.log(n)*(k+2)});
+  }
+  function label(vars){return vars.length===CAND.length?"후보 열 개 모두":vars.map(function(v){return NAME[v];}).join(" + ");}
+
+  var svgS=document.getElementById("sel-svg"),readS=document.getElementById("sel-read"),crit="bic";
+  function drawSel(){
+    clear(svgS);
+    var c=CRIT[crit],vals=MODELS.map(function(m){return m[crit];});
+    var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*0.06;
+    var step=c.big?0.1:10,y0=Math.floor((lo-pad)/step)*step,y1=Math.ceil((hi+pad)/step)*step;
+    var P=frame(svgS,{W:640,H:400,l:56,r:16,t:14,b:42,x:[0.4,10.6],y:[y0,y1]}),g=el("g",{},svgS);
+    axes(g,P,{xt:range(1,10,1),yt:range(y0,y1,step),yf:function(v){return c.big?fmt(v,1):String(Math.round(v));},xl:"넣은 변수의 수",yl:c.lab});
+    MODELS.forEach(function(m,i){el("circle",{cx:P.X(m.k+jit(i,0.3)),cy:P.Y(m[crit]),r:2.3,fill:C.muted,"fill-opacity":.28},g);});
+    var bestK=[];
+    for(var k=1;k<=10;k++){var ms=MODELS.filter(function(m){return m.k===k;});ms.sort(function(a,b){return c.big?b[crit]-a[crit]:a[crit]-b[crit];});bestK.push(ms[0]);}
+    el("path",{d:bestK.map(function(m,i){return (i?"L":"M")+P.X(m.k)+","+P.Y(m[crit]);}).join(" "),fill:"none",stroke:C.ink,"stroke-width":1.8},g);
+    bestK.forEach(function(m){el("circle",{cx:P.X(m.k),cy:P.Y(m[crit]),r:3.4,fill:C.ink},g);});
+    var best=bestK.slice().sort(function(a,b){return c.big?b[crit]-a[crit]:a[crit]-b[crit];})[0];
+    el("circle",{cx:P.X(best.k),cy:P.Y(best[crit]),r:6.5,fill:C.dau,stroke:"#fff","stroke-width":1.5},g);
+    /* 이름표는 점이 없는 쪽에 둔다: 클수록 좋은 기준은 위, 작을수록 좋은 기준은 아래 */
+    var right=best.k>6,tx=P.X(best.k)+(right?-10:10),ty=P.Y(best[crit])+(c.big?-12:24);
+    txt(g,tx,ty,label(best.vars),{"text-anchor":right?"end":"start",fill:C.dau,"font-weight":700,stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
+    var three=MODELS.filter(function(m){return m.vars.join()==="wt,qsec,am";})[0];
+    stats("sel-stats",[{k:"기준",v:c.lab},{k:"가장 좋은 모형",v:label(best.vars),hl:true},{k:"그 값",v:fmt(best[crit],c.d)},{k:"무게 + 가속 시간 + 변속기",v:fmt(three[crit],c.d)}]);
+    var msg={
+      r2:"<strong>\\(R^2\\)는 변수를 넣을수록 커지기만 한다.</strong> 검은 선이 오른쪽으로 계속 올라가, 열 개를 모두 넣은 모형("+fmt(best.r2,3)+")이 가장 좋다고 답한다. 벌점이 없으니 고르는 기준이 될 수 없다.",
+      adj:"<strong>수정 \\(R^2\\)는 변수 하나마다 작은 벌점을 준다.</strong> 검은 선이 다섯에서 가장 높고("+fmt(best.adj,3)+") 그 뒤로 내려간다. 다만 셋짜리 무게 + 가속 시간 + 변속기("+fmt(three.adj,3)+")와의 차이는 아주 작다.",
+      aic:"<strong>AIC는 계수 하나에 2만큼 벌점을 준다.</strong> 검은 선이 셋에서 바닥("+fmt(best.aic,2)+")을 찍고 다시 올라간다. 변수가 많은 모형은 잘 맞아도 벌점이 더 크다.",
+      bic:"<strong>BIC는 계수 하나에 \\(\\ln 32 = 3.47\\)만큼 벌점을 준다.</strong> AIC보다 벌점이 커서 변수가 많은 쪽이 더 가파르게 올라간다. 여기서도 셋짜리 모형("+fmt(best.bic,2)+")이 가장 작다."};
+    readS.innerHTML=msg[crit];
+  }
+  segButtons("data-crit",function(v){crit=v;drawSel();});
+  drawSel();
+
+  /* ---- 교호작용: 무게 × 변속기 ---- */
+  var svgX=document.getElementById("x-svg"),readX=document.getElementById("x-read"),xmodel="int";
+  var qm=mean(CARS.map(function(d){return d.qsec;}));
+  var F={one:ols(CARS.map(function(d){return [1,d.wt,d.qsec];}),y),
+         par:ols(CARS.map(function(d){return [1,d.wt,d.qsec,d.am];}),y),
+         int:ols(CARS.map(function(d){return [1,d.wt,d.qsec,d.am,d.wt*d.am];}),y)};
+  var Fi=(F.par.rss-F.int.rss)/(F.int.rss/(n-5)),pi=pF(Fi,1,n-5);
+  function rng(a){var w=CARS.filter(function(d){return d.am===a;}).map(function(d){return d.wt;});return [Math.min.apply(null,w),Math.max.apply(null,w)];}
+  var RA=rng(0),RM=rng(1);
+  function drawX(){
+    clear(svgX);
+    var M=F[xmodel],b=M.b;
+    var P=frame(svgX,{W:640,H:400,l:52,r:16,t:14,b:42,x:[0.6,2.6],y:[4,15]}),g=el("g",{},svgX),cp=clip(svgX,P,"x-clip");
+    el("rect",{x:P.X(RA[0]),y:P.o.t,width:P.X(RM[1])-P.X(RA[0]),height:P.o.H-P.o.t-P.o.b,fill:C.grid,"fill-opacity":.7},g);
+    axes(g,P,{xt:range(0.6,2.6,0.4),xf:function(v){return v.toFixed(1);},yt:range(4,14,2),xl:"무게 (t)",yl:"연비 (km/L)"});
+    var gl=el("g",{"clip-path":cp},svgX);
+    function line(f,r,col){
+      seg(gl,P,0.6,2.6,f,{stroke:col,"stroke-width":1.4,"stroke-dasharray":"4 4","stroke-opacity":.55});
+      seg(gl,P,r[0],r[1],f,{stroke:col,"stroke-width":2.8});
+    }
+    var txtv;
+    if(xmodel==="one"){
+      line(function(x){return b[0]+b[1]*x+b[2]*qm;},[Math.min(RA[0],RM[0]),Math.max(RA[1],RM[1])],C.ink);
+      txtv="기울기 "+fmt(b[1],2)+" km/L (1t당)";
+      readX.innerHTML="<strong>변속기를 무시하면</strong> 직선 하나가 32대를 모두 맞춘다. 가벼운 쪽은 대부분 수동, 무거운 쪽은 대부분 자동이라 무게의 몫과 변속기의 몫이 한 기울기에 섞여 있다.";
+    }else if(xmodel==="par"){
+      line(function(x){return b[0]+b[1]*x+b[2]*qm;},RA,C.son);
+      line(function(x){return b[0]+b[3]+b[1]*x+b[2]*qm;},RM,C.dau);
+      txtv="수동 − 자동 = "+fmt(b[3],2)+" km/L";
+      readX.innerHTML="<strong>변속기 더미를 더하면</strong> 기울기는 하나("+fmt(b[1],2)+"km/L, 1t당), 높이는 둘인 평행한 두 직선이 된다. 무게와 가속 시간이 같을 때 수동이 자동보다 평균 "+fmt(b[3],2)+"km/L 위에 있다. 이것이 변수선택으로 고른 모형이다.";
+    }else{
+      line(function(x){return b[0]+b[1]*x+b[2]*qm;},RA,C.son);
+      line(function(x){return b[0]+b[3]+(b[1]+b[4])*x+b[2]*qm;},RM,C.dau);
+      var xc=-b[3]/b[4];
+      el("line",{x1:P.X(xc),x2:P.X(xc),y1:P.o.t,y2:P.o.H-P.o.b,stroke:C.ink,"stroke-dasharray":"2 3"},g);
+      txt(g,P.X(xc)+5,P.o.t+14,"두 직선이 만나는 무게 "+fmt(xc,2)+"t",{fill:C.ink});
+      txtv="자동 "+fmt(b[1],2)+", 수동 "+fmt(b[1]+b[4],2)+" km/L (1t당)";
+      readX.innerHTML="<strong>무게 × 변속기를 더하면</strong> 기울기도 따로 정해진다. 무게가 1t 늘 때 자동은 "+fmt(-b[1],2)+"km/L, 수동은 "+fmt(-(b[1]+b[4]),2)+"km/L 준다. 교호작용의 검정은 \\(F(1, "+(n-5)+") = "+fmt(Fi,2)+"\\), \\(p = "+pv(pi)+"\\)다. 그런데 두 직선을 견줄 수 있는 회색 띠 안에는 차가 17대뿐이고, 기울기의 차이는 띠 밖의 아주 가벼운 수동 차와 아주 무거운 자동 차가 주로 만든다.";
+    }
+    CARS.forEach(function(d){el("circle",{cx:P.X(d.wt),cy:P.Y(d.kpl),r:4,fill:d.am?C.dau:C.son,"fill-opacity":.8,stroke:"#fff","stroke-width":.8},g);});
+    stats("x-stats",[{k:"모형",v:txtv,hl:true},{k:"R²",v:fmt(M.r2,3)},{k:"잔차 표준오차",v:fmt(M.sigma,2),u:"km/L"}]);
+  }
+  segButtons("data-xmodel",function(v){xmodel=v;drawX();});
+  drawX();
+})();
+
+
+/* ================= 07 로지스틱 ================= */
 (function(){
   var svg=document.getElementById("l-svg"),sl=document.getElementById("l-x"),out=document.getElementById("l-xv"),lpm=false;
   var X=KIDS.map(function(d){return [1,d.h];}),y=KIDS.map(function(d){return d.son;});
@@ -3241,7 +3942,7 @@ function pF(F,d1,d2){return ibeta(d2/(d2+d1*F),d2/2,d1/2);}
   draw();
 })();
 
-/* ================= 07 공분산분석 ================= */
+/* ================= 08 공분산분석 ================= */
 (function(){
   var svg=document.getElementById("a-svg"),read=document.getElementById("a-read"),mode="mean";
   var y=BT.map(function(d){return d.post;}),xbar=mean(BT.map(function(d){return d.pre;}));
@@ -3288,7 +3989,7 @@ function pF(F,d1,d2){return ibeta(d2/(d2+d1*F),d2/2,d1/2);}
   draw();
 })();
 
-/* ================= 08 위계적 회귀 ================= */
+/* ================= 09 위계적 회귀 ================= */
 (function(){
   var svg=document.getElementById("h-svg"),tb=document.querySelector("#h-table tbody"),order="sex";
   var y=KIDS.map(function(d){return d.h;}),n=y.length;
