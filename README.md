@@ -224,8 +224,8 @@ uv run python src/python/build_skeleton_zip.py final-sno   # docs/downlodable/fi
 대학원 기말 과제 "보고서에서 출발한 나의 짧은 논문"(같은 2024년 청년삶실태조사, R 전용, 마감 2026-12-18 24:00)의
 작업 폴더 뼈대는 `skeleton/term-paper-sno/`다. 학부 기말 레포트의 자료·규칙을 바탕으로, 학생이 참고 보고서에서
 연구주제와 가설을 세우고 지정 방법(t 검정, 일원·이원배치 분산분석, 카이제곱 적합도·독립성·동질성 검정, Pearson 상관,
-단순·다중선형 회귀, 로지스틱 회귀, Wilcoxon 부호순위·Mann–Whitney·Kruskal–Wallis 검정)만으로 검정해
-IMRaD·APA 7판·A4 10쪽 이내(참고문헌 최대 20개, 초록 400자 안팎, 한국어)의 PDF 논문을 작업 폴더의 `submission/`에 넣어
+단순·다중선형 회귀, 범주형 설명변수(더미변수)의 회귀, Wilcoxon 부호순위·Mann–Whitney·Kruskal–Wallis 검정)만으로 검정해
+IMRaD·APA 7판·A4 10쪽 이내(참고문헌 최대 20개, 초록 공백 제외 400자 안팎, 한국어)의 PDF 논문을 작업 폴더의 `submission/`에 넣어
 압축 파일 하나로 낸다. 효과크기는 필수, 조사 가중치는 쓰지 않는다.
 `dialogues/`는 에이전트만 쓰고 학생은 고치지 않으며, 과제는 논문과 이 기록으로 평가하고 작업 과정은 이 기록을 주된 요소로 본다. 규칙은 뼈대의 `AGENTS.md`, 논문 템플릿은 `report/template.md`에 있다.
 `dataset/`은 `skeleton/final-sno/dataset/`과 같은 파일이며, zip도 커밋하지 않는다.

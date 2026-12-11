@@ -90,7 +90,7 @@ details.practice .stage-tag.opt { background: transparent; color: var(--accent);
 <header class="panel">
 <div class="eyebrow">R을 이용한 가설검정 · 순위를 쓰는 방법</div>
 <h2 class="page-title">순위로 하는 검정 - 비모수 검정과 순위상관</h2>
-<p class="lede">t 검정, 분산분석, Pearson 상관계수는 값의 크기를 그대로 쓴다. 이 자료는 값을 <strong>순위</strong>로 바꾸어 같은 질문에 답하는 방법을 다룬다. 순위로 바꾸면 무엇이 남고 무엇을 잃는지 먼저 보고, 평균 비교의 네 가지 검정과 상관을 차례로 순위의 방법으로 옮긴다. 절마다 앞선 자료의 검정 결과와 나란히 놓아, 결론이 어디에서 같고 어디에서 달라지는지 확인한다.</p>
+<p class="lede">t 검정, 분산분석, Pearson 상관계수는 값의 크기를 그대로 쓴다. 이 자료는 같은 설계의 자료를 <strong>순위</strong>로 바꾸어 검정하는 방법을 다룬다. 설계는 같아도 검정하는 것은 평균이 아니라 순위로 본 분포의 차이여서, 답하는 질문이 조금 달라진다. 순위로 바꾸면 무엇이 남고 무엇을 잃는지, 그래서 언제 순위의 방법을 쓰는지 먼저 보고, 평균 비교의 네 가지 검정과 상관을 차례로 순위의 방법으로 옮긴다. 절마다 앞선 자료의 검정 결과와 나란히 놓아, 결론이 어디에서 같고 어디에서 달라지는지 확인한다.</p>
 <dl class="facts">
 <div><dt>도구</dt><dd>R, VS Code. 추가 패키지는 HSAUR3(자료), rstatix(사후검정), 그림을 그릴 때 tidyverse와 showtext. 설치는 <a href="../data-science/VScode-R-languageserver.html">VS Code에서 R 실행하기</a>에 있다.</dd></div>
 <div><dt>앞서 볼 자료</dt><dd><a href="mean-test-with-r.html">모집단 평균에 대한 가설검정</a>, <a href="anova-with-r.html">분산분석</a>, <a href="regression-analysis.html#correlation">두 변수의 상관</a></dd></div>
@@ -124,6 +124,25 @@ details.practice .stage-tag.opt { background: transparent; color: var(--accent);
 <tr><td>잃는 것</td><td>얼마나 큰지의 간격. 아프리카코끼리의 뇌가 사람의 4.3배여도 순위 차이는 2일 뿐이다</td></tr>
 <tr><td>얻는 것</td><td>극단값 하나가 결과를 끌고 가지 못한다. 동점이 없으면 순위는 언제나 1부터 \(n\)까지의 정수이므로, 영가설 하(under \(H_0\))의 분포를 모집단의 모양을 몰라도 셀 수 있다</td></tr>
 </tbody></table></div>
+<h3 id="when">언제 순위 검정을 쓰나</h3>
+<p>순위로 하는 검정을 흔히 비모수 검정(nonparametric test)이라 부른다. 다음 두 경우에 쓴다. 하나는 t 검정이나 분산분석이 기대는 조건이 자료에서 흔들리는 경우다. 다른 하나는 질문 자체가 값의 크기보다 순서에 관한 경우다. 어느 쪽인지는 자료가 어떻게 측정되었는지와 무엇을 알고 싶은지를 보고 <strong>분석 전에</strong> 정한다.</p>
+<div class="scroll"><table class="check">
+<thead><tr><th>상황</th><th>왜 순위가 맞나</th><th>이 자료에서</th></tr></thead>
+<tbody>
+<tr><td>값이 순서만 뜻한다</td><td>만족도(매우 불만 ~ 매우 만족)나 통증 등급처럼 1점과 2점 사이가 3점과 4점 사이와 같다고 하기 어려우면, 평균과 표준편차의 뜻이 흐려진다. 순위는 순서만 쓰므로 이런 값에 맞는다</td><td>—</td></tr>
+<tr><td>작은 표본, 정규분포와 먼 모양</td><td>t 검정의 <i>p</i>값은 표본평균의 분포가 정규분포에 가깝다는 데 기댄다. 표본이 크면 이 조건이 대체로 맞지만, 작은 표본에 심한 치우침이나 극단값이 있으면 근사가 거칠어진다. 순위 검정의 영가설 분포는 모집단의 모양을 몰라도 정확히 셀 수 있다</td><td><a href="#signed">02절</a> 환자 10명 가운데 한 명의 차이가 4.6시간으로 다른 환자보다 훨씬 크다</td></tr>
+<tr><td>극단값, 두꺼운 꼬리</td><td>평균과 표준편차는 값 몇 개에 끌려가지만 순위는 한 칸씩만 움직인다. 꼬리가 두꺼운 분포에서는 순위 검정의 검정력이 t 검정보다 높을 수 있다</td><td><a href="#rankcor">06절</a> 코끼리와 공룡 때문에 Pearson 상관은 −.005이지만 Spearman 순위상관은 .716이다</td></tr>
+<tr><td>한쪽 끝에 몰린 값</td><td>점수가 0 아래로 내려갈 수 없어 0 근처에 몰리거나, 측정 한계 아래의 값처럼 순서만 아는 값이 있다. 이런 값도 동점으로 두면 순위로 쓸 수 있다</td><td><a href="#mw">03절</a> BDI 점수가 0에서 끊기고 오른쪽으로 긴 꼬리가 있다</td></tr>
+<tr><td>"더 큰 경향"이 질문</td><td>평균의 차이보다 한 집단에서 뽑은 값이 다른 집단보다 클 확률(우월확률)이 궁금하다면, 순위의 방법이 그 질문에 직접 답한다. 한쪽이 커질 때 다른 쪽도 커지는지(단조 관계)가 궁금할 때도 같다</td><td><a href="#mw">03절</a> 우월확률 .632, <a href="#rankcor">06절</a> 몸무게와 뇌 무게의 단조 관계</td></tr>
+</tbody></table></div>
+<p>반대로 값을 그대로 쓰는 방법이 나은 경우도 있다.</p>
+<ul>
+<li><strong>질문이 평균이나 합계 자체일 때.</strong> 진료비처럼 오른쪽으로 치우친 값이어도, 예산을 정하는 데 필요한 것은 평균(곧 합계)이다. 이때 순위 검정의 결과는 질문에 대한 답이 되지 않는다.</li>
+<li><strong>표본이 충분히 크고 평균의 차이를 물을 때.</strong> t 검정(Welch)과 분산분석은 정규성에서 조금 벗어나도 결과가 크게 흔들리지 않는다.</li>
+<li><strong>차이의 크기를 원래 단위로 말해야 할 때.</strong> 순위는 간격을 버린다. 순위 검정을 쓰더라도 중앙값이나 Hodges–Lehmann 추정값을 원래 단위로 함께 적는다.</li>
+<li><strong>공변량이나 교호작용을 넣어야 할 때.</strong> 여기서 다루는 순위 검정으로는 어렵고, 회귀모형을 쓴다.</li>
+</ul>
+<p>정규성 검정의 결과로 방법을 고르지 않는 이유와 상황별 권장은 <a href="#choose">07절</a>에 모았다.</p>
 <h3>평균 비교와의 대응</h3>
 <p>네 검정과 상관이 모두 같은 생각에서 나온다. 값의 자리에 순위를 넣는 것이다.</p>
 <div class="scroll"><table class="map">
@@ -144,9 +163,11 @@ details.practice .stage-tag.opt { background: transparent; color: var(--accent);
 <div class="section-head"><span class="section-num">02</span><h2>Wilcoxon 부호순위 검정</h2></div>
 <h4 class="stage"><span class="stage-tag">질문</span><span>두 약의 수면 효과가 다른가</span></h4>
 <p>Student(1908)가 t 검정을 소개하며 쓴 자료다. 같은 환자 10명이 두 약을 먹었고, 값은 평소보다 늘어난 수면 시간이다. 환자마다 약 2에서 약 1을 뺀 차이를 본다.</p>
+<div class="callout"><p><strong>왜 순위 검정인가.</strong> 환자가 10명뿐이고, 차이 가운데 4.6시간 하나가 나머지(0~2.4시간)보다 훨씬 크다. 이 값 하나가 차이의 표준편차를 0.66시간에서 1.23시간으로 거의 두 배로 키운다. 표본이 이만큼 작으면 차이의 분포가 정규분포에 가까운지 자료로 확인하기도 어렵다. 그래서 큰 값 하나에 덜 흔들리는 순위 검정을 쓰고, 대응표본 t 검정과 결론을 견준다(<a href="#when">01절의 상황표</a>).</p></div>
 <div class="readout math">
-\[H_0: \text{차이의 분포가 0을 중심으로 대칭이다} \qquad H_1: \text{0을 중심으로 대칭이 아니다(0에서 치우쳐 있다)}\]
+\[H_0: \text{차이의 분포의 중심이 0이다} \qquad H_1: \text{차이의 분포의 중심이 0이 아니다}\]
 </div>
+<p>차이의 분포가 어떤 값을 중심으로 대칭이라고 가정하고, 그 중심이 0인지 검정한다. 분포가 대칭이 아니면 중심이 0이어도 유의하게 나올 수 있어, 결과를 위치의 차이로 읽기 어렵다.</p>
 <div class="scroll"><table class="stat">
 <caption>표 1. 환자별 차이(시간)와 부호순위. 차이가 0인 5번 환자는 빼고 순위를 매긴다</caption>
 <thead><tr><th>환자</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead>
@@ -154,6 +175,7 @@ details.practice .stage-tag.opt { background: transparent; color: var(--accent);
 <tr><td>차이</td><td>1.2</td><td>2.4</td><td>1.3</td><td>1.3</td><td>0.0</td><td>1.0</td><td>1.8</td><td>0.8</td><td>4.6</td><td>1.4</td></tr>
 <tr><td>절댓값의 순위</td><td>3</td><td>8</td><td>4.5</td><td>4.5</td><td>–</td><td>2</td><td>7</td><td>1</td><td>9</td><td>6</td></tr>
 </tbody></table></div>
+<p>이 검정의 생각은 줄다리기와 같다. 환자마다 차이의 부호에 따라 "약 2가 낫다(+)" 편이나 "약 1이 낫다(−)" 편에 서서 줄을 당긴다고 보자. 각 편의 힘을 숫자로 나타내려면 먼저 사람마다 힘을 정해야 한다. 차이의 부호를 떼고 크기만 보아 가장 작은 사람에게 1, 그다음에 2, …, 가장 큰 사람에게 \(n\)을 준다. 그리고 + 편에 선 사람들의 힘을 더해 \(V^+\), − 편에 선 사람들의 힘을 더해 \(V^-\)를 얻는다. 아래의 통계량 \(V\)가 \(V^+\)다. 두 편의 힘을 합하면 누가 어느 편에 서든 늘 \(1+2+\cdots+n = n(n+1)/2\)이다. 그래서 균형을 이루면 양쪽이 그 절반인 \(n(n+1)/4\)씩 갖고, 쏠림의 정도는 \(V^+\)가 이 절반에서 얼마나 떨어졌는지(또는 \(V^+ - V^-\)가 0에서 얼마나 먼지)로 나타낸다. 다만 차이가 없어도 우연히 조금은 쏠리므로, "많이 쏠렸다"의 기준은 따로 정한다. 각 사람이 동전 던지기로 편을 고른다고 보고 나올 수 있는 \(2^n\)가지 경우를 모두 센 뒤, 관측한 쏠림 이상이 나오는 비율, 곧 \(p\)값으로 정한다.</p>
 <h4 class="stage"><span class="stage-tag">계산</span><span>부호가 동전 던지기라면</span></h4>
 <p>통계량 \(V\)는 차이가 양수인 환자의 순위를 더한 값이다. 여기서는 아홉 명 모두 양수이므로 \(V = 1 + 2 + \cdots + 9 = 45\), 나올 수 있는 가장 큰 값이다. 영가설이 맞으면 순위는 그대로 두고 부호만 반반의 확률로 정해지므로, 아홉 명의 부호가 놓이는 \(2^9 = 512\)가지를 모두 세면 영가설 하(under \(H_0\))의 분포가 된다.</p>
 <div class="fig">
@@ -168,10 +190,11 @@ details.practice .stage-tag.opt { background: transparent; color: var(--accent);
   <div class="metrics" id="sg-read"></div>
   <p class="figcap">왼쪽은 환자별 차이와 순위, 오른쪽은 부호의 모든 경우를 세어 얻은 \(V\)의 분포다. 주황 막대가 관측값만큼 극단적인 경우다. 가장 큰 차이를 빼면 t는 오히려 커진다. 4.6이 평균을 올린 것보다 표준편차를 더 키웠기 때문이다. 이 단추는 극단값의 영향을 보려는 것이고, 실제 분석에서 값이 크다는 이유만으로 빼지 않는다.</p>
 </div>
+<p>여기서는 9명의 힘의 합이 45이고 균형점은 22.5인데, 45를 모두 + 편이 가졌다. 이만큼 쏠리는 경우는 512가지 가운데 양쪽 끝 2가지뿐이다.</p>
 <h4 class="stage"><span class="stage-tag">결론</span><span>약 2에서 수면이 더 늘었다</span></h4>
 <p>양쪽 끝(\(V = 45\)와 \(V = 0\))이 512가지 가운데 2가지이므로 정확한 \(p = 2/512 = .004\)다. 정규분포로 근사하고 연속성을 보정하면 \(p = .009\)다. 대응표본 t 검정은 \(t(9) = 4.06\), \(p = .003\)으로 결론이 같다. 차이의 대푯값으로는 차이를 둘씩(자기 자신과의 짝도 포함해) 짝지어 낸 평균들의 중앙값(Hodges–Lehmann 추정값, R 출력의 pseudomedian)을 쓰고, 여기서는 1.3시간, 95% 신뢰구간 [0.8, 2.8]이다(정규근사).</p>
-<div class="callout caution" id="version"><p><strong>R 버전에 따라 값이 다르다.</strong> R 4.6.0부터 <code>wilcox.test()</code>는 표본이 작으면(각 50개 미만) 동점이 있어도 정확한 \(p\)값을 기본으로 낸다. 차이가 0인 값의 처리도 달라서, 같은 자료에 인수를 주지 않으면 0을 포함해 순위를 매긴 \(V = 54\), \(p = .0039\)가 나온다. 이전 버전은 동점이 있으면 경고와 함께 정규근사로 바뀌어 \(V = 45\), \(p = .0091\)이다. 이 자료의 코드는 <code>exact = FALSE</code>를 적어 어느 버전에서나 정규근사 값이 나오게 했다. 보고할 때는 R 버전과 정확·근사 중 무엇인지 함께 적는다.</p></div>
-<div class="callout"><p><strong>결과 보고 예시.</strong> 두 약의 수면 시간 차이를 Wilcoxon 부호순위 검정으로 비교했다. 차이가 0인 1명을 뺀 9명 모두 약 2에서 수면이 더 늘었고, 이 차이는 유의했다, <i>V</i> = 45, 정확 <i>p</i> = .004, 순위 이연상관 <i>r</i> = 1.00. 차이의 Hodges–Lehmann 추정값은 1.3시간, 95% CI [0.8, 2.8](정규근사)이었다.</p></div>
+<div class="callout caution" id="version"><p><strong>R 버전에 따라 값이 다르다.</strong> R 4.6.0부터 <code>wilcox.test()</code>는 표본이 작으면(각 50개 미만) 동점이 있어도 정확한 \(p\)값을 기본으로 낸다. 이때 차이가 0인 값도 순위에 넣으므로, 같은 자료에 인수를 주지 않으면 \(V = 54\), \(p = .0039\)가 나온다. 이전 버전은 동점이 있으면 경고와 함께 정규근사로 바뀌어 \(V = 45\), \(p = .0091\)이다. 이 자료의 코드는 <code>exact = FALSE</code>로 정규근사를 지정했고, 실린 값은 <strong>R 4.6.0에서 재현한 값</strong>이다. R 4.6.0의 정규근사는 \(V\)를 셀 때 0을 빼지만, 추정값 1.3시간과 신뢰구간 [0.8, 2.8]은 0을 넣고 계산한다. 0을 입력에서 미리 빼면 \(V = 45\)는 같고 추정값과 구간은 1.4시간, [1.05, 2.95]로 바뀐다. 정규근사의 0 처리도 버전마다 달라서, R 개발 버전 문서에 따르면 R 4.7.0부터는 정규근사에서도 0을 순위에 넣는다. 보고할 때는 R 버전, 정확·근사 중 무엇인지, 차이가 0인 값을 어떻게 다루었는지 함께 적는다.</p></div>
+<div class="callout"><p><strong>결과 보고 예시.</strong> 두 약의 수면 시간 차이를 Wilcoxon 부호순위 검정으로 비교했다. 차이가 0인 1명을 뺀 9명 모두 약 2에서 수면이 더 늘었고, 이 차이는 유의했다, <i>V</i> = 45, 정확 <i>p</i> = .004(차이가 0인 1명을 빼고 순위를 매김), 순위 이연상관 <i>r</i> = 1.00. 차이의 Hodges–Lehmann 추정값은 1.3시간, 95% CI [0.8, 2.8](R 4.6.0, 정규근사, 0을 포함해 계산)이었다.</p></div>
 
 <details class="fold practice" id="practice-signed">
 <summary>실습: 프롬프트로 만들고 확인하기 · scripts/np01_signed.R</summary>
@@ -191,7 +214,7 @@ d &lt;- round(drug2 - drug1, 1)        # 부동소수점 오차로 동점이 깨
 quantile(d)
 table(sign(d))                      # -1, 0, 1인 환자 수
 
-# exact = FALSE: 어느 R 버전에서나 정규근사(연속성 보정)
+# exact = FALSE: 정규근사(연속성 보정). 0을 다루는 방식이 R 버전마다 다르다(02절의 주의)
 wilcox.test(d, exact = FALSE, conf.int = TRUE)</pre></div>
 </details>
 <h4>무엇을 확인하나 · 필수</h4>
@@ -199,7 +222,7 @@ wilcox.test(d, exact = FALSE, conf.int = TRUE)</pre></div>
 <thead><tr><th>항목</th><th>확인할 것</th></tr></thead>
 <tbody>
 <tr><td>차이</td><td>10명 가운데 0이 1명, 양수가 9명인가. 중앙값이 1.3인가.</td></tr>
-<tr><td>검정</td><td><i>V</i> = 45, <i>p</i> = .009, 추정값 1.3, 구간 [0.8, 2.8]인가. <i>V</i> = 54가 나왔다면 0을 포함해 순위를 매긴 것이다.</td></tr>
+<tr><td>검정</td><td><i>V</i> = 45, <i>p</i> = .009, 추정값 1.3, 구간 [0.8, 2.8]인가(R 4.6.0 기준). <i>V</i> = 54가 나왔다면 0을 포함해 순위를 매긴 것이다.</td></tr>
 <tr><td>문장</td><td>"평균이 유의하게 다르다"고 쓰지 않았는가.</td></tr>
 </tbody></table></div>
 <h4 class="stage"><span class="stage-tag opt">부가</span><span>분석할 때 고려할 것</span></h4>
@@ -253,6 +276,7 @@ R.version.string</pre></div>
 <p>Wilcoxon 순위합 검정(rank-sum test)이라고도 한다. R의 출력에는 이 이름이 나온다.</p>
 <h4 class="stage"><span class="stage-tag">질문</span><span>2개월 뒤 우울 점수의 분포가 두 치료에서 다른가</span></h4>
 <p>일반 치료(TAU) 45명과 컴퓨터 인지행동치료(BtheB) 52명의 2개월 뒤 BDI 점수다. 높을수록 우울하다. 점수가 0에서 끊기고 오른쪽으로 긴 꼬리가 있다.</p>
+<div class="callout"><p><strong>왜 순위 검정인가.</strong> BDI는 0~3점짜리 문항 21개를 더한 점수라, 1점 차이가 어디서나 같은 크기의 우울을 뜻한다고 보기 어렵다. 또 0 아래로 내려갈 수 없어 낮은 쪽이 막혀 있고, 특히 BtheB 집단은 오른쪽으로 꼬리가 길다. 질문도 "평균이 얼마나 다른가"보다 "어느 치료를 받은 쪽의 점수가 높은 경향인가"에 가깝다. 다만 집단마다 45명, 52명으로 표본이 작지 않아 Welch t 검정도 쓸 수 있으므로, 결론에서 두 결과를 함께 본다.</p></div>
 <div class="readout math">
 \[H_0: \text{두 집단의 분포가 같다} \qquad H_1: \text{한 집단의 값이 다른 집단의 값보다 큰 경향이 있다}\]
 </div>
@@ -263,8 +287,10 @@ R.version.string</pre></div>
 <tr><td>TAU</td><td>45</td><td>19.47</td><td>11.08</td><td>20.0</td><td>9.0</td><td>27.0</td><td>55.86</td></tr>
 <tr><td>BtheB</td><td>52</td><td>14.71</td><td>10.12</td><td>12.5</td><td>7.0</td><td>20.5</td><td>43.07</td></tr>
 </tbody></table></div>
+<p>이 검정의 생각은 두 팀의 맞대결과 같다. TAU 팀의 \(n_1\)명이 BtheB 팀의 \(n_2\)명과 한 번씩 모두 맞붙는다고 보자. 점수가 더 높은 쪽이 1점을 얻고, 같으면 0.5점씩 나눈다. 맞대결은 모두 \(n_1 n_2\)번이므로, 누가 이기든 두 팀이 얻는 점수의 합은 늘 \(n_1 n_2\)다. TAU 팀이 얻은 점수가 아래의 통계량 \(U\)다. 두 집단의 분포가 같으면 맞대결마다 어느 쪽이 높을지가 반반이다. 그래서 균형을 이루면 두 팀이 그 절반인 \(n_1 n_2/2\)씩 갖고, 쏠림의 정도는 \(U\)가 이 절반에서 얼마나 떨어졌는지(또는 \(U/(n_1 n_2)\)가 .5에서 얼마나 먼지)로 나타낸다. 다만 차이가 없어도 우연히 조금은 쏠리므로, "많이 쏠렸다"의 기준은 따로 정한다. 두 집단의 분포가 같다면 누가 어느 팀에 들어갔는지는 우연일 뿐이다. 그러므로 전체 \(n_1 + n_2\)명을 \(n_1\)명과 \(n_2\)명으로 나누는 모든 경우에서 \(U\)를 구하고, 관측한 쏠림 이상이 나오는 비율, 곧 \(p\)값으로 정한다. 경우가 너무 많으면 정규분포로 근사한다.</p>
 <h4 class="stage"><span class="stage-tag">계산</span><span>모든 쌍을 한 번씩 붙여 본다</span></h4>
 <p>TAU에서 한 명, BtheB에서 한 명을 골라 점수를 비교한다. 가능한 쌍은 \(45 \times 52 = 2340\)개다. TAU의 점수가 더 높은 쌍을 1, 같은 쌍을 0.5로 세어 더한 값이 통계량 \(U\)다. 순위의 합에서 구해도 같은 값이 나온다.</p>
+<p>순위의 합은 이렇게 구한다. 두 집단을 합친 97명을 점수가 낮은 순서로 세워 1부터 97까지 순위를 매긴다(동점은 평균 순위). 그 가운데 TAU 45명의 순위만 더한 것이 TAU의 순위합 \(R_{\text{TAU}} = 2513.5\)이고, 표 2의 평균 순위 55.86은 이 합을 45로 나눈 값이다. 한 사람의 순위는 자기보다 점수가 낮은 사람 수에 1을 더한 값이다(점수가 같은 사람은 0.5명으로 센다). 그래서 순위합에는 TAU가 BtheB보다 높은 횟수와 TAU끼리 비교한 몫이 함께 들어 있다. TAU끼리의 몫은 점수와 상관없이 늘 \(1 + 2 + \cdots + 45 = n_1(n_1+1)/2 = 1035\)이다. 이는 TAU 45명이 1~45위를 모두 차지했을 때의 순위합이기도 하다. 따라서 이를 빼면 \(U\)만 남는다.</p>
 <div class="fig">
   <svg id="dom" viewBox="0 0 640 430" role="img" aria-label="TAU 45명과 BtheB 52명의 모든 쌍을 비교한 격자"></svg>
   <div class="legend"><span><i class="sq" style="background:var(--g1)"></i>TAU가 더 높다 1441쌍</span><span><i class="sq" style="background:#c3cad9"></i>같다 75쌍</span><span><i class="sq" style="background:var(--g2)"></i>BtheB가 더 높다 824쌍</span></div>
@@ -274,12 +300,14 @@ R.version.string</pre></div>
 \[U = 1441 + \frac{75}{2} = 1478.5 = R_{\text{TAU}} - \frac{n_1(n_1+1)}{2} = 2513.5 - \frac{45 \times 46}{2}\]
 \[\hat{P} = \frac{U}{n_1 n_2} = \frac{1478.5}{2340} = .632, \qquad r = 2\hat{P} - 1 = .264\]
 </div>
-<p>\(\hat{P}\)는 우월확률(probability of superiority)이다. TAU에서 한 명, BtheB에서 한 명을 무작위로 뽑으면 TAU의 점수가 더 높을 확률이 약 63%다(동점은 반으로 센다). 이것이 Mann–Whitney 검정이 재는 양이고, \(r\)은 이 확률을 −1에서 1 사이로 옮긴 순위 이연상관(rank-biserial correlation)이다.</p>
+<p>\(\hat{P}\)는 우월확률(probability of superiority) \(\Pr(X &gt; Y) + \tfrac{1}{2}\Pr(X = Y)\)를 표본에서 추정한 값이다. \(X\)는 TAU에서, \(Y\)는 BtheB에서 무작위로 뽑은 한 명의 점수다. 이 자료에서 TAU가 엄밀히 더 높은 쌍은 \(1441/2340 = 61.6\%\)이고, 점수가 같은 쌍 \(75/2340 = 3.2\%\)의 절반을 더하면 63.2%가 된다. \(r\)은 이 값을 −1에서 1 사이로 옮긴 순위 이연상관(rank-biserial correlation)이다.</p>
+<p>다만 R이 내는 \(p\)값은 <strong>두 분포가 똑같다</strong>는 영가설 아래에서 계산한다. 유의하면 두 분포가 다르다고 말할 수 있지만, 두 분포의 모양이나 퍼짐이 다를 때 이 검정을 "우월확률이 .5인가"에 대한 검정으로 읽을 수는 없다(Fay &amp; Proschan, 2010). 우월확률은 차이가 어느 쪽으로 얼마나 나는지 보여 주는 효과크기로 읽는다.</p>
+<p>여기서는 2340번의 맞대결에서 균형점이 1170인데, TAU 팀이 1478.5점을 가져갔다. 97명을 45명과 52명으로 나누는 경우는 약 \(10^{28}\)가지라 모두 셀 수 없다. 정규분포로 근사하면 이만큼 이상 쏠리는 경우는 약 2.6%다.</p>
 <h4 class="stage"><span class="stage-tag">결론</span><span>일반 치료 쪽의 점수가 높은 경향이 있다</span></h4>
 <p>정규근사(연속성 보정)로 \(W = 1478.5\), \(p = .026\)이다. R은 첫 번째 집단의 \(U\)를 \(W\)라는 이름으로 보고한다. Welch t 검정은 \(t(90.0) = 2.19\), \(p = .031\)로 결론이 같다. 점수 차이의 Hodges–Lehmann 추정값은 2340개 쌍 차이의 중앙값인 5점이고, 95% 신뢰구간은 [0.0, 9.0]이다. 하한이 0에 거의 닿아 있으므로 차이의 크기에 대해서는 조심스럽게 말한다.</p>
 <div class="callout caution"><p><strong>5점은 중앙값의 차이가 아니다.</strong> 두 중앙값의 차이는 20 − 12.5 = 7.5점이다. R이 내는 추정값은 "두 집단에서 하나씩 뽑은 값의 차이"의 중앙값이라 둘은 다르다. 그리고 이 값을 위치의 이동으로 읽으려면 두 분포의 모양이 비슷해야 한다. 두 집단의 퍼진 정도가 크게 다르면 중앙값이 같아도 Mann–Whitney 검정이 유의할 수 있다(Divine 외, 2018).</p></div>
 <div class="callout"><p><strong>치료 전 점수는 아직 쓰지 않았다.</strong> 이 비교는 2개월 뒤 점수만 본 것이다. 치료 전 점수를 함께 넣어 정밀도를 높이는 방법은 <a href="regression-analysis.html#ancova">공분산분석</a>에 있다. 순위 검정은 공변량을 다루기 어렵다는 점도 한계다.</p></div>
-<div class="callout"><p><strong>결과 보고 예시.</strong> 2개월 뒤 BDI 점수는 일반 치료 집단(<i>Mdn</i> = 20.0, <i>n</i> = 45)이 BtheB 집단(<i>Mdn</i> = 12.5, <i>n</i> = 52)보다 높은 경향이 있었다, Mann–Whitney <i>U</i> = 1478.5, <i>p</i> = .026(정규근사, 연속성 보정), 순위 이연상관 <i>r</i> = .26. 일반 치료 환자의 점수가 BtheB 환자보다 높을 확률은 .63으로 추정되었다(동점은 반으로 셈).</p></div>
+<div class="callout"><p><strong>결과 보고 예시.</strong> 2개월 뒤 점수가 관측된 97명을 비교했다. 2개월 뒤 BDI 점수는 일반 치료 집단(<i>Mdn</i> = 20.0, <i>n</i> = 45)이 BtheB 집단(<i>Mdn</i> = 12.5, <i>n</i> = 52)보다 높은 경향이 있었다, Mann–Whitney <i>U</i> = 1478.5, <i>p</i> = .026(정규근사, 연속성 보정), 순위 이연상관 <i>r</i> = .26. 일반 치료 환자의 점수가 BtheB 환자보다 높을 확률은 .63으로 추정되었다(동점은 반으로 셈).</p></div>
 
 <details class="fold practice" id="practice-mw">
 <summary>실습: 프롬프트로 만들고 확인하기 · scripts/np02_mw.R</summary>
@@ -364,10 +392,12 @@ t.test(bdi.2m ~ treatment, data = b)</pre></div>
 <section class="panel" id="kw">
 <div class="section-head"><span class="section-num">04</span><h2>Kruskal–Wallis 검정</h2></div>
 <h4 class="stage"><span class="stage-tag">질문</span><span>세 조건의 식물 무게 분포가 같은가</span></h4>
-<p><a href="anova-with-r.html#oneway">일원배치 분산분석</a>에서 \(F(2, 27) = 4.85\), \(p = .016\)을 얻은 <code>PlantGrowth</code> 30개체다. 그 자료에서 등분산과 정규성 가정이 유지되었으므로 주된 분석은 분산분석이다. 여기서는 같은 자료를 순위로 다시 분석해 무엇이 같고 다른지 본다.</p>
+<p><a href="anova-with-r.html#oneway">일원배치 분산분석</a>에서 \(F(2, 27) = 4.85\), \(p = .016\)을 얻은 <code>PlantGrowth</code> 30개체다.</p>
+<div class="callout caution"><p><strong>순위 검정이 필요한 상황은 아니다. 이 절은 예시로 구한다.</strong> 분산분석 자료에서 확인했듯이 이 자료는 등분산과 정규성 가정이 유지되고, 세 집단 모두 대칭에 가깝다. 무게는 간격이 뜻을 갖는 값이어서 주된 분석은 분산분석이다. 여기서는 Kruskal–Wallis 검정의 계산을 보이려고 같은 자료를 순위로 다시 분석한다. 그리고 가정이 맞는 자료에서 두 방법이 어떻게 같고 다른지 본다.</p></div>
 <div class="readout math">
 \[H_0: \text{세 집단의 분포가 같다} \qquad H_1: \text{적어도 한 집단의 값이 다른 집단보다 크거나 작은 경향이 있다}\]
 </div>
+<p>이 검정의 생각은 여러 반 학생을 섞어 한 줄로 세우는 것과 같다. 모든 집단의 \(N\)개를 값이 작은 순서로 한 줄에 세우고, 앞에서부터 1, 2, …, \(N\)번 자리를 준다. 그리고 집단마다 자리 번호의 평균(평균 순위)을 구한다. 자리 번호 전체의 평균은 누가 어디에 서든 늘 \((N+1)/2\)다. 집단들의 분포가 같으면 어느 집단이든 줄 전체에 고르게 흩어지므로, 각 집단의 평균 자리도 이 균형점 근처에 온다. 쏠림의 정도는 집단마다 평균 자리가 균형점에서 떨어진 거리를 제곱하고, 집단 크기를 곱해 모두 더한 값으로 나타낸다. 이를 척도에 맞춘 것이 아래의 통계량 \(H\)다. 거리를 제곱하는 것은 앞으로 쏠린 집단과 뒤로 쏠린 집단이 서로 지워지지 않게 하려는 것이다. 다만 차이가 없어도 우연히 조금은 쏠리므로, "많이 쏠렸다"의 기준은 따로 정한다. 집단 이름표를 무작위로 다시 붙이는 모든 경우에서 \(H\)를 구하고, 관측한 쏠림 이상이 나오는 비율, 곧 \(p\)값으로 정한다. 경우가 너무 많으면 자유도 \(k - 1\)인 \(\chi^2\) 분포로 근사한다.</p>
 <h4 class="stage"><span class="stage-tag">계산</span><span>집단의 평균 순위가 전체 평균 순위에서 얼마나 벗어났나</span></h4>
 <p>30개를 한 줄로 세워 순위를 매기면 전체 평균 순위는 \((30 + 1)/2 = 15.5\)다. 영가설이 맞으면 집단의 평균 순위도 15.5 근처여야 한다.</p>
 <div class="fig">
@@ -382,7 +412,14 @@ t.test(bdi.2m ~ treatment, data = b)</pre></div>
 <div class="readout math">
 \[H = \frac{12}{N(N+1)} \sum_j n_j\,(\bar{R}_j - 15.5)^2 = \frac{12}{30 \times 31} \times 10\,\{(-0.75)^2 + (-5.15)^2 + 5.90^2\} = 7.986\]
 </div>
+<p>식의 각 부분은 이렇게 구한다. 세 집단을 합친 30개를 무게가 가벼운 순서로 세워 1부터 30까지 순위를 매긴다(동점은 평균 순위). 집단마다 그 집단 10개의 순위를 평균한 것이 \(\bar{R}_j\)이고, ctrl 14.75, trt1 10.35, trt2 21.40이다. 여기서 15.5를 빼면 −0.75, −5.15, 5.90이다. 이 차이를 제곱하고 집단 크기 \(n_j = 10\)을 곱해 더하면 \(10 \times 61.895 = 618.95\)다. 이 값은 분산분석의 집단 간 제곱합을 값 대신 순위로 계산한 것이다.</p>
+<p>앞의 \(12/\{N(N+1)\}\)은 척도를 맞추는 값이다. 동점이 없으면 순위 1부터 \(N\)까지 전체의 제곱합은 자료와 상관없이 늘 \(N(N^2-1)/12\)이고, 여기서는 2247.5다. 그래서 \(H\)는 다음처럼 쓸 수 있다.</p>
+<div class="readout math">
+\[H = (N-1) \times \frac{\text{순위의 집단 간 제곱합}}{\text{순위의 전체 제곱합}} = 29 \times \frac{618.95}{2247.5} = 7.986, \qquad \frac{N-1}{N(N^2-1)/12} = \frac{12}{N(N+1)}\]
+</div>
+<p>곧 \(H\)는 순위의 전체 흩어짐 가운데 집단 차이가 차지하는 몫에 \(N - 1\)을 곱한 값이다. 그래서 효과크기 \(\varepsilon^2 = H/(N-1)\)이 순위로 한 분산분석의 \(\eta^2\)와 같아진다. 동점이 있으면 전체 제곱합이 조금 줄어든다(여기서는 2247.0). 이 값을 실제 순위로 다시 계산하는 것이 아래의 동점 보정이다.</p>
 <p>동점(4.17이 두 번)을 보정하면 \(H = 7.988\)이고, 영가설 하(under \(H_0\))에서 자유도 \(k - 1 = 2\)인 \(\chi^2\) 분포로 근사해 \(p = .018\)이다. 분산분석의 \(p = .016\)과 거의 같다. 효과크기는 \(\varepsilon^2 = H/(N - 1) = 7.988/29 = .275\)다.</p>
+<p>여기서는 균형점 15.5에 대해 ctrl의 평균 자리가 14.75로 거의 제자리다. trt1은 10.35로 가벼운 쪽으로, trt2는 21.40으로 무거운 쪽으로 쏠렸다. 30개에 이름표를 다시 붙이는 경우는 약 \(5.6 \times 10^{12}\)가지다. \(\chi^2\) 분포로 근사하면 이만큼 이상 쏠리는 경우는 약 1.8%다.</p>
 <h4 class="stage"><span class="stage-tag">사후검정</span><span>어느 쌍이 다른가: Dunn 검정</span></h4>
 <p>Dunn 검정(Dunn, 1964)은 전체에서 매긴 순위를 그대로 써서 두 집단의 평균 순위 차이를 검정한다. 쌍마다 Mann–Whitney 검정을 따로 하면 쌍마다 순위를 새로 매기게 되어 Kruskal–Wallis 검정과 다른 순위를 쓰게 된다. 세 쌍을 비교하므로 Holm 방법으로 \(p\)값을 보정한다.</p>
 <div class="scroll"><table class="stat">
@@ -452,7 +489,7 @@ summary(aov(rank(weight) ~ group, data = pg))</pre></div>
 <div class="scroll"><table class="check">
 <thead><tr><th>항목</th><th>확인할 것</th></tr></thead>
 <tbody>
-<tr><td>효과크기</td><td>.275인가. 다른 값(.222)이 나왔다면 다른 식(순위의 \(\eta^2\))을 쓴 것이다.</td></tr>
+<tr><td>효과크기</td><td>\(\varepsilon^2 = H/(N-1)\)이 .275인가. 순위를 종속변수로 한 분산분석의 \(\eta^2\)도 .275로 같다. .222가 나왔다면 rstatix가 \(\eta^2_H\)로 표기하는 다른 식 \((H-k+1)/(N-k)\)를 쓴 것이다.</td></tr>
 <tr><td>비교</td><td>분산분석 <i>F</i> = 4.85, <i>p</i> = .016이고, 순위에 한 분산분석은 <i>F</i> = 5.13, <i>p</i> = .013인가.</td></tr>
 </tbody></table></div>
 </details>
@@ -462,9 +499,11 @@ summary(aov(rank(weight) ~ group, data = pg))</pre></div>
 <div class="section-head"><span class="section-num">05</span><h2>Friedman 검정</h2></div>
 <h4 class="stage"><span class="stage-tag">질문</span><span>1루를 도는 세 가지 방법의 시간이 다른가</span></h4>
 <p>타자가 1루를 돌아 2루로 갈 때 어떻게 돌아야 빠른가. 선수 22명이 세 가지 방법(Round Out, Narrow Angle, Wide Angle)으로 달렸다. 같은 선수를 세 번 쟀으므로 세 값은 독립이 아니다. 자료의 R 도움말에는 18명이라고 적혀 있으나 실린 행은 22개다.</p>
+<div class="callout"><p><strong>왜 순위 검정인가.</strong> 시간은 0.05초 단위로 기록되어 같은 값이 많고, 같은 선수 안에서 방법 사이의 차이는 97%가 0.25초 이내다. 그런데 3번 선수는 많은 선수와 반대로 Round Out이 가장 빨라서, Narrow Angle보다 0.40초, Wide Angle보다 0.30초 빨랐다. 선수가 22명이라 이런 선수 한 명이 평균의 비교를 흔들 수 있다. 그래서 선수 안의 순서만 쓰는 Friedman 검정을 쓰고, 반복측정 분산분석과 결론을 견준다.</p></div>
 <div class="readout math">
 \[H_0: \text{한 선수 안에서 세 방법의 순위가 무작위로 정해진다} \qquad H_1: \text{순위가 낮거나 높은 방법이 있다}\]
 </div>
+<p>이 검정의 생각은 선수마다 \(k\)가지 방법이 겨루는 작은 경주를 \(n\)번 하는 것과 같다. 경주마다 가장 빠른 방법에 1등, 그다음에 2등, …, 가장 느린 방법에 \(k\)등을 주고, 방법마다 \(n\)번의 등수를 더한다(순위의 합). 한 경주에서 나눠 주는 등수의 합은 늘 \(1+2+\cdots+k = k(k+1)/2\)이므로, 모든 방법의 순위 합을 더하면 늘 \(nk(k+1)/2\)다. 방법들에 차이가 없으면 경주마다 등수가 무작위로 정해진다. 그래서 각 방법의 순위 합은 그 \(1/k\)인 균형점 \(n(k+1)/2\) 근처에 온다. 쏠림의 정도는 방법마다 순위 합이 균형점에서 떨어진 거리를 제곱해 모두 더한 값으로 나타낸다. 이를 척도에 맞춘 것이 아래의 통계량 \(\chi^2_F\)다. 다만 차이가 없어도 우연히 조금은 쏠리므로, "많이 쏠렸다"의 기준은 따로 정한다. 선수마다 등수를 무작위로 섞는 모든 경우(한 선수에 \(k!\)가지, 모두 \((k!)^n\)가지)에서 \(\chi^2_F\)를 구하고, 관측한 쏠림 이상이 나오는 비율, 곧 \(p\)값으로 정한다. 경우가 너무 많으면 자유도 \(k - 1\)인 \(\chi^2\) 분포로 근사한다.</p>
 <h4 class="stage"><span class="stage-tag">계산</span><span>선수 안에서만 순위를 매긴다</span></h4>
 <p>빠른 선수와 느린 선수의 차이는 관심이 없다. 선수마다 세 방법에 1(가장 빠름)부터 3까지 순위를 매기면 선수의 빠르기 차이가 사라진다. 반복측정 분산분석이 개체 변동을 떼어 내는 것과 같은 일을 순위로 한 것이다.</p>
 <div class="fig">
@@ -487,7 +526,9 @@ summary(aov(rank(weight) ~ group, data = pg))</pre></div>
 \[\chi^2_F = \frac{12}{nk(k+1)} \sum_j R_j^2 - 3n(k+1) = \frac{12}{22 \times 3 \times 4}\,(53^2 + 47^2 + 32^2) - 264 = 10.64\]
 </div>
 <p>네 선수에게 동점이 있어 보정하면 \(\chi^2_F(2) = 11.14\), \(p = .004\)다. 22명 가운데 15명에게 Wide Angle이 가장 빨랐다. 선수들의 순위가 서로 얼마나 일치하는지는 Kendall의 일치계수 \(W = \chi^2_F/\{n(k-1)\} = 11.14/44 = .253\)으로 잰다. 모든 선수의 순위가 똑같으면 1이다.</p>
+<p>여기서는 균형점 \(22 \times 4/2 = 44\)에 대해 Round Out이 53, Narrow Angle이 47로 느린 쪽에 있고, Wide Angle이 32로 빠른 쪽으로 크게 쏠렸다. 위의 식은 \(\frac{12}{nk(k+1)} \sum_j (R_j - 44)^2 = \frac{12}{264}(9^2 + 3^2 + 12^2) = 10.64\)와 같다. 등수를 섞는 경우는 \(6^{22}\), 약 \(1.3 \times 10^{17}\)가지라 모두 셀 수 없다. \(\chi^2\) 분포로 근사하면 동점을 보정해 이만큼 이상 쏠리는 경우는 약 0.4%다.</p>
 <h4 class="stage"><span class="stage-tag">사후검정</span><span>짝지은 쌍마다 부호순위 검정, Holm 보정</span></h4>
+<p>쌍마다 부호순위 검정을 하므로 <a href="#signed">02절</a>의 가정이 그대로 적용된다. 각 방법 쌍의 차이 분포가 대칭이어야 위치의 차이로 읽을 수 있다. 두 방법의 시간이 같아 차이가 0인 선수도 있으므로, 02절의 R 버전 주의도 해당한다.</p>
 <div class="scroll"><table class="stat">
 <caption>표 5. 쌍별 Wilcoxon 부호순위 검정(정규근사, Holm 보정)</caption>
 <thead><tr><th>비교</th><th>Holm p adj</th></tr></thead>
@@ -496,7 +537,7 @@ summary(aov(rank(weight) ~ group, data = pg))</pre></div>
 <tr class="sig"><td>Round Out – Wide Angle</td><td>.037</td></tr>
 <tr class="sig"><td>Narrow Angle – Wide Angle</td><td>.005</td></tr>
 </tbody></table></div>
-<div class="callout caution"><p><strong>소수의 차이는 동점이 깨진다.</strong> 5.85 − 5.75와 5.50 − 5.40은 둘 다 0.10이지만 컴퓨터 안에서는 끝자리가 달라 동점으로 세지 않을 수 있다. 초 단위 그대로 부호순위 검정을 하면 순위가 달라지므로, 여기서는 100을 곱해 정수로 바꾸었다. 이런 문제는 경고 없이 지나간다. 차이를 구한 뒤에는 반올림한다.</p></div>
+<div class="callout caution"><p><strong>소수의 차이는 동점이 깨진다.</strong> Round Out과 Wide Angle의 차이 가운데 5.85 − 5.75와 5.45 − 5.35는 둘 다 0.10이지만, 컴퓨터 안에서는 0.0999…964와 0.1000…053으로 끝자리가 달라 동점으로 세지 않는다. 5.50 − 5.40처럼 우연히 같은 값으로 저장되는 경우도 있어 눈으로는 알아채기 어렵다. 초 단위 그대로 부호순위 검정을 하면 순위가 달라지므로, 여기서는 100을 곱해 정수로 바꾸었다. 이런 문제는 경고 없이 지나간다. 차이를 구한 뒤에는 반올림한다.</p></div>
 <h4 class="stage"><span class="stage-tag">결론</span><span>Wide Angle이 다른 두 방법보다 빠른 경향이 있다</span></h4>
 <p>같은 자료의 반복측정 분산분석은 \(F(2, 42) = 6.29\), \(p = .004\)(구형성 보정 전)로 결론이 같다. 다만 평균의 차이는 가장 큰 쌍에서도 0.084초다. 순위는 이 차이가 얼마나 작은지 말해 주지 않으므로 원래 단위의 차이를 함께 적는다.</p>
 <div class="callout"><p><strong>결과 보고 예시.</strong> 1루를 도는 세 방법의 시간은 유의하게 달랐다, Friedman χ²(2) = 11.14, <i>p</i> = .004, Kendall의 <i>W</i> = .25, <i>n</i> = 22. Holm 보정을 한 부호순위 검정에서 Wide Angle(<i>Mdn</i> = 5.450초)은 Round Out(<i>Mdn</i> = 5.500초, <i>p</i> = .037)과 Narrow Angle(<i>Mdn</i> = 5.525초, <i>p</i> = .005)보다 빠른 경향이 있었고, Round Out과 Narrow Angle 사이의 차이는 유의하지 않았다(<i>p</i> = .449).</p></div>
@@ -589,6 +630,7 @@ summary(aov(time ~ method + Error(player / method)))</pre></div>
 <div class="section-head"><span class="section-num">06</span><h2>순위상관: Spearman과 Kendall</h2></div>
 <h4 class="stage"><span class="stage-tag">질문</span><span>몸이 무거운 동물은 뇌도 무거운가</span></h4>
 <p>동물 28종의 몸무게와 뇌 무게다. 생쥐(0.023 kg)부터 브라키오사우루스(87,000 kg)까지 몸무게가 약 380만 배 차이 나고, 공룡 세 종은 몸에 비해 뇌가 아주 작다.</p>
+<div class="callout"><p><strong>왜 순위 검정인가.</strong> 몇 종이 값의 대부분을 차지한다. 코끼리와 공룡의 몸무게는 다른 종보다 몇 자릿수 크고, 공룡은 몸에 비해 뇌가 아주 작아 나머지와 다른 방향에 놓인다. 이런 값 몇 개가 Pearson 상관을 좌우한다. 질문도 직선 관계가 아니라 "한쪽이 클수록 다른 쪽도 큰가"라는 단조 관계다. 로그로 바꾼 Pearson 상관도 한 방법이지만, 순위상관은 변환을 고를 필요가 없고 순서를 바꾸지 않는 변환에는 값이 그대로다.</p></div>
 <div class="fig">
   <div class="modes" id="rc-ctrls">
     <button type="button" data-k="raw" aria-pressed="true">값</button>
@@ -615,14 +657,14 @@ summary(aov(time ~ method + Error(player / method)))</pre></div>
 \[r_s = r\big(\text{순위}(x),\ \text{순위}(y)\big) = 1 - \frac{6\sum d_i^2}{n(n^2-1)} \quad(\text{동점이 없을 때})\]
 </div>
 <p>\(r_s\)는 한쪽이 커질 때 다른 쪽도 <strong>한 방향으로</strong> 커지는 정도(단조 관계)를 잰다. 곡선이라도 계속 올라가기만 하면 1이다. 올라갔다 내려오는 관계는 강해도 0에 가까울 수 있다.</p>
-<h4 class="stage"><span class="stage-tag">계산</span><span>Kendall: 쌍의 방향이 일치하는 비율</span></h4>
+<h4 class="stage"><span class="stage-tag">계산</span><span>Kendall: 일치쌍과 불일치쌍의 차이</span></h4>
 <p>28종에서 두 종씩 짝지으면 378쌍이다. 몸이 더 무거운 종이 뇌도 더 무거우면 일치쌍(concordant), 반대면 불일치쌍(discordant)이다. 일치쌍이 305개, 불일치쌍이 72개, 뇌 무게가 같아 어느 쪽도 아닌 쌍이 1개(염소와 원숭이)다.</p>
 <div class="readout math">
 \[\tau_a = \frac{305 - 72}{378} = .616, \qquad \tau_b = \frac{305 - 72}{\sqrt{378 \times 377}} = .617\]
 </div>
-<p>\(\tau_b\)는 동점을 보정한 값이고 R이 보고하는 것이다. 두 종을 무작위로 골랐을 때 방향이 일치할 확률이 반대일 확률보다 약 .62만큼 크다는 뜻이다. Spearman보다 값이 작게 나오는 일이 흔하지만 재는 것이 달라서이고, 관련이 약하다는 뜻이 아니다.</p>
+<p>\(\tau_a\)는 두 종을 무작위로 골랐을 때 방향이 일치할 확률에서 반대일 확률을 뺀 값을 추정한다. 여기서는 일치할 확률이 약 .62만큼 크다. \(\tau_b\)는 이 차이를 동점에 맞춰 보정한 계수이고 R이 보고하는 값이다. Spearman보다 값이 작게 나오는 일이 흔하지만 재는 것이 달라서이고, 관련이 약하다는 뜻이 아니다.</p>
 <h4 class="stage"><span class="stage-tag">결론</span><span>몸이 무거운 동물의 뇌가 무거운 경향이 뚜렷하다</span></h4>
-<p>영가설 "두 변수가 서로 독립이다"를 검정하면 Spearman \(r_s = .716\), \(p &lt; .001\), Kendall \(\tau_b = .617\), \(p &lt; .001\)이다. 값 그대로의 Pearson 상관은 \(-.005\)(\(p = .979\))여서, 이것만 보고했다면 관련이 없다고 읽었을 것이다. 다만 28종은 무작위로 뽑은 표본이 아니고, 가까운 친척 종들은 서로 독립이라 보기 어려우므로 \(p\)값은 참고로만 읽는다.</p>
+<p>영가설 "두 변수가 서로 독립이다"를 검정하면 Spearman \(r_s = .716\), \(p &lt; .001\), Kendall \(\tau_b = .617\), \(p &lt; .001\)이다. 이 검정은 단조 관계에 민감하다. 기각하면 단조 관계가 있다고 말할 수 있지만, 기각하지 못했다고 해서 독립이라는 뜻은 아니다. 올라갔다 내려오는 관계처럼 순위상관이 0에 가까운 종속도 있기 때문이다. 값 그대로의 Pearson 상관은 \(-.005\)(\(p = .979\))여서, 이것만 보고했다면 관련이 없다고 읽었을 것이다. 다만 28종은 무작위로 뽑은 표본이 아니고, 가까운 친척 종들은 서로 독립이라 보기 어려우므로 \(p\)값은 참고로만 읽는다.</p>
 <div class="callout"><p><strong>가정이 맞는 자료에서는.</strong> 갈턴의 <a href="regression-analysis.html#correlation">아버지와 아들 465쌍</a>에서는 Pearson \(r = .391\), Spearman \(r_s = .406\), Kendall \(\tau_b = .295\)다. 두 변수가 정규분포에 가깝고 직선 관계이면 Pearson과 Spearman이 비슷하다. 둘이 크게 다르면 산점도를 다시 본다.</p></div>
 <div class="callout"><p><strong>결과 보고 예시.</strong> 동물 28종에서 몸무게와 뇌 무게는 양의 단조 관계를 보였다, Spearman <i>r</i><sub>s</sub>(26) = .72, <i>p</i> &lt; .001, Kendall τ<sub>b</sub> = .62, <i>p</i> &lt; .001(둘 다 근사). 공룡 3종을 뺀 25종에서는 <i>r</i><sub>s</sub> = .93이었다.</p></div>
 
@@ -713,8 +755,8 @@ cor(rank(a$body), rank(a$brain))</pre></div>
 <thead><tr><th>상황</th><th>권하는 것</th></tr></thead>
 <tbody>
 <tr><td>질문이 평균의 차이다</td><td>t 검정(Welch)이나 분산분석. 표본이 어느 정도 크면 정규성에서 조금 벗어나도 견딘다</td></tr>
-<tr><td>값이 순서만 뜻한다</td><td>순위 검정, 순위상관. 만족도 같은 순서형 응답이 여기에 든다. 동점이 많으면 순서형 회귀도 생각한다</td></tr>
-<tr><td>표본이 작고 극단값이 있다</td><td>순위 검정을 하고, t 검정과 결론이 다르면 둘 다 보고한다</td></tr>
+<tr><td>값이 순서만 뜻한다</td><td>순위 검정, 순위상관. 만족도 같은 순서형 응답이 여기에 든다. 짝지은 차이에 부호순위 검정을 쓰려면 차이의 크기도 비교할 수 있어야 하고(예: 3점 차이가 1점 차이보다 크다), 그렇지 않으면 부호검정을 쓴다. 동점이 많으면 순서형 회귀도 생각한다</td></tr>
+<tr><td>표본이 작고 극단값이 있다</td><td>질문이 평균에 대한 것인지, 한쪽 값이 더 큰 경향(순위)에 대한 것인지 분석 전에 정한다. 평균이면 t 검정을 하고 극단값의 영향을 함께 적는다. 순위가 질문에 맞으면 순위 검정을 쓴다. 둘 다 했다면 결론이 달라도 둘 다 보고한다</td></tr>
 <tr><td>값이 오른쪽으로 길게 치우쳤다</td><td>로그 변환이 뜻이 통하는지 먼저 보고, 아니면 순위 검정</td></tr>
 <tr><td>공변량이나 교호작용이 있다</td><td>회귀모형. 여기서 다룬 순위 검정으로는 다루기 어렵다</td></tr>
 <tr><td>단조 관계가 궁금하다</td><td>Spearman 또는 Kendall. 표본이 작거나 동점이 많으면 Kendall \(\tau_b\)를 함께 본다</td></tr>
@@ -723,7 +765,7 @@ cor(rank(a$body), rank(a$brain))</pre></div>
 <ul>
 <li><strong>"비모수 검정에는 가정이 없다."</strong> 모집단의 분포를 정규분포로 정하지 않을 뿐이다. 관측(또는 짝, 선수)의 독립은 똑같이 필요하고, 부호순위 검정은 차이의 대칭을, 위치의 차이로 읽으려면 분포의 모양이 비슷해야 한다.</li>
 <li><strong>"정규성 검정에서 기각되면 비모수, 아니면 t 검정."</strong> 같은 자료로 먼저 검정해 방법을 고르면 뒤의 검정이 조건에 묶이고, 표본이 작으면 정규성 검정이 어긋남을 잘 잡지 못한다(Rochon 외, 2012). 질문과 자료의 성격을 보고 <strong>분석 전에</strong> 정한다.</li>
-<li><strong>"비모수 검정은 검정력이 낮다."</strong> 모집단이 정확히 정규분포이고 위치만 다를 때 큰 표본에서 Wilcoxon 검정의 효율은 t 검정의 약 95%(\(3/\pi\))다. 꼬리가 두꺼우면 t 검정보다 높을 수 있고, 위치만 다른 경우라면 분포의 모양이 어떻든 86.4% 아래로 내려가지 않는다(Hodges &amp; Lehmann, 1956).</li>
+<li><strong>"비모수 검정은 검정력이 낮다."</strong> 모집단이 정확히 정규분포이고 위치만 다를 때 큰 표본에서 Wilcoxon 검정의 점근 상대효율(asymptotic relative efficiency)은 t 검정의 약 95%(\(3/\pi\))다. 꼬리가 두꺼우면 t 검정보다 높을 수 있다. 연속분포이고 분산이 유한하며 위치만 다른 경우라면(부호순위 검정은 차이의 분포가 대칭일 때) 이 효율은 86.4% 아래로 내려가지 않는다(Hodges &amp; Lehmann, 1956). 점근 상대효율은 표본이 매우 클 때의 비교여서, 작은 표본에서 검정력이 언제나 t 검정의 86.4% 이상이라는 뜻은 아니다.</li>
 <li><strong>"결과가 유의한 쪽을 쓴다."</strong> 두 방법을 모두 해 보고 고르는 것은 검정을 여러 번 하는 것과 같다. 둘 다 했으면 둘 다 보고한다.</li>
 </ul>
 <h3>보고에 넣을 것</h3>
@@ -743,6 +785,7 @@ cor(rank(a$body), rank(a$brain))</pre></div>
 <li>Divine, G. W., Norton, H. J., Barón, A. E., &amp; Juarez-Colunga, E. (2018). The Wilcoxon–Mann–Whitney procedure fails as a test of medians. <i>The American Statistician, 72</i>(3), 278–286.</li>
 <li>Dobson, A. J. (1983). <i>An introduction to statistical modelling</i>. Chapman and Hall.</li>
 <li>Dunn, O. J. (1964). Multiple comparisons using rank sums. <i>Technometrics, 6</i>(3), 241–252.</li>
+<li>Fay, M. P., &amp; Proschan, M. A. (2010). Wilcoxon–Mann–Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules. <i>Statistics Surveys, 4</i>, 1–39.</li>
 <li>Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. <i>Journal of the American Statistical Association, 32</i>(200), 675–701.</li>
 <li>Hodges, J. L., &amp; Lehmann, E. L. (1956). The efficiency of some nonparametric competitors of the t-test. <i>The Annals of Mathematical Statistics, 27</i>(2), 324–335.</li>
 <li>Hollander, M., &amp; Wolfe, D. A. (1973). <i>Nonparametric statistical methods</i>. Wiley.</li>
